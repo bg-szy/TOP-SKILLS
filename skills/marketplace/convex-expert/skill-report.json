@@ -1,10 +1,10 @@
 {
   "schema_version": "2.0",
   "meta": {
-    "generated_at": "2026-09-07T13:53:26.282Z",
-    "slug": "get-convex-convex-expert",
-    "source_url": "https://github.com/get-convex/agent-skills/tree/c41ece22681a50d326e54f30d24148a6d46d0c3c/skills/convex-expert",
-    "source_ref": "c41ece22681a50d326e54f30d24148a6d46d0c3c",
+    "generated_at": "2026-11-25T18:21:36.979Z",
+    "slug": "convex-convex-expert",
+    "source_url": "https://github.com/convex/agent-skills/tree/603f4920e15334e26614dcdca44816a4007ee255/skills/convex-expert",
+    "source_ref": "603f4920e15334e26614dcdca44816a4007ee255",
     "model": "codex",
     "analysis_version": "3.0.0",
     "source_type": "community",
@@ -24,22 +24,21 @@
     "upstream_version_normalized": null,
     "upstream_version_source": "none",
     "upstream_version_status": "missing",
-    "upstream_commit_sha": "c41ece22681a50d326e54f30d24148a6d46d0c3c"
+    "upstream_commit_sha": "603f4920e15334e26614dcdca44816a4007ee255"
   },
   "skill": {
     "name": "convex-expert",
-    "description": "Guides Convex backend development across schemas, functions, indexes, validation, storage, authentication, scheduled jobs, HTTP endpoints, and components.",
-    "summary": "Build and review Convex backends using documented patterns and deployment checks.",
+    "description": "Convex backend specialist. Use this agent for any code inside a `convex/` directory — function definitions, schemas, indexes, queries, mutations, actions, HTTP endpoints, cron jobs, file storage, auth wiring, and component installation. Knows the object-form function syntax, validator patterns, resource limits, and component ecosystem that generic Claude routinely gets wrong.",
+    "summary": "Write and review Convex backend functions, validators, indexes, and schema changes.",
     "icon": "📦",
-    "author": "get-convex",
-    "license": "MIT",
+    "author": "convex",
     "category": "coding",
     "tags": [
       "convex",
-      "backend-development",
       "typescript",
+      "backend",
       "database-schema",
-      "serverless"
+      "query-indexing"
     ],
     "supported_tools": [
       "claude",
@@ -51,20 +50,20 @@
     ]
   },
   "security_audit": {
-    "risk_level": "high",
+    "risk_level": "medium",
     "is_blocked": false,
-    "safe_to_publish": false,
+    "safe_to_publish": true,
     "analysis_status": "ok",
-    "summary": "Most detections are Markdown backticks around API names, not shell execution. The verification rule does execute project tools and can deploy code or rewrite local Convex configuration without explicit approval.",
+    "summary": "One command finding is confirmed: the skill instructs the agent to run CLI commands and push backend changes. The other matches cover documentation, an environment file warning, or a Convex sign-in check. The push has no approval step, and no evidence of credential disclosure or audit manipulation was found.",
     "remediation": [
       {
-        "issue": "The workflow can push code to a Convex deployment and create an anonymous deployment without explicit user approval.",
-        "suggestion": "Require confirmation before any deployment, anonymous project creation, or change to .env.local.",
-        "severity": "high"
+        "issue": "The verification workflow can push changes without explicit approval of the deployment target.",
+        "suggestion": "Run a local type check first. Ask for approval before pushing or changing deployment bindings. Show the target and stop if sign-in or target verification fails.",
+        "severity": "medium"
       },
       {
-        "issue": "The npx verification commands may download or execute packages selected from the project environment.",
-        "suggestion": "Use installed, version-pinned project binaries and request confirmation before installing missing packages.",
+        "issue": "The verification instructions use npx without requiring a trusted local executable.",
+        "suggestion": "Use the repository's locked TypeScript and Convex dependencies. Ask before fetching or installing any missing package.",
         "severity": "medium"
       }
     ],
@@ -232,139 +231,92 @@
         "id": "external_commands:SKILL.md:3:ruby-shell-backtick-execution",
         "verdict": "false_positive",
         "confidence": 0.99,
-        "reason": "The backticks only format the convex/ directory name in Markdown. They do not execute a shell command."
+        "reason": "The backticks mark a directory name inside a quoted metadata description. They are not part of an executable expression."
       },
       {
         "id": "external_commands:SKILL.md:24:ruby-shell-backtick-execution",
         "verdict": "false_positive",
         "confidence": 0.99,
-        "reason": "The backticks format Convex query method examples such as .collect() and .withIndex(...). The line contains no shell execution instruction."
+        "reason": "The backticks format Convex query methods and pagination examples. The line does not instruct the agent to run a shell command."
       },
       {
         "id": "external_commands:SKILL.md:25:ruby-shell-backtick-execution",
         "verdict": "false_positive",
         "confidence": 0.99,
-        "reason": "The backticks identify TypeScript API methods used for indexing and filtering. They are Markdown code spans, not Ruby or shell syntax."
+        "reason": "The backticks mark Convex index and filter API names in design guidance. They do not invoke an external process."
       },
       {
         "id": "external_commands:SKILL.md:26:ruby-shell-backtick-execution",
         "verdict": "false_positive",
         "confidence": 0.99,
-        "reason": "The backticks format JavaScript import names and module paths. No command is executed by this documentation line."
+        "reason": "The backticks format TypeScript identifiers, module paths, and import examples. The examples describe source imports rather than shell commands."
       },
       {
         "id": "external_commands:SKILL.md:27:ruby-shell-backtick-execution",
         "verdict": "false_positive",
         "confidence": 0.99,
-        "reason": "The backticks delimit Convex validator examples. The content is TypeScript guidance without a shell command."
+        "reason": "The backticks format Convex validator expressions for fixed strings. They do not instruct the agent to execute a command."
       },
       {
         "id": "external_commands:SKILL.md:28:ruby-shell-backtick-execution",
         "verdict": "false_positive",
         "confidence": 0.99,
-        "reason": "The backticks format the use node directive and function names. They have no command-execution behavior."
+        "reason": "The backticks mark a JavaScript runtime directive and Convex function names. The line explains module placement and does not invoke a shell."
       },
       {
         "id": "external_commands:SKILL.md:37:ruby-shell-backtick-execution",
         "verdict": "false_positive",
         "confidence": 0.99,
-        "reason": "The backticks only format the convex/ directory path. This line does not ask the agent to invoke a command."
+        "reason": "The backticks mark the Convex directory in file placement guidance. They do not enclose a command."
       },
       {
         "id": "external_commands:SKILL.md:38:ruby-shell-backtick-execution",
         "verdict": "confirmed",
-        "confidence": 0.98,
-        "reason": "The line explicitly directs the agent to run npx commands and push backend changes to a deployment. These commands can execute project tooling and change local or remote state.",
-        "severity": "medium"
+        "confidence": 0.99,
+        "reason": "The prose explicitly instructs the agent to run npx commands for type checking, sign-in checks, and deployment. npx can fetch and execute packages when local binaries are unavailable."
       },
       {
         "id": "sensitive:SKILL.md:38:environment-file-access",
-        "verdict": "confirmed",
-        "confidence": 0.95,
-        "reason": "The text acknowledges that the anonymous Convex command can rebind .env.local. This is a concrete local environment configuration change.",
-        "severity": "high"
+        "verdict": "false_positive",
+        "confidence": 0.97,
+        "reason": "The skill mentions an environment file to warn about deployment rebinding. It does not instruct the agent to read or disclose the file contents."
       },
       {
         "id": "sensitive:SKILL.md:38:environment-variant-files",
-        "verdict": "confirmed",
-        "confidence": 0.95,
-        "reason": "The workflow conditionally enables anonymous mode and states that this operation can rewrite .env.local. That creates a direct environment-file integrity risk.",
-        "severity": "high"
+        "verdict": "false_positive",
+        "confidence": 0.97,
+        "reason": "The .env.local reference describes a possible CLI configuration change. It does not direct the agent to inspect that file or search for other environment files."
       },
       {
         "id": "blocker:SKILL.md:38:system-reconnaissance",
         "verdict": "false_positive",
-        "confidence": 0.96,
-        "reason": "The whoami command checks only Convex authentication status to choose a documented deployment mode. It does not perform broad host or network reconnaissance."
+        "confidence": 0.97,
+        "reason": "The Convex CLI sign-in check is used to choose a deployment mode. It does not enumerate host users, services, or system resources."
       }
     ],
     "semantic_findings": [
       {
-        "title": "Deployment Without Explicit Approval",
-        "description": "The skill requires pushing changes and permits anonymous deployment creation. This can upload project code and alter cloud state without explicit user confirmation.",
-        "severity": "high",
+        "title": "Deployment Changes Without Explicit Approval",
+        "description": "The workflow requires a push to complete verification and prefers the existing deployment. This can change a shared backend or rebind local deployment settings without the user's approval.",
+        "severity": "medium",
         "locations": [
+          {
+            "file": "SKILL.md",
+            "line_start": 19,
+            "line_end": 19
+          },
           {
             "file": "SKILL.md",
             "line_start": 38,
             "line_end": 38
           }
         ],
-        "confidence": 0.97,
-        "confidence_reasoning": "Line 38 directly requires a successful push and provides commands for authenticated or anonymous deployment. No confirmation step is specified."
+        "confidence": 0.98,
+        "confidence_reasoning": "Both lines make a push part of routine verification. The skill prefers the existing deployment and provides no approval step or restriction to a dedicated test target."
       }
     ],
     "critical_findings": [],
-    "high_findings": [
-      {
-        "title": "Environment file access",
-        "description": "- SELF-VERIFY RULE — before declaring backend work done, verify it compiles and pushes: run `npx tsc",
-        "locations": [
-          {
-            "file": "SKILL.md",
-            "line_start": 38,
-            "line_end": 38
-          }
-        ],
-        "review_kind": "security",
-        "source_category": "sensitive",
-        "source_severity": "high",
-        "confidence": 0.95,
-        "confidence_reasoning": "The text acknowledges that the anonymous Convex command can rebind .env.local. This is a concrete local environment configuration change."
-      },
-      {
-        "title": "Environment variant files",
-        "description": "- SELF-VERIFY RULE — before declaring backend work done, verify it compiles and pushes: run `npx tsc",
-        "locations": [
-          {
-            "file": "SKILL.md",
-            "line_start": 38,
-            "line_end": 38
-          }
-        ],
-        "review_kind": "security",
-        "source_category": "sensitive",
-        "source_severity": "high",
-        "confidence": 0.95,
-        "confidence_reasoning": "The workflow conditionally enables anonymous mode and states that this operation can rewrite .env.local. That creates a direct environment-file integrity risk."
-      },
-      {
-        "title": "Deployment Without Explicit Approval",
-        "description": "The skill requires pushing changes and permits anonymous deployment creation. This can upload project code and alter cloud state without explicit user confirmation.",
-        "locations": [
-          {
-            "file": "SKILL.md",
-            "line_start": 38,
-            "line_end": 38
-          }
-        ],
-        "review_kind": "security",
-        "source_category": "semantic",
-        "source_severity": "high",
-        "confidence": 0.97,
-        "confidence_reasoning": "Line 38 directly requires a successful push and provides commands for authenticated or anonymous deployment. No confirmation step is specified."
-      }
-    ],
+    "high_findings": [],
     "medium_findings": [
       {
         "title": "Ruby/shell backtick execution",
@@ -379,8 +331,29 @@
         "review_kind": "capability",
         "source_category": "external_commands",
         "source_severity": "medium",
+        "confidence": 0.99,
+        "confidence_reasoning": "The prose explicitly instructs the agent to run npx commands for type checking, sign-in checks, and deployment. npx can fetch and execute packages when local binaries are unavailable."
+      },
+      {
+        "title": "Deployment Changes Without Explicit Approval",
+        "description": "The workflow requires a push to complete verification and prefers the existing deployment. This can change a shared backend or rebind local deployment settings without the user's approval.",
+        "locations": [
+          {
+            "file": "SKILL.md",
+            "line_start": 19,
+            "line_end": 19
+          },
+          {
+            "file": "SKILL.md",
+            "line_start": 38,
+            "line_end": 38
+          }
+        ],
+        "review_kind": "security",
+        "source_category": "semantic",
+        "source_severity": "medium",
         "confidence": 0.98,
-        "confidence_reasoning": "The line explicitly directs the agent to run npx commands and push backend changes to a deployment. These commands can execute project tooling and change local or remote state."
+        "confidence_reasoning": "Both lines make a push part of routine verification. The skill prefers the existing deployment and provides no approval step or restriction to a dedicated test target."
       }
     ],
     "low_findings": [],
@@ -388,130 +361,125 @@
     "files_scanned": 1,
     "total_lines": 39,
     "audit_model": "codex",
-    "audited_at": "2026-09-07T13:53:26.282Z",
-    "agent_auto_install_policy": "confirmation_required",
+    "audited_at": "2026-11-25T18:21:36.979Z",
+    "agent_auto_install_policy": "allowed",
     "manual_install_policy": "allowed"
   },
   "content": {
-    "user_title": "Build Reliable Convex Backends",
-    "value_statement": "Convex backend code can fail from invalid schemas, imports, validators, or query patterns. This skill applies Convex-specific rules and verification steps.",
+    "user_title": "Build and Review Convex Backends",
+    "value_statement": "Convex changes can fail when validators, imports, or indexes do not match the project. This skill guides backend edits and reviews using Convex function, schema, and runtime conventions.",
     "seo_keywords": [
-      "Convex backend",
-      "Convex database",
-      "Convex TypeScript",
       "Claude",
       "Codex",
       "Claude Code",
-      "serverless backend",
+      "Convex backend",
+      "TypeScript",
       "Convex schema",
-      "Convex queries",
-      "Convex deployment"
+      "Convex validators",
+      "database indexes",
+      "Convex pagination"
     ],
     "actual_capabilities": [
-      "Reviews Convex schemas, indexes, queries, mutations, actions, and HTTP endpoints.",
-      "Applies object-form functions with argument and return validators.",
-      "Recommends indexed queries and bounded result patterns.",
-      "Distinguishes public functions from internal backend functions.",
-      "Guides schema evolution, file storage, scheduled jobs, and external input handling.",
-      "Runs TypeScript and Convex deployment checks when execution is approved."
+      "Inspect the project schema and generated guidance before editing Convex functions.",
+      "Draft object-form queries, mutations, and actions with argument and return validators.",
+      "Recommend indexes and bounded reads for tables that can grow.",
+      "Distinguish internal functions from client-facing functions.",
+      "Plan schema changes that backfill existing records before making fields required.",
+      "Explain when to separate Node actions from queries and mutations."
     ],
     "limitations": [
-      "Requires an existing Convex project and access to relevant source files.",
-      "Cannot guarantee production correctness without tests and project-specific requirements.",
-      "Deployment checks may change cloud state and local environment configuration.",
-      "Guidance reflects the skill content and may not cover later Convex platform changes."
+      "The skill focuses on Convex backend code, not frontend implementation.",
+      "The skill provides instructions, not a bundled compiler or deployment tool.",
+      "Type checking requires an available project toolchain and does not confirm deployment success.",
+      "The documented verification can push changes. Specify local-only verification unless you approve a specific deployment."
     ],
     "use_cases": [
       {
-        "title": "Create a Convex Feature",
-        "description": "Design validated functions, indexes, and schema changes for a new application workflow.",
-        "target_user": "Application developers adopting Convex"
+        "title": "Write a First Convex Query",
+        "description": "Add a typed query with argument and return validators that match the project schema.",
+        "target_user": "Developers new to Convex"
       },
       {
-        "title": "Review Backend Reliability",
-        "description": "Find unbounded reads, invalid imports, missing validators, and unsafe schema migrations.",
-        "target_user": "Engineering leads reviewing Convex code"
+        "title": "Bound a Growing Query",
+        "description": "Review a growing table and propose an index and pagination for its main read path.",
+        "target_user": "Application maintainers"
       },
       {
-        "title": "Resolve Deployment Errors",
-        "description": "Interpret validation, schema, import, and runtime errors from Convex development checks.",
-        "target_user": "Teams maintaining deployed Convex applications"
+        "title": "Plan a Schema Migration",
+        "description": "Plan how to introduce a field, backfill existing records, and then require the field.",
+        "target_user": "Backend leads"
       }
     ],
     "prompt_templates": [
       {
-        "title": "Explain a Convex Function",
-        "prompt": "Explain this Convex function and identify its arguments, return value, database access, and visibility: [function].",
-        "scenario": "Beginner review of an existing function"
+        "title": "Beginner: Explain a Query",
+        "prompt": "Review the supplied Convex schema and query. Explain how the argument and return validators work. Do not edit files or run commands.",
+        "scenario": "Learn how a registered function matches the schema."
       },
       {
-        "title": "Design a Data Model",
-        "prompt": "Design a Convex schema and indexes for [feature]. Include validators, relationships, query paths, and migration notes.",
-        "scenario": "Planning a new backend feature"
+        "title": "Intermediate: Add Bounded Reads",
+        "prompt": "Update this Convex list query to use an index and pagination. Explain any schema changes. Do not push to a deployment.",
+        "scenario": "Replace an unbounded read on a growing table."
       },
       {
-        "title": "Review a Convex Directory",
-        "prompt": "Review [files] for validators, imports, indexes, bounded reads, internal visibility, runtime separation, and safe schema evolution.",
-        "scenario": "Intermediate code review"
+        "title": "Experienced: Separate Runtime Roles",
+        "prompt": "Review this module for mixed Node actions and database functions. Separate the runtimes and keep functions internal unless a client needs them. Do not deploy.",
+        "scenario": "Correct runtime placement and limit public exposure."
       },
       {
-        "title": "Plan a Production Migration",
-        "prompt": "Plan a staged Convex migration for [change]. Address compatibility, backfill, indexes, rollback, tests, and deployment approval.",
-        "scenario": "Advanced production change planning"
+        "title": "Advanced: Stage a Schema Migration",
+        "prompt": "Plan a migration for adding a required field to a populated table. Include an optional field, a backfill, and validation before tightening the schema. Do not run the migration.",
+        "scenario": "Prepare a schema change for an existing deployment."
       }
     ],
     "output_examples": [
       {
-        "input": "Review a message-list query that filters the whole table and returns every matching row.",
-        "output": [
-          "Add a schema index for the conversation identifier.",
-          "Replace the full-table filter with an indexed query.",
-          "Paginate results and validate both arguments and returns."
-        ]
+        "input": "Review a status-based list query on a growing orders table.",
+        "output": "Add an index on status and use it to paginate matching orders. Return one page at a time so the read remains bounded as the table grows."
       },
       {
-        "input": "Plan adding a required status field to an existing populated table.",
-        "output": "Add the field as optional, deploy compatibility changes, backfill existing records, verify completion, then make the validator required."
+        "input": "Plan a required owner field for a populated table.",
+        "output": "Introduce the field as optional and update new writes to populate it. Backfill older records and verify coverage before making the field required."
       },
       {
-        "input": "Review a public mutation used only by a scheduled backend task.",
-        "output": "Convert the mutation to an internal function and update the scheduled task reference. Keep public access only when a client requires it."
+        "input": "Review a Node module that fetches data and writes database records.",
+        "output": "Keep the external request in a Node action. Put database writes in a separate internal mutation and call it from the action."
       }
     ],
     "best_practices": [
-      "Provide the schema, related functions, expected behavior, and current errors.",
-      "Review generated Convex guidance before changing backend files.",
-      "Require approval before commands that deploy code or modify environment files."
+      "Read the project schema and generated guidance before proposing backend changes.",
+      "Use argument and return validators and keep functions internal unless clients need direct access.",
+      "Check types locally and confirm the exact deployment target before approving any push."
     ],
     "anti_patterns": [
-      "Do not request production deployment without identifying the target and approval boundary.",
-      "Do not omit project-specific authorization and data access requirements.",
-      "Do not treat generated recommendations as a substitute for tests and migration validation."
+      "Collecting every record from a table that can grow.",
+      "Making a field required before existing records are backfilled.",
+      "Treating a successful Convex sign-in check as approval to deploy."
     ],
     "faq": [
       {
-        "question": "What Convex code can this skill review?",
-        "answer": "It covers schemas, indexes, queries, mutations, actions, HTTP endpoints, scheduled jobs, storage, authentication wiring, and components."
+        "question": "Do I need an existing Convex project?",
+        "answer": "No for conceptual guidance. For project-specific edits, provide the repository or its schema and relevant functions."
       },
       {
-        "question": "Does it write Convex functions?",
-        "answer": "Yes. It can create object-form functions with argument and return validators using the project context."
+        "question": "Does it help with query performance?",
+        "answer": "Yes. It recommends indexes and bounded reads based on query access patterns."
       },
       {
-        "question": "Can it improve query performance?",
-        "answer": "It identifies full-table scans, recommends indexes, and uses pagination or bounded reads where appropriate."
+        "question": "Can it review public and internal functions?",
+        "answer": "Yes. It recommends internal functions by default and public functions when clients need direct access."
       },
       {
-        "question": "Will it deploy changes automatically?",
-        "answer": "The source workflow requests deployment verification. Users should require explicit approval before any local or cloud state change."
+        "question": "Does it support Node actions?",
+        "answer": "Yes. It explains how to keep Node actions separate from queries and mutations."
+      },
+      {
+        "question": "Can I request verification without deployment?",
+        "answer": "Yes. Specify local-only verification and disallow deployment or configuration changes."
       },
       {
         "question": "Does it support schema migrations?",
-        "answer": "It recommends staged changes, optional fields, backfills, and later validator tightening for populated tables."
-      },
-      {
-        "question": "What context produces the best results?",
-        "answer": "Provide the current schema, related functions, generated guidance, requirements, errors, and deployment constraints."
+        "answer": "Yes. It recommends adding optional fields, backfilling records, and checking coverage before applying stricter validation."
       }
     ]
   },
