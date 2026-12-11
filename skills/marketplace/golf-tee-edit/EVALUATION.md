@@ -1,6 +1,6 @@
-# Golf Tee Edit 0.2 评测记录
+# Golf Tee Edit 评测记录
 
-作者：dirkcaiusa。版本：0.2.0；保留 0.1.0 的历史评测。检查日期：2026-12-06、2026-12-10。
+作者：dirkcaiusa。当前版本：0.4.0；以下保留各版历史评测。检查日期：2026-12-06、2026-12-10。
 
 ## 本次已执行的技术检查
 
@@ -67,3 +67,35 @@ macOS 回归重新编译两份 Swift 工具，用合成的带声 HLG 素材执�
 [Snyk 旧报告](https://www.skills.sh/dirkcaiusa/golf-tee-edit/golf-tee-edit/security/snyk) 的审计日期为 2026-12-06：E004 针对估计轨迹可能没有画面标注的表述，W012 针对作者仓库安装来源。现已明确披露估计区间并保留既有不叠字偏好，提供固定版本和 SHA-256 校验安装方式。旧报告同时说明没有发现恶意意图；上述更改和本地测试不等于 Snyk 已重新审计或市场已批准。
 
 English: 0.2.1 reproduces and closes local-media boundary and report-overwrite paths. All 24 regression tests pass, including a native macOS HLG cut/render/audio/verification control and negative path, symlink, report-race and network cases. A separate HLS/disguised-playlist regression also passes. Predicted intervals are disclosed; distribution is version-pinned with publisher checksums. Platform audit refresh and approval remain separate from local verification.
+
+## 2026-12-10：0.2.2 规划阶段补充校验
+
+Skillstore 对 0.2.1 的新报告指出规划器仍会将未授权路径写入剪辑计划。复现确认越界文件、`../` 穿越、越界软链接、缺失文件和目录五类输入均曾被接受；后续媒体执行工具已有边界保护，但规划入口也应拒绝。`build_plan` 现在必须接收由调用方授权目录构造的 `FileScope`，每段素材校验后才进入计划，并保存规范化路径。JSON 不能自授素材目录权限。
+
+`python3 -m unittest discover -s tests -v`：25 项通过，包括上述五类拒绝且不创建输出目录、合法目录内软链接解析、既有分洞/记分/HLG 渲染和报告保护回归。中英文调用示例同步传入 `--media-root`。平台后续审核结果以实际报告为准。
+
+English: 0.2.2 also enforces source authorization while building edit plans. The planner rejects out-of-scope paths, traversal, escaping symlinks, missing files and directories before creating output. Allowed symlinks are resolved to canonical file paths. All 25 regression tests pass; marketplace review remains a separate result.
+
+## 2026-12-10：0.3.0 模板与精简汇总（本地开发版）
+
+默认 A，允许 B/D，移除 C 选择。轨迹采用细芯和渐隐短尾，同时限制 0.45 秒历史与画面高度 12% 长度。多洞直接切换画面；不插入换洞过场或增加时长。画面不显示结束方式字样，内部 completion 仍保留。汇总参考 GolfCam 官方展示的信息组织，采用洞号、Par、杆数横表及右侧总成绩，最多九洞一组。
+
+- `python3 -m unittest discover -s tests -v`：32 项通过。模板测试覆盖默认等同 A、A/B/D 实际图形差异、C 和无效输入拒绝、只累计已完成洞、最终结果与累计匹配、未知值、9/18 洞覆盖要求，以及短尾时长/长度上限和头部位置。既有文件边界、分洞、HLG/原声回归继续通过。
+- A/B/D 分别在同一份真实 2160×3840 HLG 底片上渲染 101 帧、30 fps、3.366667 秒；全片解码与时间戳检查通过，保持 10-bit BT.2020 HLG 标签。排除实际计分图形后，第 0/95 帧背景平均误差为 0.103–0.130（0–255），见本地 `validation/final-video-checks.json`。本轮新样片只有画面，未重新验证其真实原声；声音链路由既有合成素材集成回归覆盖。
+- 人工查看 A/B/D 的逐杆、结果和多洞汇总预览，以及 A 的 3/9/18 洞横表：文字完整、无裁切。样例为真实画面加虚构成绩，不能当作真实多洞剪辑验收或轨迹识别准确率测试。
+- Skill 结构检查通过。五种 0.3.0 ZIP 的版本、文件、SHA-256 和归档完整性检查通过；WorkBuddy 小于 3 MiB 且目录层级合规。包内仅含新的 A/B/D 与汇总截图，无视频或旧 C/结束标签预览。
+- 豆包移动端为文档调研：手机可作为控制入口的证据不能证明本包端到端成功；原生渲染需要 Mac，具体手机安装、连接与回传未实测。结论与来源见 [移动端可用性](references/mobile-compatibility.md)。
+
+以上记录 0.3.0 发布前的本地验证；市场提交和审核状态另行核对。
+
+## 2026-12-10：0.4.0 开球定位与球洞简图
+
+仅从指定开球原片读取 GPS 与定位精度，离线匹配调用方提供的 OpenStreetMap XML。候选球场、洞号、发球端及真实球道/果岭形状须满足匹配条件；缺失、重复或接近的候选返回 `needs_confirmation`，不输出猜测球洞图。不使用后续进攻或推杆视频的位置补认球洞。
+
+- 42 项单元与集成回归覆盖唯一匹配、精度不足、候选歧义、重复洞号、几何缺失、无 GPS、路径授权，以及地图单独显示、成绩卡搭配、身份冲突和时间重叠拒绝；既有模板、分洞、原声、HLG 与文件边界检查继续通过。测试不能证明任意球场的自动识别准确率。
+- 一份真实开球原片定位到金立肇庆 C5（Par 4）；已在同一段 2160×3840、30 fps、676 帧、22.533 秒的整洞素材上完成 A 与 D 冰蓝图形及球洞简图。仅用开球原片定位；成绩沿用用户确认的 5 杆、+1、末杆给推。
+- D 版全片解码、帧数、PTS、10-bit BT.2020 HLG 标签及原声验证通过，检测音频延迟最大 0 ms；排除实际叠加区域后，背景误差最高约 0.138/255。人工查看击球与结果截图，球洞图、来源署名和文字无裁切。
+- 这次复用的轨迹含先前授权的短时估计：成片 9.500–9.567、11.233–11.267、11.433–11.567 秒；没有新增长估计或测距结论。地图上的发球端和果岭来自地图几何，不代表实测落点或当天旗位。
+- 公开包只增加一张授权的冰蓝球洞图截图；原视频、完整成片、精确 GPS 与追踪工作记录留在本地。地图数据按 ODbL 使用，画面和说明保留 OpenStreetMap 贡献者署名及许可链接。
+
+English: Version 0.4.0 uses only the tee-shot source location to match supplied OSM geometry, returns ambiguous cases for confirmation, and renders attributed hole diagrams. All 42 regression tests pass. One real-hole A/D export was checked; this does not establish general location-recognition accuracy, measured shot distances or live pin positions. Marketplace review remains separate from local validation.
