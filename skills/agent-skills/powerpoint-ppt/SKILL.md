@@ -1,9 +1,10 @@
 ---
 name: powerpoint-ppt
-version: "2.0"
-last_updated: 2026-09-08
-tags: [slides, ppt, docs, writing, quality]
 description: "PowerPoint (.pptx) manipulation via MCP server. Use for creating slides, formatting presentations, managing placeholders, adding images, applying templates, or extracting text from .pptx files."
+metadata:
+  last_updated: "2026-12-13"
+  tags: "[slides, ppt, docs, writing, quality]"
+  version: "2.1"
 ---
 # PowerPoint Presentation Workflows
 
@@ -43,13 +44,11 @@ When MCP is unavailable, use native automation: `python-pptx` for `.pptx`, image
 <!-- PORTABILITY:START -->
 ## Cross-Client Portability
 
-This skill is written to stay usable across GitHub Copilot, Claude Code, and Codex.
-
-- GitHub Copilot: keep the folder in a Copilot-visible skill path or wrap the
-  workflow in project instructions when folder discovery is unavailable.
-- Claude Code: keep the folder in a local skills directory or a compatible plugin source.
-- Codex: install or sync the folder into
-  `$CODEX_HOME/skills/powerpoint-ppt` and restart Codex after major changes.
+Place the folder in a skill directory the client scans: `.github/skills` or
+`.copilot/skills` (Copilot), `.claude/skills` (Claude Code), or `.agents/skills`
+(Codex and other compatible clients). Codex user skills are commonly stored in
+`.agents/skills` under the user home; `.codex/skills` remains a compatibility location.
+If the active client does not discover skills, follow the workflow manually.
 
 <!-- PORTABILITY:END -->
 
@@ -57,7 +56,7 @@ This skill is written to stay usable across GitHub Copilot, Claude Code, and Cod
 
 Preferred MCP Server: PowerPoint MCP
 
-- Fallback prompt: "Use the PowerPoint Presentation Workflows skill without MCP. Follow the documented local or manual fallback, show the selected tool surface, and report the verification evidence."
+- Use the documented fallback when this server is unavailable.
 - Use `python-pptx`, PowerPoint desktop, or a scriptable slide generator when the MCP surface is unavailable.
 - Render the final deck and manually verify layout, overflow, and speaker-facing notes before delivery.
 - Do not claim an MCP operation was used when the active host does not expose it.

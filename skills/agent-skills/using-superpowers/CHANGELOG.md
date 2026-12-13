@@ -1,5 +1,14 @@
 # Changelog
 
+## [2026-12-13] - Catalog Normalization
+
+### Changed
+
+- Normalized catalog metadata and managed cross-client guidance.
+- Replaced version-specific Codex tool assumptions with an active-tool-list
+  check and the current `.agents/skills` discovery guidance, adapted from
+  Superpowers v7.1.0 at commit `522986dabe61efd8bee711a6ffe30df679cf6195`.
+
 ## [2026-09-08] - Catalog Freshness And Source Sync
 
 ### Added

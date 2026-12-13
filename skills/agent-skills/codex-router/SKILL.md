@@ -1,9 +1,10 @@
 ---
 name: codex-router
-version: "2.0"
-last_updated: 2026-09-08
-tags: [codex, router]
 description: "Orientation for custom (non-OpenAI) models running in the Codex app through the codex-router proxy. Explains that the app's native tools arrive as flattened codex_app__ and mcp__ names, that the router restores them so the app executes them, which companion skills to read before threads, browser, or computer-use work, and that a turn with no tool call ends the task. Use when the session uses a custom (non-OpenAI) model, for example deepseek-v4-flash or mimo-v2.5, when codex_app__ or mcp__ tool names appear in the tool list, when a tool result just arrived and more work remains, or when thread, browser, or computer-use work is requested."
+metadata:
+  last_updated: "2026-12-13"
+  tags: "[codex, router]"
+  version: "2.1"
 ---
 # Codex Router (custom models in the Codex app)
 
@@ -86,13 +87,11 @@ without an external trigger.
 <!-- PORTABILITY:START -->
 ## Cross-Client Portability
 
-This skill is written to stay usable across GitHub Copilot, Claude Code, and Codex.
-
-- GitHub Copilot: keep the folder in a Copilot-visible skill path or wrap the
-  workflow in project instructions when folder discovery is unavailable.
-- Claude Code: keep the folder in a local skills directory or a compatible plugin source.
-- Codex: install or sync the folder into
-  `$CODEX_HOME/skills/codex-router` and restart Codex after major changes.
+Place the folder in a skill directory the client scans: `.github/skills` or
+`.copilot/skills` (Copilot), `.claude/skills` (Claude Code), or `.agents/skills`
+(Codex and other compatible clients). Codex user skills are commonly stored in
+`.agents/skills` under the user home; `.codex/skills` remains a compatibility location.
+If the active client does not discover skills, follow the workflow manually.
 
 <!-- PORTABILITY:END -->
 
@@ -100,7 +99,7 @@ This skill is written to stay usable across GitHub Copilot, Claude Code, and Cod
 
 Preferred MCP Server: codex-router proxy
 
-- Fallback prompt: "Use the Codex Router (custom models in the Codex app) skill without MCP. Follow the documented local or manual fallback, show the selected tool surface, and report the verification evidence."
+- Use the documented fallback when this server is unavailable.
 - Use the active native model and tool surfaces when codex-router is absent; do not rewrite provider configuration to simulate the proxy.
 - Treat router usage, model selection, and health state as unverified until the local router status or direct tool result confirms them.
 - Do not claim an MCP operation was used when the active host does not expose it.

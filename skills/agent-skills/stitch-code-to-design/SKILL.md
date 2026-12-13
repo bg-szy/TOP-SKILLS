@@ -1,10 +1,11 @@
 ---
 name: stitch-code-to-design
-version: "2.0"
-last_updated: 2026-09-08
-tags: [stitch, design, frontend, html, migration]
 description: "Convert an existing frontend into Stitch-ready design assets by extracting static HTML, writing DESIGN.md, creating the design system, and uploading approved files."
 license: "Apache-2.0"
+metadata:
+  last_updated: "2026-12-13"
+  tags: "[stitch, design, frontend, html, migration]"
+  version: "2.1"
 ---
 # Code to Design
 
@@ -22,7 +23,8 @@ Follow these steps to convert your existing code.
 ### Prerequisites
 
 - A running local dev server (e.g. `npm run dev`, `ng serve`) OR a built web application directory containing `index.html` and assets.
-- Target Stitch `projectId` (use `list_projects` if unknown).
+- Target Stitch project. Use `project_list` on V2 or `list_projects` on V1
+  if the ID is unknown. V2 file operations require a Canvas project.
 
 ### Steps
 
@@ -51,39 +53,43 @@ full analysis workflow.
 Write `.stitch/DESIGN.md` following the `extract-design-md` skill's output
 structure.
 
-#### 4. Upload DESIGN.md and Create Design System in Stitch
+#### 4. Add DESIGN.md to Stitch
 
-Delegate to the `manage-design-system` skill to upload the `DESIGN.md` and
-create the design system in Stitch. Read
-[stitch-manage-design-system/SKILL.md](../stitch-manage-design-system/SKILL.md) for
-the full workflow (upload script usage, `create_design_system_from_design_md`
-call, and required schemas). Pass
-`--generated-by 'stitch::code-to-design'` when uploading.
+Delegate to `stitch-manage-design-system`. On V2, save the file with
+`file_save` and add a `DESIGN_SYSTEM` node with `canvas_add`; on V1, use
+the upload and design-system creation flow documented in
+[stitch-manage-design-system/SKILL.md](../stitch-manage-design-system/SKILL.md).
 
 #### 5. Upload HTML to Stitch
 
-Use the same `upload-to-stitch` skill's script to upload the extracted HTML file.
-Read [stitch-upload-to-stitch/SKILL.md](../stitch-upload-to-stitch/SKILL.md) for detailed instructions and script usage.
+Delegate to `stitch-upload-to-stitch`. Use V2 `file_save` + `canvas_add`
+for small text HTML; use the helper for large files, binary images, or V1.
+Set the title to the route path (for example, `/dashboard`) so the screen is
+identifiable.
 
-You will need:
-- The path to the standalone HTML file generated in Step 1.
-- Your Stitch API Key (same key used in Step 4).
-- The target `projectId`.
-- The `--generated-by` argument set to `'stitch::extract-static-html'`.
-- The `--title` argument set to the **route path** of the page (e.g., `'/dashboard'`, `'/settings/profile'`, `'/inbox'`) so that the screen name/title in Stitch clearly identifies its route in the application.
+Confirm the destination and exact artifacts are authorized before upload. V2
+text uploads do not need an API key; the V1/script path requires an approved
+secret source.
+
+## Stitch MCP Version Handling
+
+Check `list_tools` in the active host. V2 uses `project_list`,
+`file_save`, `canvas_add`, `canvas_list`, and `file_get`; V1 uses only
+the legacy operations that are present in the host. Do not claim a call that
+is unavailable or failed. Do not fetch credential-protected `downloadUrl`
+values directly. If V2 rejects a legacy project, ask the user to upgrade it
+in Stitch or select/create a Canvas project.
 
 <!-- MCP:START -->
 
 <!-- PORTABILITY:START -->
 ## Cross-Client Portability
 
-This skill is written to stay usable across GitHub Copilot, Claude Code, and Codex.
-
-- GitHub Copilot: keep the folder in a Copilot-visible skill path or wrap the
-  workflow in project instructions when folder discovery is unavailable.
-- Claude Code: keep the folder in a local skills directory or a compatible plugin source.
-- Codex: install or sync the folder into
-  `$CODEX_HOME/skills/stitch-code-to-design` and restart Codex after major changes.
+Place the folder in a skill directory the client scans: `.github/skills` or
+`.copilot/skills` (Copilot), `.claude/skills` (Claude Code), or `.agents/skills`
+(Codex and other compatible clients). Codex user skills are commonly stored in
+`.agents/skills` under the user home; `.codex/skills` remains a compatibility location.
+If the active client does not discover skills, follow the workflow manually.
 
 <!-- PORTABILITY:END -->
 
@@ -91,7 +97,7 @@ This skill is written to stay usable across GitHub Copilot, Claude Code, and Cod
 
 Preferred MCP Server: Stitch MCP
 
-- Fallback prompt: "Use the Code to Design skill without MCP. Follow the documented local or manual fallback, show the selected tool surface, and report the verification evidence."
+- Use the documented fallback when this server is unavailable.
 - Use local `.stitch/` artifacts, exported HTML or screenshots, bundled scripts, and the Stitch web UI when the host does not expose the needed Stitch MCP operation.
 - Do not claim screen lookup, generation, editing, or variant MCP calls unless those tools are present in the active host tool list.
 - Do not claim an MCP operation was used when the active host does not expose it.

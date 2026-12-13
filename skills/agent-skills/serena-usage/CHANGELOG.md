@@ -1,5 +1,23 @@
 # Changelog
 
+## [2026-12-13] - Catalog Normalization
+
+### Changed
+
+- Normalized catalog metadata and managed cross-client guidance.
+
+## [2026-12-13] - Public Content Generalization
+
+### Changed
+
+- Removed project-specific memory names, architecture, database details, and progress state from the shared Serena workflow and examples.
+- Replaced domain-specific examples with generic memory and symbol-refactoring workflows.
+- Clarified that memory naming conventions are optional and that removals require approval of the exact target.
+
+### Fixed
+
+- Replaced machine-style absolute paths in the backup script examples with portable relative paths.
+
 ## [2026-09-08] - Catalog Freshness And Source Sync
 
 ### Added

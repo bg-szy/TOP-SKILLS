@@ -1,9 +1,10 @@
 ---
 name: playwright-trace
-version: "2.0"
-last_updated: 2026-09-12
-tags: [playwright, trace]
 description: "Inspect Playwright trace files from the command line — list actions, view requests, console, errors, snapshots and screenshots."
+metadata:
+  last_updated: "2026-12-13"
+  tags: "[playwright, trace]"
+  version: "2.1"
 ---
 # Playwright Trace CLI
 
@@ -43,7 +44,34 @@ does not expose the `playwright trace` file-inspection command.
 
 All commands after `open` operate on the currently opened trace — no need to pass the trace file again. Opening a new trace replaces the previous one.
 
+`actions`, `requests`, `console`, `errors`, and `summary` accept `--json` for machine-readable output, with no table headings. Existing filters also apply to JSON output. Action and request ordinals match their detail commands; console ordinals are assigned before filtering.
+
+JSON lists contain these fields:
+
+- Actions: `ordinal`, `callId`, `startTime` (milliseconds from trace start), `duration` (milliseconds, or `null` for unfinished actions), `title`, `status` (`passed` or `failed`, based on the recorded action error), `error` (message or `null`).
+- Requests: `ordinal`, `method`, `url`, `status`, `duration` (milliseconds), `failure` (transfer error or `null`). HTTP error responses can have a `null` transfer error.
+- Console: `ordinal`, `type` (console level, `stdout`, or `stderr`), `text`, `location` (string or `null`).
+- Errors: `type` (`assertion`, `stderr`, `console`, or `pageError`), `message`, `location` (string or `null`), and `stack` when recorded. `assertion` includes recorded test and action errors. Unlike the default errors view, JSON also includes browser console errors, uncaught page errors, and nonempty stderr entries.
+
 ## Commands
+
+### Summary
+
+```bash
+# Metadata and diagnostic counts for the opened trace
+npx playwright trace summary
+npx playwright trace summary --json
+```
+
+The JSON object contains:
+
+- `metadata`: `browser`, `viewport` (`{ width, height }`), `platform`, `testTitle` (each `null` when unavailable), and `duration` in milliseconds.
+- `actions`: `total`, `passed`, `failed`, and `firstFailed` (`{ ordinal, title }` or `null`).
+- `network`: `total`, `ok` (completed 2xx/3xx responses), and `errors` (HTTP errors or failed transfers). A failed transfer is never counted as successful, even if response headers were received.
+- `console.errors`: browser console error count.
+- `errors`: `total` error entries and `pageErrors` (uncaught page error count).
+
+Action counts describe recorded action errors, not the test's final result. Caught action errors can appear in passing tests; console errors and stderr do not necessarily fail a test.
 
 ### Open a trace
 
@@ -93,7 +121,7 @@ npx --no-install playwright trace requests --grep "api"
 # Filter by HTTP method
 npx --no-install playwright trace requests --method POST
 
-# Only failed requests (status >= 400)
+# Only HTTP errors or failed transfers
 npx --no-install playwright trace requests --failed
 ```
 
@@ -202,13 +230,11 @@ npx --no-install playwright trace console --errors-only
 <!-- PORTABILITY:START -->
 ## Cross-Client Portability
 
-This skill is written to stay usable across GitHub Copilot, Claude Code, and Codex.
-
-- GitHub Copilot: keep the folder in a Copilot-visible skill path or wrap the
-  workflow in project instructions when folder discovery is unavailable.
-- Claude Code: keep the folder in a local skills directory or a compatible plugin source.
-- Codex: install or sync the folder into
-  `$CODEX_HOME/skills/playwright-trace` and restart Codex after major changes.
+Place the folder in a skill directory the client scans: `.github/skills` or
+`.copilot/skills` (Copilot), `.claude/skills` (Claude Code), or `.agents/skills`
+(Codex and other compatible clients). Codex user skills are commonly stored in
+`.agents/skills` under the user home; `.codex/skills` remains a compatibility location.
+If the active client does not discover skills, follow the workflow manually.
 
 <!-- PORTABILITY:END -->
 
@@ -216,9 +242,8 @@ This skill is written to stay usable across GitHub Copilot, Claude Code, and Cod
 
 Preferred MCP Server: None required
 
-- Fallback prompt: "Use the Playwright Trace CLI skill without MCP. Rely on its local instructions, bundled resources, standard shell or editor tools, and direct verification. Show the evidence used before concluding."
-- Do not claim an MCP operation was used when the active host does not expose it.
-- Treat local files, tests, rendered outputs, logs, or screenshots as the fallback evidence path.
+- Use the documented CLI, local files, or manual workflow when MCP is unavailable.
+- Report the evidence checked; do not claim an MCP operation that did not run.
 
 <!-- MCP:END -->
 

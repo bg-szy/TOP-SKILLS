@@ -1,9 +1,10 @@
 ---
 name: codex-router-media
-version: "2.0"
-last_updated: 2026-09-08
-tags: [codex, router, media]
 description: "Generate video, music, speech, or images with the operator's MiniMax Token Plan subscription through the codex-router media CLI. Use when the session runs a MiniMax custom (non-OpenAI) model (for example minimax-m3) with the MiniMax Token Plan provider connected, and the user explicitly asks to create a video, a song or music track, spoken audio, or an image. Do not use for reading or analyzing existing media."
+metadata:
+  last_updated: "2026-12-13"
+  tags: "[codex, router, media]"
+  version: "2.1"
 ---
 # MiniMax media generation (codex-router)
 
@@ -63,13 +64,11 @@ media status --task-id ID --json
 <!-- PORTABILITY:START -->
 ## Cross-Client Portability
 
-This skill is written to stay usable across GitHub Copilot, Claude Code, and Codex.
-
-- GitHub Copilot: keep the folder in a Copilot-visible skill path or wrap the
-  workflow in project instructions when folder discovery is unavailable.
-- Claude Code: keep the folder in a local skills directory or a compatible plugin source.
-- Codex: install or sync the folder into
-  `$CODEX_HOME/skills/codex-router-media` and restart Codex after major changes.
+Place the folder in a skill directory the client scans: `.github/skills` or
+`.copilot/skills` (Copilot), `.claude/skills` (Claude Code), or `.agents/skills`
+(Codex and other compatible clients). Codex user skills are commonly stored in
+`.agents/skills` under the user home; `.codex/skills` remains a compatibility location.
+If the active client does not discover skills, follow the workflow manually.
 
 <!-- PORTABILITY:END -->
 
@@ -77,7 +76,7 @@ This skill is written to stay usable across GitHub Copilot, Claude Code, and Cod
 
 Preferred MCP Server: codex-router media CLI
 
-- Fallback prompt: "Use the MiniMax media generation (codex-router) skill without MCP. Follow the documented local or manual fallback, show the selected tool surface, and report the verification evidence."
+- Use the documented fallback when this server is unavailable.
 - Use an explicitly available image, audio, or video tool only when the user requested generation; otherwise stop without spending quota.
 - Never expose, search for, or edit router credentials, and do not claim a downloaded artifact without a verified output path.
 - Do not claim an MCP operation was used when the active host does not expose it.

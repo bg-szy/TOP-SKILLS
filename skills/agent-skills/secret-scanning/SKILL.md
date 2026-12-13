@@ -1,9 +1,10 @@
 ---
 name: secret-scanning
-version: "2.0"
-last_updated: 2026-09-08
-tags: [secret, scanning, security, audit, remediation]
 description: "Configure GitHub secret scanning and push protection, triage secret alerts, and run local pre-commit secret audits. Use when enabling secret scanning, handling blocked pushes, defining custom patterns, or checking a repo for accidental credentials before commit."
+metadata:
+  last_updated: "2026-12-13"
+  tags: "[secret, scanning, security, audit, remediation]"
+  version: "2.1"
 ---
 # Secret Scanning
 
@@ -248,13 +249,11 @@ For detailed documentation, load the following reference files as needed:
 <!-- PORTABILITY:START -->
 ## Cross-Client Portability
 
-This skill is written to stay usable across GitHub Copilot, Claude Code, and Codex.
-
-- GitHub Copilot: keep the folder in a Copilot-visible skill path or wrap the
-  workflow in project instructions when folder discovery is unavailable.
-- Claude Code: keep the folder in a local skills directory or a compatible plugin source.
-- Codex: install or sync the folder into
-  `$CODEX_HOME/skills/secret-scanning` and restart Codex after major changes.
+Place the folder in a skill directory the client scans: `.github/skills` or
+`.copilot/skills` (Copilot), `.claude/skills` (Claude Code), or `.agents/skills`
+(Codex and other compatible clients). Codex user skills are commonly stored in
+`.agents/skills` under the user home; `.codex/skills` remains a compatibility location.
+If the active client does not discover skills, follow the workflow manually.
 
 <!-- PORTABILITY:END -->
 
@@ -262,7 +261,7 @@ This skill is written to stay usable across GitHub Copilot, Claude Code, and Cod
 
 Preferred MCP Server: GitHub Advanced Security plugin
 
-- Fallback prompt: "Use the Secret Scanning skill without MCP. Follow the documented local or manual fallback, show the selected tool surface, and report the verification evidence."
+- Use the documented fallback when this server is unavailable.
 - Use the GitHub CLI, repository security settings, local diff inspection, and approved secret-scanning tools when the Advanced Security plugin is unavailable.
 - Do not claim a pre-commit scan or secret-remediation action ran without direct tool output; keep credentials out of commands and reports.
 - Do not claim an MCP operation was used when the active host does not expose it.

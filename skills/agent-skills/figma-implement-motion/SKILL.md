@@ -1,9 +1,10 @@
 ---
 name: figma-implement-motion
-version: "2.0"
-last_updated: 2026-11-16
-tags: [figma, implement, motion]
 description: "Translates Figma motion and animations into production-ready application code. Use when implementing animation/motion from a Figma design — user mentions \"implement this motion\", \"add animation from Figma\", \"animate this component\", provides a Figma URL whose node is animated, or when `get_design_context` returns motion data or instructs you to call `get_motion_context`."
+metadata:
+  last_updated: "2026-12-13"
+  tags: "[figma, implement, motion]"
+  version: "2.1"
 ---
 # Implement Motion
 
@@ -14,7 +15,7 @@ This skill guides translation of Figma animations and transitions into runnable 
 Figma exposes motion through two tools:
 
 - `get_motion_context` — authoritative motion tool. Returns the complete animated-node inventory, precomputed code snippets (CSS `@keyframes` + motion.dev), fallback keyframe bindings when snippets are unavailable, and recursive timeline coordination hints (`timelineCohorts`). **Source of truth for animation data and which node IDs animate.**
-- `get_design_context` — the design's **structure**: layout, sizing, assets, styling, Code Connect hints, screenshot context, and sometimes **motion placement markers** on animated elements (`data-node-id`, and on split nodes `data-motion-keys` / `data-motion-wrapper-for` / `data-motion-transform-template`). It may render an animated node as a plain element (`div`, `p`, `span`, etc.) or a motion element (`motion.div`); it does not inline the animation values.
+- `get_design_context` — the design's **structure**: layout, sizing, assets, styling, Code Connect hints, screenshot context, and sometimes **motion placement markers** on animated elements (`data-node-id`, plus `data-motion-for` / `data-motion-keys` where a node's motion goes on a different element than its `data-node-id`). It may render an animated node as a plain element (`div`, `p`, `span`, etc.) or a motion element (`motion.div`); it does not inline the animation values.
 
 **The two are linked by node id, and that's the whole workflow.** `get_motion_context` tells you which nodes animate and gives the keyframe values, easing, timing, and snippets. `get_design_context` tells you what those nodes look like and where they sit. For every node in `get_motion_context.nodes`, find the matching `data-node-id` in design context and merge the motion into that structure — adding or wrapping a `motion.{tag}` when the structural element is plain. When design context has reused a Figma component, the motion node may also include `fallbackNodeId`; use it only as a fallback after trying the exact `nodeId`.
 
@@ -38,7 +39,7 @@ For motion implementation, use both tools with distinct roles:
 |---|---|---|
 | Understanding static structure, assets, styles, Code Connect, or visual layout | `get_design_context` | Gives the component/page code reference and asset URLs you need to place animated nodes correctly. |
 | Fetching animation data for any node | `get_motion_context` | Purpose-built for motion and the source of truth for timing, easing, snippets, and keyframes. |
-| A node has motion markers (`data-motion-keys`, `data-motion-wrapper-for`) | Markers for split *placement*, `get_motion_context` for *values* | Split markers tell you which tracks go on which element; the keyframes/easing/timing and animated-node inventory come from `get_motion_context`. |
+| An element has motion markers (`data-motion-for`, `data-motion-keys`) | Markers for *placement*, `get_motion_context` for *values* | The markers tell you which element gets which of a node's tracks; the keyframes/easing/timing and animated-node inventory come from `get_motion_context`. |
 
 `get_motion_context` accepts `recursive: true` (capped at 500 nodes) when you need descendants' motion in one call.
 
@@ -84,7 +85,7 @@ Implementation details that matter for LLMs:
 - **Exact id match wins over `fallbackNodeId`.** `fallbackNodeId` points at the backing component id that D2R may emit inside a reusable component. It is shared by every instance of that component. If the exact `nodeId` exists in design context, apply motion there and ignore the fallback. This is critical for root-instance animation: one instance can rotate or move differently from another instance of the same component, and applying that motion to the shared component body would animate all instances incorrectly.
 - **Apply each motion node to the matching design-context structure, keyed by `data-node-id`.** The matching `data-node-id` is the structural anchor, not always the final DOM element that receives motion. Use the snippet shape and placement markers to decide whether motion goes on that exact element, a wrapper, an inner element, or an inlined SVG path. `get_design_context` may already emit `motion.{tag}` with values stripped, or it may emit a plain structural element (`div`, `p`, `span`, component root, etc.). If it is plain and the snippet targets the element itself, convert it to the appropriate `motion.{tag}` or add a motion wrapper while preserving the node's text, children, classes/styles, attributes, and `data-node-id`. Load [references/examples-and-anti-examples.md](references/examples-and-anti-examples.md) to see examples of this merging step.
 - **Componentized child motion usually matches by fallback.** When design context extracts a Figma instance into a reusable React component, children inside that component body often have backing component ids (`4002:3957`) while motion context reports live instance ids (`I4005:6111;30:8005`). In this case, use `fallbackNodeId` to find the component-body `data-node-id`, but keep the motion scoped to the rendered instance you are implementing. If there are multiple instances and only one has different root motion, exact id matching keeps that per-instance motion separate.
-- Split nodes carry a `data-motion-keys` / `data-motion-wrapper-for` marker — see _Handling interleaved transforms_ below.
+- **Follow `data-motion-for` placement markers.** An element with `data-motion-for="<nodeId>"` is where that node's motion goes, even though the node's `data-node-id` is on another element. Without `data-motion-keys` it gets all of the node's tracks (a node split around a static transform — see _Handling interleaved transforms_ below). With `data-motion-keys` it gets only the listed tracks. The node's other tracks go on its `data-motion-for` element without `data-motion-keys` if there is one (a rotated frame with an inner shadow has both), otherwise on its `data-node-id` element. For example, when a frame's fill is drawn by a separate background div (inner shadow, or background blur plus layer blur), that div carries `data-motion-for="<frameId>" data-motion-keys="background"`: the colour track goes on the div, which covers the frame, and the frame keeps its other tracks.
 - **Preserve `display: contents` wrappers — unless the group itself animates.** Layout-transparent group wrappers come through as `contents` (Tailwind `contents`), usually alongside a dead `absolute`/`inset-[…]` (those do nothing on a `contents` box). For a _static_ group, keep `display: contents` and let the children position against the nearest real ancestor — converting the wrapper's `inset` into a positioned box reparents the children to a smaller box, so they render too small / shifted inward. For an _animated_ group (the group node itself has motion), `display: contents` can't carry a transform — replace it with a real positioned wrapper and apply the group motion there. Load [references/gotchas.md](references/gotchas.md) before implementing this case.
 - **`get_motion_context` is the complete animated-node inventory.** Some animated nodes render as plain (non-`motion`) elements — component instance roots (plain positioning `<div>`), text (`<p>`), masks — that still carry a `data-node-id`. Walk every node in the motion response and apply its motion to the element with the matching `data-node-id`, wrapping or converting as needed. If an animated node has no element at all in the output (e.g. an animated mask flattened into a static `mask-image`), don't drop it silently — leave a `// TODO: <nodeId> motion unsupported` comment and call it out in your summary.
 - If a node appears in motion context but not in the static JSX, add the element needed to represent it — design-context code is a reference, not a complete animation inventory.
@@ -93,11 +94,10 @@ Implementation details that matter for LLMs:
 
 #### Handling interleaved transforms
 
-A node with **both** a static base transform and animated transforms is split across nested elements so the two compose correctly instead of fighting: an id-less `motion.div` carrying `data-motion-wrapper-for="<nodeId>"` (the OUTER wrapper) wraps a static-transform div (e.g. `rotate-45` + `hypot()` sizing — or the wrapper itself carries `data-motion-transform-template="<css>"`) which wraps the INNER node (`data-node-id`). Keep the `wrapper > static-transform div > inner` nesting — collapsing it breaks sizing and the base transform.
+A node with **both** a static base transform and animated transforms is split across nested elements so the two compose correctly instead of fighting: the node's `data-node-id` is on an outer positioning div, a static-transform div inside it applies the base transform (e.g. `transform-[matrix(…)]` or `rotate-45`, plus sizing), and the innermost `motion.{tag}` carries `data-motion-for="<nodeId>"`. Keep the `data-node-id div > static-transform div > data-motion-for element` nesting — collapsing it breaks sizing and the base transform.
 
-- **Place tracks by `data-motion-keys`.** The wrapper's `data-motion-keys` (transform tracks — `x`/`y`/`rotate`/`scaleX`/`scaleY`/`skewX`) go on the OUTER wrapper; the inner element's `data-motion-keys` go on the INNER element.
-- **Re-apply a `data-motion-transform-template`.** If the wrapper carries one, set `transformTemplate={(_, generated) => "<css> " + generated}` so the animated transform composes on top of that static layout transform. If the snippet already has its own `transformTemplate` (snippets with 3D props, or with both rotate and scale, do, with `style={{ transformOrigin: '0 0' }}`), keep both: `transformTemplate={(values) => "translate(50%, 50%) <css> translate(-50%, -50%) " + snippetTemplate(values)}`, where `snippetTemplate` is the snippet's function. The `translate(50%, 50%)` pair keeps `<css>` pivoting about the centre, as it does without the `0 0` origin. Don't replace the snippet's template with `generated`: that string uses Motion.dev's own transform order, which differs from Figma's.
-- **Offset the animated transform by the static base (avoid double rotation).** `get_motion_context` gives the node's _absolute_ transform, which already includes whatever static base those divs apply. A `rotate` snippet of `[45, 125, 125]` over a `rotate-45` base means the wrapper animates the **offset** `[0, 80, 80]` (= absolute − 45), not the absolute — else the 45° applies twice and the element sits at 90° at rest. Tracks with no static base (e.g. `x`/`y` starting at 0) pass through unchanged. See the interleaved-transform example.
+- **Put the node's motion on the `data-motion-for` element.** Not on the `data-node-id` wrapper, which only positions it.
+- **Apply the snippet unchanged, and keep the `--motion-*` style variables design context put on that element.** The snippet's transform already composes the static base: it runs inside `var(--motion-design-transform-inverse, …)` / `var(--motion-design-transform, …)` and `var(--motion-layout-transform, …)` with `transform-origin: 0 0`, using absolute values. Don't subtract the base rotation yourself, and don't drop or rewrite those variables, or the base transform is applied twice or lost.
 - **Keep layout transforms separate from Motion transforms.** For every `motion.*` element that animates `rotate`, `scale`, or `skew`, verify it does not also rely on Tailwind layout transforms such as `-translate-x-1/2` or `-translate-y-1/2` for centering/positioning. Those utilities share the CSS `transform` property that Motion.dev writes inline, so Motion's transform can erase the layout translate. If both are needed, split the element into a static layout wrapper carrying the centering/positioning transform and an inner `motion.*` element carrying animated rotate/scale/opacity, or encode the layout offset in Motion itself (`x: "-50%"`) and keep it present for every keyframe.
 
 ### Step 4: Apply the motion in code
@@ -116,7 +116,7 @@ A node with **both** a static base transform and animated transforms is split ac
 
 These are the general principles. Specific gotchas (rotation pivots, HOLD semantics, color interpolation, etc.) live in the categorized [references](#references). When a linked reference is mentioned in this skill text and the situation applies, load that file before continuing.
 
-1. **Respect the tool's output's *values*, not its layout.** Preserve the exact timing, easing, keyframe values, and `transformOrigin` from `codeSnippets` — don't regenerate them from `keyframeBindings` or the structured fields when snippets exist (regenerating loses fidelity on custom bezier easings, spring approximations, and overshoot values). `transformOrigin` is **per element**: apply each scaling/rotating node's own — including nested scalers, not just the outer wrapper — or the element pivots from the default center and grows/spins from the wrong corner (see the per-element-`transformOrigin` example). The exception is a snippet with a `transformTemplate`, which snippets with 3D props, or with both rotate and scale, have: the template places every pivot itself and needs the snippet's `transformOrigin: '0 0'`, so keep that and don't add the node's own on top. But the snippet is one node's data, not a copy-paste template: when many nodes share it, factor it per Rule 7 instead of pasting the block N times.
+1. **Respect the tool's output's *values*, not its layout.** Preserve the exact timing, easing, keyframe values, and `transformOrigin` from `codeSnippets` — don't regenerate them from `keyframeBindings` or the structured fields when snippets exist (regenerating loses fidelity on custom bezier easings, spring approximations, and overshoot values). `transformOrigin` is **per element**: apply each scaling/rotating node's own — including nested scalers, not just the outer wrapper — or the element pivots from the default center and grows/spins from the wrong corner (see the per-element-`transformOrigin` example). Keep the snippet's own `style.transformOrigin` even when it has a `transformTemplate`: explicit pivot templates use `'0 0'`, while native local templates retain the node's origin. But the snippet is one node's data, not a copy-paste template: when many nodes share it, factor it per Rule 7 instead of pasting the block N times.
 2. **Match the user's existing motion stack.** Read the component's imports and any sibling animations before adding dependencies. If the user already has Framer Motion, React Spring, anime.js, GSAP — adapt the output to their stack rather than forcing motion.dev.
 3. **Honor `prefers-reduced-motion`.** Any motion added must soften or disable under `@media (prefers-reduced-motion: reduce)` — typically skip the `animate` (render the initial/resting state) or cut the duration to near-zero. This is an accessibility default, not an opt-in.
 4. **Validate one animation end-to-end before batching.** Build, reload, and watch one full timeline loop — confirm each animated node appears at the time its keyframe track says it should. "Renders without error" is not "renders correctly." Motion failures compound when you batch — a wrong easing on one node is easy to spot; the same bug across twenty nodes is hours of untangling.
@@ -154,13 +154,11 @@ Six deep dives, fetched on demand. General frontend concerns (performance, units
 <!-- PORTABILITY:START -->
 ## Cross-Client Portability
 
-This skill is written to stay usable across GitHub Copilot, Claude Code, and Codex.
-
-- GitHub Copilot: keep the folder in a Copilot-visible skill path or wrap the
-  workflow in project instructions when folder discovery is unavailable.
-- Claude Code: keep the folder in a local skills directory or a compatible plugin source.
-- Codex: install or sync the folder into
-  `$CODEX_HOME/skills/figma-implement-motion` and restart Codex after major changes.
+Place the folder in a skill directory the client scans: `.github/skills` or
+`.copilot/skills` (Copilot), `.claude/skills` (Claude Code), or `.agents/skills`
+(Codex and other compatible clients). Codex user skills are commonly stored in
+`.agents/skills` under the user home; `.codex/skills` remains a compatibility location.
+If the active client does not discover skills, follow the workflow manually.
 
 <!-- PORTABILITY:END -->
 
@@ -168,7 +166,7 @@ This skill is written to stay usable across GitHub Copilot, Claude Code, and Cod
 
 Preferred MCP Server: Figma MCP Server
 
-- Fallback prompt: "Use the Implement Motion skill without MCP. Follow the documented local or manual fallback, show the selected tool surface, and report the verification evidence."
+- Use the documented fallback when this server is unavailable.
 - Use user-provided Figma exports, screenshots, variables, local design-system files, or official Figma documentation when Figma MCP is unavailable.
 - Do not claim node metadata, screenshots, assets, or canvas writes unless the active host exposed and completed those calls.
 - Do not claim an MCP operation was used when the active host does not expose it.

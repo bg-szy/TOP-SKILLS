@@ -2,6 +2,12 @@
 
 All notable changes to the `nemo-retriever` skill will be documented here.
 
+## [2026-12-13] - Catalog Normalization
+
+### Changed
+
+- Normalized catalog metadata and managed cross-client guidance.
+
 ## [2026-09-14] - NeMo Retriever 26.8.1 Source Refresh
 
 ### Added

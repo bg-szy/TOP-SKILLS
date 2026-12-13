@@ -2,6 +2,13 @@
 
 All notable changes to the `playwright-cli` skill are documented here.
 
+## [2026-12-13] - Catalog Normalization
+
+### Changed
+
+- Normalized catalog metadata and managed cross-client guidance.
+- Moved extended technical workflows into linked reference files.
+
 ## [2026-11-16] - Catalog Freshness And Source Sync
 
 ### Added

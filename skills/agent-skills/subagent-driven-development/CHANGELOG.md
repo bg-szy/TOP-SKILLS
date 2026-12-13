@@ -1,5 +1,25 @@
 # Changelog
 
+## [2026-12-13] - Superpowers v7.1.0 Refresh
+
+### Changed
+
+- Refreshed the workflow and references from upstream commit 522986dabe61efd8bee711a6ffe30df679cf6195.
+- Added the current workspace, task brief, review package, and repository helper scripts.
+- Updated prompt references and host branch/worktree, Bash fallback, output location, and cleanup guidance.
+
+### Fixed
+
+- Restored referenced files and prevented helper outputs from replacing existing files or test logs.
+
+
+## [2026-12-13] - Catalog Normalization
+
+### Changed
+
+- Normalized catalog metadata and managed cross-client guidance.
+- Moved setup details and the worked workflow into a linked reference.
+
 ## [2026-09-08] - Catalog Freshness And Source Sync
 
 ### Added

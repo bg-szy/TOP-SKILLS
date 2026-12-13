@@ -1,10 +1,11 @@
 ---
 name: react-best-practices
-version: "2.0"
-last_updated: 2026-09-08
-tags: [react, best, practices]
 description: "React and Next.js performance optimization guidelines from Vercel Engineering. This skill should be used when writing, reviewing, or refactoring React/Next.js code to ensure optimal performance patterns. Triggers on tasks involving React components, Next.js pages, data fetching, bundle optimization, or performance improvements."
 license: "MIT"
+metadata:
+  last_updated: "2026-12-13"
+  tags: "[react, best, practices]"
+  version: "2.1"
 ---
 # Vercel React Best Practices
 
@@ -145,20 +146,18 @@ Each rule file contains:
 
 ## Full Compiled Document
 
-For the complete guide with all rules expanded: `AGENTS.md`
+For the complete guide with all rules expanded: `REFERENCE.md`
 
 <!-- MCP:START -->
 
 <!-- PORTABILITY:START -->
 ## Cross-Client Portability
 
-This skill is written to stay usable across GitHub Copilot, Claude Code, and Codex.
-
-- GitHub Copilot: keep the folder in a Copilot-visible skill path or wrap the
-  workflow in project instructions when folder discovery is unavailable.
-- Claude Code: keep the folder in a local skills directory or a compatible plugin source.
-- Codex: install or sync the folder into
-  `$CODEX_HOME/skills/react-best-practices` and restart Codex after major changes.
+Place the folder in a skill directory the client scans: `.github/skills` or
+`.copilot/skills` (Copilot), `.claude/skills` (Claude Code), or `.agents/skills`
+(Codex and other compatible clients). Codex user skills are commonly stored in
+`.agents/skills` under the user home; `.codex/skills` remains a compatibility location.
+If the active client does not discover skills, follow the workflow manually.
 
 <!-- PORTABILITY:END -->
 
@@ -166,9 +165,8 @@ This skill is written to stay usable across GitHub Copilot, Claude Code, and Cod
 
 Preferred MCP Server: None required
 
-- Fallback prompt: "Use the Vercel React Best Practices skill without MCP. Rely on its local instructions, bundled resources, standard shell or editor tools, and direct verification. Show the evidence used before concluding."
-- Do not claim an MCP operation was used when the active host does not expose it.
-- Treat local files, tests, rendered outputs, logs, or screenshots as the fallback evidence path.
+- Use the documented CLI, local files, or manual workflow when MCP is unavailable.
+- Report the evidence checked; do not claim an MCP operation that did not run.
 
 <!-- MCP:END -->
 

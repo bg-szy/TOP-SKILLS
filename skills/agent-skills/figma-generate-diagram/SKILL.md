@@ -1,9 +1,10 @@
 ---
 name: figma-generate-diagram
-version: "2.0"
-last_updated: 2026-09-08
-tags: [figma, generate, diagram]
 description: "MANDATORY prerequisite — load this skill BEFORE every `generate_diagram` tool call. NEVER call `generate_diagram` directly without loading this skill first. Trigger whenever the user asks to create, generate, draw, render, sketch, or build a diagram — flowchart, architecture diagram, sequence diagram, ERD or entity-relationship diagram, state diagram or state machine, gantt chart, or timeline. Also trigger when the user mentions Mermaid syntax or wants a system architecture, decision tree, dependency graph, API call flow, auth handshake, schema, or pipeline visualized in FigJam. Routes to type-specific guidance, sets universal Mermaid constraints, and tells you when to use a different diagram type or skip the tool entirely (mindmaps, pie charts, class diagrams, etc.)."
+metadata:
+  last_updated: "2026-12-13"
+  tags: "[figma, generate, diagram]"
+  version: "2.1"
 ---
 # generate-diagram
 
@@ -85,13 +86,11 @@ It's a judgment call, not a default. Deploy it when the user's ask clearly benef
 Required:
 - `name`: a descriptive title (shown to the user)
 - `mermaidSyntax`: the Mermaid source
+- `fileKey`: the key of an existing FigJam file (`figma.com/board/{fileKey}/...`). Always pass a `fileKey` — if the user didn't provide an existing FigJam file, create one first using `create_new_file` (load the [figma-create-new-file](../figma-create-new-file/SKILL.md) skill first, with `editorType: "figjam"`) and pass the returned `file_key` here.
 
 Optional:
 - `userIntent`: a short sentence describing what the user is trying to accomplish — helps telemetry and downstream tuning
 - `useArchitectureLayoutCode`: **only for architecture diagrams**; value is specified in `references/architecture.md`
-- `fileKey`: if the user wants the diagram added to an existing FigJam file instead of a new one
-
-Do **not** call `create_new_file` before `generate_diagram` — the tool creates its own file.
 
 ## Step 7: After generation
 
@@ -101,14 +100,14 @@ Do **not** call `create_new_file` before `generate_diagram` — the tool creates
 
 ### Reuse the same file when iterating or adding related diagrams
 
-Every call to `generate_diagram` without a `fileKey` creates a new FigJam file in the user's drafts. Regenerating 4 times = 4 draft files to clean up. Prefer reusing the existing file when:
+Always pass the existing `fileKey` rather than creating another file with `create_new_file` (or omitting `fileKey`, which creates a new FigJam file in the user's drafts). Regenerating 4 times into new files = 4 draft files to clean up. Reuse the existing file when:
 
 - The user is iterating on the same diagram ("try again with…", "change the labels…").
 - The user wants a follow-up diagram that lives alongside the first (e.g. a sequence diagram next to a flowchart of the same system).
 
 How to reuse:
 
-1. **Pass `fileKey`** on subsequent `generate_diagram` calls. Extract from a `figma.com/board/{fileKey}/...` URL. The diagram is added to the existing file rather than creating a new one.
+1. **Pass the same `fileKey`** on subsequent `generate_diagram` calls (either the `file_key` returned by `create_new_file` or extracted from a `figma.com/board/{fileKey}/...` URL). The diagram is added to the existing file rather than creating a new one.
 2. If you want to replace the previous diagram rather than adding next to it, use the `use_figma` tool (see the `figma-use-figjam` skill) to delete the old diagram's nodes first, then call `generate_diagram` with the same `fileKey`. Or leave the old diagram and place the new one beside it — readers often benefit from seeing the history of attempts.
 
 Ask the user which they prefer the first time you iterate — "regenerate over the old one, or keep both side-by-side?" — and remember their answer for subsequent iterations in the session.
@@ -118,13 +117,11 @@ Ask the user which they prefer the first time you iterate — "regenerate over t
 <!-- PORTABILITY:START -->
 ## Cross-Client Portability
 
-This skill is written to stay usable across GitHub Copilot, Claude Code, and Codex.
-
-- GitHub Copilot: keep the folder in a Copilot-visible skill path or wrap the
-  workflow in project instructions when folder discovery is unavailable.
-- Claude Code: keep the folder in a local skills directory or a compatible plugin source.
-- Codex: install or sync the folder into
-  `$CODEX_HOME/skills/figma-generate-diagram` and restart Codex after major changes.
+Place the folder in a skill directory the client scans: `.github/skills` or
+`.copilot/skills` (Copilot), `.claude/skills` (Claude Code), or `.agents/skills`
+(Codex and other compatible clients). Codex user skills are commonly stored in
+`.agents/skills` under the user home; `.codex/skills` remains a compatibility location.
+If the active client does not discover skills, follow the workflow manually.
 
 <!-- PORTABILITY:END -->
 
@@ -132,7 +129,7 @@ This skill is written to stay usable across GitHub Copilot, Claude Code, and Cod
 
 Preferred MCP Server: Figma MCP Server
 
-- Fallback prompt: "Use the generate-diagram skill without MCP. Follow the documented local or manual fallback, show the selected tool surface, and report the verification evidence."
+- Use the documented fallback when this server is unavailable.
 - Use user-provided Figma exports, screenshots, variables, local design-system files, or official Figma documentation when Figma MCP is unavailable.
 - Do not claim node metadata, screenshots, assets, or canvas writes unless the active host exposed and completed those calls.
 - Do not claim an MCP operation was used when the active host does not expose it.

@@ -1,9 +1,10 @@
 ---
 name: figma-implement-design
-version: "2.0"
-last_updated: 2026-09-08
-tags: [figma, implement, design]
 description: "Translate Figma designs into production-ready application code with 1:1 visual fidelity. Use for Figma URLs, node IDs, implementation requests, or components that must match Figma specs; use the local `figma` skill for general Figma MCP context and setup."
+metadata:
+  last_updated: "2026-12-13"
+  tags: "[figma, implement, design]"
+  version: "2.1"
 ---
 # Implement Design
 
@@ -263,13 +264,11 @@ By following this workflow, you ensure that every Figma design is implemented wi
 <!-- PORTABILITY:START -->
 ## Cross-Client Portability
 
-This skill is written to stay usable across GitHub Copilot, Claude Code, and Codex.
-
-- GitHub Copilot: keep the folder in a Copilot-visible skill path or wrap the
-  workflow in project instructions when folder discovery is unavailable.
-- Claude Code: keep the folder in a local skills directory or a compatible plugin source.
-- Codex: install or sync the folder into
-  `$CODEX_HOME/skills/figma-implement-design` and restart Codex after major changes.
+Place the folder in a skill directory the client scans: `.github/skills` or
+`.copilot/skills` (Copilot), `.claude/skills` (Claude Code), or `.agents/skills`
+(Codex and other compatible clients). Codex user skills are commonly stored in
+`.agents/skills` under the user home; `.codex/skills` remains a compatibility location.
+If the active client does not discover skills, follow the workflow manually.
 
 <!-- PORTABILITY:END -->
 
@@ -277,7 +276,7 @@ This skill is written to stay usable across GitHub Copilot, Claude Code, and Cod
 
 Preferred MCP Server: Figma MCP
 
-- Fallback prompt: "Use the Implement Design skill without MCP. Follow the documented local or manual fallback, show the selected tool surface, and report the verification evidence."
+- Use the documented fallback when this server is unavailable.
 - Use user-provided Figma exports, screenshots, variables, and local design-system files when Figma MCP is unavailable.
 - Do not claim node metadata, screenshots, or assets were fetched unless the active host exposed and completed those calls.
 - Do not claim an MCP operation was used when the active host does not expose it.

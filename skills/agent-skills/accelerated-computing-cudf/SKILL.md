@@ -1,11 +1,12 @@
 ---
 name: accelerated-computing-cudf
-version: "2.0"
-last_updated: 2026-10-19
-tags: [nvidia, cudf, rapids, pandas, gpu, etl]
 description: "Official NVIDIA-authored guidance for NVIDIA cuDF GPU DataFrames, pandas acceleration, dask-cuDF, ETL, joins, groupby, CSV/Parquet I/O, nullable semantics, and multi-GPU DataFrame workloads."
 license: "CC-BY-4.0 AND Apache-2.0"
 compatibility: "Guidance imported from NVIDIA cuDF 26.04 skill content for CUDA-capable NVIDIA GPU data workflows."
+metadata:
+  last_updated: "2026-12-13"
+  tags: "[nvidia, cudf, rapids, pandas, gpu, etl]"
+  version: "2.1"
 ---
 # cuDF & dask-cuDF Implementer's Guide
 
@@ -207,13 +208,11 @@ Use WebFetch to retrieve detailed API signatures, parameter descriptions, and ex
 <!-- PORTABILITY:START -->
 ## Cross-Client Portability
 
-This skill is written to stay usable across GitHub Copilot, Claude Code, and Codex.
-
-- GitHub Copilot: keep the folder in a Copilot-visible skill path or wrap the
-  workflow in project instructions when folder discovery is unavailable.
-- Claude Code: keep the folder in a local skills directory or a compatible plugin source.
-- Codex: install or sync the folder into
-  `$CODEX_HOME/skills/accelerated-computing-cudf` and restart Codex after major changes.
+Place the folder in a skill directory the client scans: `.github/skills` or
+`.copilot/skills` (Copilot), `.claude/skills` (Claude Code), or `.agents/skills`
+(Codex and other compatible clients). Codex user skills are commonly stored in
+`.agents/skills` under the user home; `.codex/skills` remains a compatibility location.
+If the active client does not discover skills, follow the workflow manually.
 
 <!-- PORTABILITY:END -->
 
@@ -221,9 +220,8 @@ This skill is written to stay usable across GitHub Copilot, Claude Code, and Cod
 
 Preferred MCP Server: None required
 
-- Fallback prompt: "Use the cuDF & dask-cuDF Implementer's Guide skill without MCP. Rely on its local instructions, bundled resources, standard shell or editor tools, and direct verification. Show the evidence used before concluding."
-- Do not claim an MCP operation was used when the active host does not expose it.
-- Treat local files, tests, rendered outputs, logs, or screenshots as the fallback evidence path.
+- Use the documented CLI, local files, or manual workflow when MCP is unavailable.
+- Report the evidence checked; do not claim an MCP operation that did not run.
 
 <!-- MCP:END -->
 

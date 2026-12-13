@@ -2,6 +2,12 @@
 
 All notable changes to the `stitch-extract-design-md` skill will be documented in this file.
 
+## [2026-12-13] - Catalog Normalization
+
+### Changed
+
+- Normalized catalog metadata and managed cross-client guidance.
+
 ## [2026-09-08] - Catalog Freshness And Source Sync
 
 ### Added

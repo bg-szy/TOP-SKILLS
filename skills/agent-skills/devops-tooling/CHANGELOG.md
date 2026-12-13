@@ -1,5 +1,12 @@
 # Changelog
 
+## [2026-12-13] - Catalog Normalization
+
+### Changed
+
+- Normalized catalog metadata and managed cross-client guidance.
+- Moved detailed Git and scripting workflows into linked references.
+
 ## [2026-09-08] - Catalog Freshness And Source Sync
 
 ### Added

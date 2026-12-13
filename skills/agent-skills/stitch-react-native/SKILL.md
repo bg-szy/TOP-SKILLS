@@ -1,14 +1,15 @@
 ---
 name: stitch-react-native
-version: "2.0"
-last_updated: 2026-09-08
-tags: [stitch, react-native, mobile, components, frontend]
 description: "Convert Stitch HTML designs into React Native screens, or sync existing native components to updated Stitch designs, using native primitives, StyleSheet rules, and mobile platform checks."
 license: "Apache-2.0"
+metadata:
+  last_updated: "2026-12-13"
+  tags: "[stitch, react-native, mobile, components, frontend]"
+  version: "2.1"
 ---
 # Stitch React Native
 
-This skill is a catalog-normalized import from `https://github.com/google-labs-code/stitch-skills` at commit `7b53207b94e62911777d53d4238b5f8c88c2b519`, source path `plugins/stitch-build/skills/react-native`. The upstream control file was corrected for this workspace: the verified Stitch MCP surface here is design-system oriented, so screen lookup, screen generation, and screen editing tools must be used only when the current host explicitly exposes them.
+Source provenance: `https://github.com/google-labs-code/stitch-skills` at revision `953d8f86cb1d19517afc93350e376b56778ee73`, path `plugins/stitch-build/skills/react-native`. This catalog copy keeps cross-client guidance and calls tools only when the active host exposes them.
 
 ## When to Use This Skill
 
@@ -18,8 +19,12 @@ This skill is a catalog-normalized import from `https://github.com/google-labs-c
 
 ## Workflow
 
-1. Start from exported Stitch HTML and a screenshot, using host-listed screen tools only when present.
-2. Extract current theme values into `src/theme.ts` and record available project/screen identifiers plus the sync timestamp in `.stitch/metadata.json`.
+1. Start from exported Stitch HTML and an available screenshot. If using MCP,
+   check `list_tools`; V2 uses `canvas_list` + `file_get`, V1 uses
+   `get_screen` + `download_file`.
+2. Extract current theme values into `src/theme.ts` and record available
+   project/screen identifiers plus the sync timestamp in
+   `.stitch/metadata.json`.
 3. Map web elements to React Native primitives and wrap visible text in `Text`.
 4. Translate CSS into `StyleSheet.create()` with shared theme values rather than raw color literals.
 5. Replace hover, fixed positioning, browser-only CSS, and DOM events with native patterns.
@@ -30,24 +35,30 @@ This skill is a catalog-normalized import from `https://github.com/google-labs-c
 
 - `examples/`, `resources/`, `references/`, or `reference/` are upstream support material when present. Treat `SKILL.md` as the source of truth if a support file mentions an unavailable MCP tool.
 - `scripts/` are optional helpers. On Windows, prefer PowerShell or Node equivalents unless Git Bash or WSL is actually available.
+- Prefer Stitch MCP `download_file` for protected assets. If using
+  `scripts/fetch-stitch.sh` with a Stitch DownloadFile URL, provide
+  `STITCH_API_KEY` through an approved environment secret and choose an output
+  path that does not exist. The helper keeps the key out of curl's arguments,
+  refuses authenticated redirects, and never overwrites an existing output.
 - Keep generated `.stitch/` files out of commits unless the user explicitly wants them as durable examples.
 
-## Corrected Stitch MCP Surface
+## Stitch MCP Version Handling
 
-Verified in this workspace on 2026-06-15: `create_project`, `upload_design_md`, `create_design_system_from_design_md`, `list_design_systems`, and `apply_design_system`. This 2026-07-29 source refresh did not re-verify a broader live MCP surface. Do not claim `list_projects`, `list_screens`, `get_project`, `get_screen`, `generate_screen_from_text`, `edit_screens`, or `generate_variants` were used unless the current host exposes those exact tools in the active tool list.
+Check `list_tools` in the active host. V2 uses `canvas_list` and
+`file_get`; V1 uses `get_screen` with the full resource name and
+`download_file`. Do not fetch credential-protected `downloadUrl` values
+directly or claim tools that are absent.
 
 <!-- MCP:START -->
 
 <!-- PORTABILITY:START -->
 ## Cross-Client Portability
 
-This skill is written to stay usable across GitHub Copilot, Claude Code, and Codex.
-
-- GitHub Copilot: keep the folder in a Copilot-visible skill path or wrap the
-  workflow in project instructions when folder discovery is unavailable.
-- Claude Code: keep the folder in a local skills directory or a compatible plugin source.
-- Codex: install or sync the folder into
-  `$CODEX_HOME/skills/stitch-react-native` and restart Codex after major changes.
+Place the folder in a skill directory the client scans: `.github/skills` or
+`.copilot/skills` (Copilot), `.claude/skills` (Claude Code), or `.agents/skills`
+(Codex and other compatible clients). Codex user skills are commonly stored in
+`.agents/skills` under the user home; `.codex/skills` remains a compatibility location.
+If the active client does not discover skills, follow the workflow manually.
 
 <!-- PORTABILITY:END -->
 
@@ -55,7 +66,7 @@ This skill is written to stay usable across GitHub Copilot, Claude Code, and Cod
 
 Preferred MCP Server: Stitch MCP
 
-- Fallback prompt: "Use the Stitch React Native skill without MCP. Follow the documented local or manual fallback, show the selected tool surface, and report the verification evidence."
+- Use the documented fallback when this server is unavailable.
 - Use local `.stitch/` artifacts, exported HTML or screenshots, bundled scripts, and the Stitch web UI when the host does not expose the needed Stitch MCP operation.
 - Do not claim screen lookup, generation, editing, or variant MCP calls unless those tools are present in the active host tool list.
 - Do not claim an MCP operation was used when the active host does not expose it.

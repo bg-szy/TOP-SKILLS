@@ -1,5 +1,16 @@
 # Changelog
 
+## [2026-12-13] - Catalog Normalization
+
+### Changed
+
+- Normalized catalog metadata and managed cross-client guidance.
+- Moved detailed authoring, token-efficiency, testing, and iteration material into references.
+- Refreshed skill discovery, naming, failure-matched guidance, and wording
+  micro-tests from Superpowers v7.1.0 at commit
+  `522986dabe61efd8bee711a6ffe30df679cf6195`; updated mapped references and
+  graph rendering behavior while preserving catalog metadata and safe draft handling.
+
 ## [2026-09-08] - Catalog Freshness And Source Sync
 
 ### Added

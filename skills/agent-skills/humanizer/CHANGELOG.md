@@ -2,6 +2,13 @@
 
 All notable changes to the `humanizer` skill are documented here.
 
+## [2026-12-13] - Catalog Normalization
+
+### Changed
+
+- Normalized catalog metadata and managed cross-client guidance.
+- Moved the detailed writing-pattern catalog into a linked reference.
+
 ## [2026-11-16] - Catalog Freshness And Source Sync
 
 ### Added

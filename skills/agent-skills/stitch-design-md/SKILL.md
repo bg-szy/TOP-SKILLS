@@ -1,14 +1,15 @@
 ---
 name: stitch-design-md
-version: "2.0"
-last_updated: 2026-09-08
-tags: [stitch, design-system, design-md, tokens, mcp]
 description: "Analyze existing Stitch project evidence and synthesize a semantic DESIGN.md for consistent future Stitch generation."
 license: "Apache-2.0"
+metadata:
+  last_updated: "2026-12-13"
+  tags: "[stitch, design-system, design-md, tokens, mcp]"
+  version: "2.1"
 ---
 # Stitch DESIGN.md From Project
 
-This skill is a catalog-normalized import from `https://github.com/google-labs-code/stitch-skills` at commit `7b53207b94e62911777d53d4238b5f8c88c2b519`, source path `plugins/stitch-utilities/skills/design-md`. The upstream control file was corrected for this workspace: the verified Stitch MCP surface here is design-system oriented, so screen lookup, screen generation, and screen editing tools must be used only when the current host explicitly exposes them.
+Source provenance: `https://github.com/google-labs-code/stitch-skills` at revision `953d8f86cb1d19517afc93350e376b56778ee73`, path `plugins/stitch-utilities/skills/design-md`. This catalog copy keeps cross-client guidance and calls tools only when the active host exposes them.
 
 ## When to Use This Skill
 
@@ -31,22 +32,29 @@ This skill is a catalog-normalized import from `https://github.com/google-labs-c
 - `scripts/` are optional helpers. On Windows, prefer PowerShell or Node equivalents unless Git Bash or WSL is actually available.
 - Keep generated `.stitch/` files out of commits unless the user explicitly wants them as durable examples.
 
-## Corrected Stitch MCP Surface
+## Stitch MCP Version Handling
 
-Verified in this workspace on 2026-06-15: `create_project`, `upload_design_md`, `create_design_system_from_design_md`, `list_design_systems`, and `apply_design_system`. This 2026-07-29 source refresh did not re-verify a broader live MCP surface. Do not claim `list_projects`, `list_screens`, `get_project`, `get_screen`, `generate_screen_from_text`, `edit_screens`, or `generate_variants` were used unless the current host exposes those exact tools in the active tool list.
+Check `list_tools` in the active host. On `/mcp/v2`, use `project_list` /
+`project_get`, `canvas_list`, and `file_get` to inspect projects and
+screens. On `/mcp/v1`, use only exposed `list_projects`, `list_screens`,
+`get_screen`, and `download_file`; V1 `get_screen` takes the full
+`projects/{projectId}/screens/{screenId}` resource name.
+
+Read assets through `file_get` (V2) or `download_file` (V1). Do not fetch
+credential-protected `downloadUrl` values with unauthenticated `curl` or
+`web_fetch`. If V2 rejects a legacy non-Canvas project, ask the user to
+upgrade it in Stitch or select/create a Canvas project.
 
 <!-- MCP:START -->
 
 <!-- PORTABILITY:START -->
 ## Cross-Client Portability
 
-This skill is written to stay usable across GitHub Copilot, Claude Code, and Codex.
-
-- GitHub Copilot: keep the folder in a Copilot-visible skill path or wrap the
-  workflow in project instructions when folder discovery is unavailable.
-- Claude Code: keep the folder in a local skills directory or a compatible plugin source.
-- Codex: install or sync the folder into
-  `$CODEX_HOME/skills/stitch-design-md` and restart Codex after major changes.
+Place the folder in a skill directory the client scans: `.github/skills` or
+`.copilot/skills` (Copilot), `.claude/skills` (Claude Code), or `.agents/skills`
+(Codex and other compatible clients). Codex user skills are commonly stored in
+`.agents/skills` under the user home; `.codex/skills` remains a compatibility location.
+If the active client does not discover skills, follow the workflow manually.
 
 <!-- PORTABILITY:END -->
 
@@ -54,7 +62,7 @@ This skill is written to stay usable across GitHub Copilot, Claude Code, and Cod
 
 Preferred MCP Server: Stitch MCP
 
-- Fallback prompt: "Use the Stitch DESIGN.md From Project skill without MCP. Follow the documented local or manual fallback, show the selected tool surface, and report the verification evidence."
+- Use the documented fallback when this server is unavailable.
 - Use local `.stitch/` artifacts, exported HTML or screenshots, bundled scripts, and the Stitch web UI when the host does not expose the needed Stitch MCP operation.
 - Do not claim screen lookup, generation, editing, or variant MCP calls unless those tools are present in the active host tool list.
 - Do not claim an MCP operation was used when the active host does not expose it.

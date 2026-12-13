@@ -2,6 +2,12 @@
 
 All notable changes to the `hf-cloud-sagemaker-production-defaults` skill are documented here.
 
+## [2026-12-13] - Catalog Normalization
+
+### Changed
+
+- Normalized catalog metadata and managed cross-client guidance.
+
 ## [2026-09-14] - Hugging Face SageMaker Production Defaults Source Refresh
 
 ### Added

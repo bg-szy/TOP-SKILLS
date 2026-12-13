@@ -1,9 +1,10 @@
 ---
 name: netlify-identity
-version: "2.0"
-last_updated: 2026-11-16
-tags: [netlify, identity]
 description: "Add authentication and user management to a Netlify site with @netlify/identity — signup/login/logout, OAuth social login (Google/GitHub/GitLab/Bitbucket), server-side user verification in Functions, role-based access control (RBAC), admin user management, and Identity event hooks. Use when adding a login/signup flow, \"add social login\", gating content by user role, protecting a function or page behind auth, assigning roles at signup, customizing auth emails, or handling OAuth/confirmation/recovery callbacks. Not for locking an entire site to a company/team — that is netlify-access-control."
+metadata:
+  last_updated: "2026-12-13"
+  tags: "[netlify, identity]"
+  version: "2.1"
 ---
 # Netlify Identity
 
@@ -41,6 +42,8 @@ if (current) console.log(`Logged in as ${current.email}`)
 // 'google' | 'github' | 'gitlab' | 'bitbucket'
 oauthLogin('github')
 ```
+
+> **Confirmation and recovery emails are rate-limited.** Identity sends at most 3 confirmation emails to an address per 24 hours (`+` aliases like `jane.doe+test@example.com` share the base address's limit), and waits at least 15 minutes between confirmation emails to the same user. Both limits apply. Repeated test signups with one address or its aliases will silently stop getting confirmation emails. Password recovery: at most 1 email per user every 15 minutes. An earlier request returns `429` `Rate limit exceeded, try again later` and no email is sent. Handle the 429 in the UI (tell the user to wait and check their inbox). Do not retry immediately.
 
 > **`handleAuthCallback()` is mandatory on your landing page.** Without it, OAuth redirects, email-confirmation links, password-recovery links, and invite links never complete. Call it on page load.
 
@@ -203,7 +206,7 @@ Base: `https://app.netlify.com/projects/{site_name}/identity`. Enable with **Ena
 - **Confirmation / autoconfirm** (`?tab=emails#confirmation-template`): check the box to skip email verification.
 - **External providers** (`?tab=registration#external-providers`): Google/GitHub/GitLab/Bitbucket. For branded OAuth (your app name instead of "Netlify Identity"), register your app with the provider, get a client ID and secret, and enter them **in the Netlify settings UI**, not in code.
 - **Invitations** (`?tab=users`): enter addresses to send invites. The link carries `invite_token`. Complete it with `handleAuthCallback()` + `acceptInvite(token, password)` as shown above.
-- **Password recovery**: on the user page, use **Send reset password email**. The link carries `recovery_token`.
+- **Password recovery**: on the user page, use **Send reset password email**. The link carries `recovery_token`. Limited to 1 recovery email per user every 15 minutes (see the rate-limit warning above).
 
 ### Emails (Pro plans or higher)
 
@@ -253,6 +256,7 @@ Site-gating requests ("lock this site to my company", employees-only) route to t
 
 <!-- gap: getSettings() signature/return shape is not documented in the intermediate. -->
 <!-- gap: handleAuthCallback() result.type strings other than 'invite' are not enumerated. -->
+<!-- gap: signup response when a confirmation email is rate-limited, and which call surfaces the recovery 429, are undocumented. -->
 
 <!-- system: agent-context/identity/system.md — human-owned, merged by ctx-gen; edit system.md, not this section -->
 # Netlify house rules (identity)
@@ -303,13 +307,11 @@ ctx-gen and never generated. Owned by the skills maintainer.
 <!-- PORTABILITY:START -->
 ## Cross-Client Portability
 
-This skill is written to stay usable across GitHub Copilot, Claude Code, and Codex.
-
-- GitHub Copilot: keep the folder in a Copilot-visible skill path or wrap the
-  workflow in project instructions when folder discovery is unavailable.
-- Claude Code: keep the folder in a local skills directory or a compatible plugin source.
-- Codex: install or sync the folder into
-  `$CODEX_HOME/skills/netlify-identity` and restart Codex after major changes.
+Place the folder in a skill directory the client scans: `.github/skills` or
+`.copilot/skills` (Copilot), `.claude/skills` (Claude Code), or `.agents/skills`
+(Codex and other compatible clients). Codex user skills are commonly stored in
+`.agents/skills` under the user home; `.codex/skills` remains a compatibility location.
+If the active client does not discover skills, follow the workflow manually.
 
 <!-- PORTABILITY:END -->
 
@@ -317,9 +319,8 @@ This skill is written to stay usable across GitHub Copilot, Claude Code, and Cod
 
 Preferred MCP Server: None required
 
-- Fallback prompt: "Use the Netlify Identity skill without MCP. Rely on its local instructions, bundled resources, standard shell or editor tools, and direct verification. Show the evidence used before concluding."
-- Do not claim an MCP operation was used when the active host does not expose it.
-- Treat local files, tests, rendered outputs, logs, or screenshots as the fallback evidence path.
+- Use the documented CLI, local files, or manual workflow when MCP is unavailable.
+- Report the evidence checked; do not claim an MCP operation that did not run.
 
 <!-- MCP:END -->
 

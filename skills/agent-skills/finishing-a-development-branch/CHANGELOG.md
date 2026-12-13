@@ -1,5 +1,15 @@
 # Changelog
 
+## [2026-12-13] - Catalog Normalization
+
+### Changed
+
+- Normalized catalog metadata and managed cross-client guidance.
+- Refreshed mapped workflow content from Superpowers v7.1.0 at commit
+  `522986dabe61efd8bee711a6ffe30df679cf6195`, adding explicit protection for
+  uncommitted worktree files before cleanup.
+- Removed broad `git worktree prune`; cleanup now targets only the selected task-owned worktree.
+
 ## [2026-09-08] - Catalog Freshness And Source Sync
 
 ### Added

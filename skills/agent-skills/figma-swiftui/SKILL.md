@@ -1,9 +1,10 @@
 ---
 name: figma-swiftui
-version: "2.0"
-last_updated: 2026-09-08
-tags: [figma, swiftui]
 description: "SwiftUI ↔ Figma translation. Use whenever the user mentions Swift, SwiftUI, iOS, iPhone, or iPad — in EITHER direction — translating a Figma design into SwiftUI (design → code), or pushing SwiftUI views / screens / tokens back into a Figma file (code → design). Triggers on phrases like 'implement this Figma design in SwiftUI', 'build this screen in Swift', 'push this SwiftUI view to Figma', 'mirror my Swift code in a Figma file', or whenever a Figma URL appears alongside `.swift` files / an `.xcodeproj`. Routes to a direction-specific reference doc; loads alongside `figma-use` for the code → design path."
+metadata:
+  last_updated: "2026-12-13"
+  tags: "[figma, swiftui]"
+  version: "2.1"
 ---
 # Figma ↔ SwiftUI
 
@@ -41,13 +42,11 @@ These points hold regardless of direction; the direction-specific references ass
 <!-- PORTABILITY:START -->
 ## Cross-Client Portability
 
-This skill is written to stay usable across GitHub Copilot, Claude Code, and Codex.
-
-- GitHub Copilot: keep the folder in a Copilot-visible skill path or wrap the
-  workflow in project instructions when folder discovery is unavailable.
-- Claude Code: keep the folder in a local skills directory or a compatible plugin source.
-- Codex: install or sync the folder into
-  `$CODEX_HOME/skills/figma-swiftui` and restart Codex after major changes.
+Place the folder in a skill directory the client scans: `.github/skills` or
+`.copilot/skills` (Copilot), `.claude/skills` (Claude Code), or `.agents/skills`
+(Codex and other compatible clients). Codex user skills are commonly stored in
+`.agents/skills` under the user home; `.codex/skills` remains a compatibility location.
+If the active client does not discover skills, follow the workflow manually.
 
 <!-- PORTABILITY:END -->
 
@@ -55,7 +54,7 @@ This skill is written to stay usable across GitHub Copilot, Claude Code, and Cod
 
 Preferred MCP Server: Figma MCP Server
 
-- Fallback prompt: "Use the Figma ↔ SwiftUI skill without MCP. Follow the documented local or manual fallback, show the selected tool surface, and report the verification evidence."
+- Use the documented fallback when this server is unavailable.
 - Use user-provided Figma exports, screenshots, variables, local design-system files, or official Figma documentation when Figma MCP is unavailable.
 - Do not claim node metadata, screenshots, assets, or canvas writes unless the active host exposed and completed those calls.
 - Do not claim an MCP operation was used when the active host does not expose it.

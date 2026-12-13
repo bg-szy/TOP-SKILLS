@@ -1,5 +1,12 @@
 # Changelog
 
+## [2026-12-13] - Catalog Normalization
+
+### Changed
+
+- Normalized catalog metadata and managed cross-client guidance.
+- Moved component, custom-hook, form, and styling examples into focused references.
+
 ## [2026-09-08] - Catalog Freshness And Source Sync
 
 ### Added

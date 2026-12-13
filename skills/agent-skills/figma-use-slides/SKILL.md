@@ -1,9 +1,10 @@
 ---
 name: figma-use-slides
-version: "2.0"
-last_updated: 2026-11-16
-tags: [figma, use, slides]
 description: "This skill helps agents use Figma's use_figma MCP tool in the Slides context. Can be used alongside figma-use which has foundational context for using the use_figma tool."
+metadata:
+  last_updated: "2026-12-13"
+  tags: "[figma, use, slides]"
+  version: "2.1"
 ---
 # use_figma — Figma Plugin API Skill for Slides
 
@@ -75,6 +76,10 @@ Execute the plan in large batches. The goal is to minimize the number of think-t
 - **Validate every batch** with the deterministic batch validation script from [slide-gotchas.md](references/slide-gotchas.md#batch-validation-script). This checks for overlapping elements, text clipping, and out-of-bounds nodes in ~3 seconds. If the check passes, proceed without a screenshot. If it fails, screenshot the affected slides and fix before continuing.
 - **Screenshot at checkpoints only** — after the first batch (validates the visual system: colors, typography, design direction), and after the final batch (overall quality). Take a screenshot of 1–2 representative slides per checkpoint using inline `await slide.screenshot()`, not separate `get_screenshot` calls.
 - **Return all created node IDs** from every build script, as always.
+
+### Generating images and vectors
+
+Reuse suitable deck or reference assets first. Use `generate_image` for new imagery. Use `generate_vector_illustration` for new editable icons, logos, and illustrations. Then inform the user that Figma AI credits were used.
 
 ## Sections
 
@@ -203,13 +208,11 @@ Load only the references your task needs:
 <!-- PORTABILITY:START -->
 ## Cross-Client Portability
 
-This skill is written to stay usable across GitHub Copilot, Claude Code, and Codex.
-
-- GitHub Copilot: keep the folder in a Copilot-visible skill path or wrap the
-  workflow in project instructions when folder discovery is unavailable.
-- Claude Code: keep the folder in a local skills directory or a compatible plugin source.
-- Codex: install or sync the folder into
-  `$CODEX_HOME/skills/figma-use-slides` and restart Codex after major changes.
+Place the folder in a skill directory the client scans: `.github/skills` or
+`.copilot/skills` (Copilot), `.claude/skills` (Claude Code), or `.agents/skills`
+(Codex and other compatible clients). Codex user skills are commonly stored in
+`.agents/skills` under the user home; `.codex/skills` remains a compatibility location.
+If the active client does not discover skills, follow the workflow manually.
 
 <!-- PORTABILITY:END -->
 
@@ -217,7 +220,7 @@ This skill is written to stay usable across GitHub Copilot, Claude Code, and Cod
 
 Preferred MCP Server: Figma MCP Server
 
-- Fallback prompt: "Use the use_figma — Figma Plugin API Skill for Slides skill without MCP. Follow the documented local or manual fallback, show the selected tool surface, and report the verification evidence."
+- Use the documented fallback when this server is unavailable.
 - Use user-provided Figma exports, screenshots, variables, local design-system files, or official Figma documentation when Figma MCP is unavailable.
 - Do not claim node metadata, screenshots, assets, or canvas writes unless the active host exposed and completed those calls.
 - Do not claim an MCP operation was used when the active host does not expose it.

@@ -2,6 +2,12 @@
 
 All notable changes to the `netlify-caching` skill are documented here.
 
+## [2026-12-13] - Catalog Normalization
+
+### Changed
+
+- Normalized catalog metadata and managed cross-client guidance.
+
 ## [2026-11-16] - Catalog Freshness And Source Sync
 
 ### Added

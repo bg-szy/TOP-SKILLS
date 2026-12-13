@@ -1,9 +1,10 @@
 ---
 name: netlify-deploy
-version: "2.0"
-last_updated: 2026-11-16
-tags: [netlify, deploy]
 description: "Create and manage Netlify deploys — Git continuous deployment, CLI manual/anonymous deploys, Deploy to Netlify buttons, drag-and-drop, and per-context netlify.toml build settings. Use when linking a repo, deploying from the CLI, setting up Deploy Previews or branch deploys, configuring deploy contexts, adding skew protection, fixing a failed or secrets-flagged deploy, or wiring build hooks and Deploy to Netlify buttons."
+metadata:
+  last_updated: "2026-12-13"
+  tags: "[netlify, deploy]"
+  version: "2.1"
 ---
 # Netlify deploy
 
@@ -70,7 +71,7 @@ See `references/netlify-toml.md` for the full context precedence rules and `refe
 
 ## Deploy Previews & branch deploys
 
-- **Deploy Previews** auto-build for PRs/MRs (GitHub, GitLab, Bitbucket, Azure DevOps, Cursor Origin) and agent runs. The base branch must be a production branch or a branch-deploy-enabled branch. URL: `deploy-preview-<num>--<site>.netlify.app`. While the first deploy is pending the URL returns `Not Found`.
+- **Deploy Previews** auto-build for PRs/MRs (GitHub, GitLab, Bitbucket, Azure DevOps, Cursor Origin) and agent runs. The base branch must be a production branch or a branch-deploy-enabled branch. URL: `deploy-preview-<num>--<site>.netlify.app`. While the first deploy is pending the URL returns `Not Found`. Fork Deploy Previews from authors outside your team are governed by the project's untrusted deploys policy (below).
 - **Branch deploys** require setup: Project configuration > Developer settings > Continuous deployment > Branches and deploy contexts > Configure. Enable specific branches (prefix wildcard `features/*` supported) or **All** new branches. URL: `<branch>--<site>.netlify.app`. A branch deploy persists as long as the branch exists. Build settings/env vars: `[context.branch-deploy]` for all branches, `[context.<branch>]` for one.
 - A branch-deploy branch with an open PR yields **both** a Deploy Preview and a branch deploy.
 - **Entry path:** put `@netlify /some/path` in the PR/MR description, then push a new commit to regenerate. Once set in the PR, you can't change it in the Netlify Drawer.
@@ -143,7 +144,19 @@ Netlify surfaces a **Why did it fail?** AI diagnosis above the deploy log — th
 
 ## Deploy permissions (private repos)
 
-Netlify only builds changes pushed to private repos from **recognized authors** (Owners, Developers, Git Contributors; Marketplace bots count). An unrecognized author's merge shows **Pending approval**; a Team Owner must associate them with a team account before the build starts. Build-hook deploys are exempt.
+Netlify only builds changes pushed to private repos from **recognized authors** (Owners, Developers, Git Contributors; Marketplace bots count). An unrecognized author's merge shows **Pending approval**; a Team Owner must associate them with a team account before the build starts. Build-hook deploys are exempt. This Deploy Request Policy is team-wide.
+
+**⚠ Git Contributor billing:** with auto-approval (Team settings > Access & security > Visitor access > Auto-approve deploys from non-team members), non-team authors are automatically added as Git Contributors — billed on Legacy Pro and other plans that charge for Git Contributors (Credit Pro is not charged). Select **Require approval** there to ensure the team isn't charged for any Git Contributor unless manually approved. See https://docs.netlify.com/manage/billing/billing-for-legacy-plans/billing-faq-for-legacy-plans#git-contributors-and-billing.
+
+## Untrusted deploys policy (public repos, fork Deploy Previews)
+
+Per-project, public-repo projects only; separate from the team-wide policy above. Fork PR/MR Deploy Previews from unrecognized authors are **always** untrusted — they run unreviewed code, can read env vars, and can burn compute. Team members are trusted even from forks **only if** their Git provider account is connected to their Netlify user. Set at Project configuration > Developer settings > Continuous deployment > Untrusted deploys policy:
+
+- **Require approval** (default) — a team member with project access accepts/rejects at the top of the Deploys tab. Accept/reject does not change the PR/MR status.
+- **Build without sensitive variables** — builds automatically; sensitive vars are withheld. Declare public values for the `deploy-preview` context or make the build work without them. Compute risk remains.
+- **⚠ Build without restrictions** — all env vars present; can expose them publicly. Avoid unless the user explicitly accepts that.
+
+Not settable for GitHub Enterprise Server / GitLab self-managed repos (treated as private). Deploy request notifications (pending/approved/rejected) are available under Require approval. Details: https://docs.netlify.com/deploy/deploy-overview#untrusted-deploys-policy.
 
 ## Constraints & gotchas
 
@@ -158,6 +171,7 @@ See `references/cli-commands.md` for the full CLI surface and flags.
 
 <!-- Retention period for failed/canceled deploys is stated inconsistently in sources (30/90 days vs 6 months); used the 30/90-day figure. -->
 <!-- Sources don't state noindex behavior for unpublished production deploys or permalinks. -->
+<!-- Deploy request status labels differ across pages (Pending review/Accepted vs pending/approved vs Pending approval); unclear if identical states. -->
 
 <!-- system: agent-context/deploy/system.md — human-owned, merged by ctx-gen; edit system.md, not this section -->
 # Netlify house rules (deploy)
@@ -201,13 +215,11 @@ ctx-gen and never generated. Owned by the skills maintainer.
 <!-- PORTABILITY:START -->
 ## Cross-Client Portability
 
-This skill is written to stay usable across GitHub Copilot, Claude Code, and Codex.
-
-- GitHub Copilot: keep the folder in a Copilot-visible skill path or wrap the
-  workflow in project instructions when folder discovery is unavailable.
-- Claude Code: keep the folder in a local skills directory or a compatible plugin source.
-- Codex: install or sync the folder into
-  `$CODEX_HOME/skills/netlify-deploy` and restart Codex after major changes.
+Place the folder in a skill directory the client scans: `.github/skills` or
+`.copilot/skills` (Copilot), `.claude/skills` (Claude Code), or `.agents/skills`
+(Codex and other compatible clients). Codex user skills are commonly stored in
+`.agents/skills` under the user home; `.codex/skills` remains a compatibility location.
+If the active client does not discover skills, follow the workflow manually.
 
 <!-- PORTABILITY:END -->
 
@@ -215,9 +227,8 @@ This skill is written to stay usable across GitHub Copilot, Claude Code, and Cod
 
 Preferred MCP Server: None required
 
-- Fallback prompt: "Use the Netlify deploy skill without MCP. Rely on its local instructions, bundled resources, standard shell or editor tools, and direct verification. Show the evidence used before concluding."
-- Do not claim an MCP operation was used when the active host does not expose it.
-- Treat local files, tests, rendered outputs, logs, or screenshots as the fallback evidence path.
+- Use the documented CLI, local files, or manual workflow when MCP is unavailable.
+- Report the evidence checked; do not claim an MCP operation that did not run.
 
 <!-- MCP:END -->
 

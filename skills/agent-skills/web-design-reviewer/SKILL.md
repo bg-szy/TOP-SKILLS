@@ -1,9 +1,10 @@
 ---
 name: web-design-reviewer
-version: "2.0"
-last_updated: 2026-09-08
-tags: [web, design, reviewer, frontend, ui]
 description: "Visual inspection of live websites to find and fix design issues. Use when reviewing UI layout/design, checking responsive design visually, detecting visual inconsistencies, or diagnosing CSS/accessibility problems at the source code level. Not for automated E2E testing."
+metadata:
+  last_updated: "2026-12-13"
+  tags: "[web, design, reviewer, frontend, ui]"
+  version: "2.1"
 ---
 # Web Design Reviewer
 
@@ -43,13 +44,11 @@ These tool names are current in the Playwright MCP server used by Codex:
 <!-- PORTABILITY:START -->
 ## Cross-Client Portability
 
-This skill is written to stay usable across GitHub Copilot, Claude Code, and Codex.
-
-- GitHub Copilot: keep the folder in a Copilot-visible skill path or wrap the
-  workflow in project instructions when folder discovery is unavailable.
-- Claude Code: keep the folder in a local skills directory or a compatible plugin source.
-- Codex: install or sync the folder into
-  `$CODEX_HOME/skills/web-design-reviewer` and restart Codex after major changes.
+Place the folder in a skill directory the client scans: `.github/skills` or
+`.copilot/skills` (Copilot), `.claude/skills` (Claude Code), or `.agents/skills`
+(Codex and other compatible clients). Codex user skills are commonly stored in
+`.agents/skills` under the user home; `.codex/skills` remains a compatibility location.
+If the active client does not discover skills, follow the workflow manually.
 
 <!-- PORTABILITY:END -->
 
@@ -57,7 +56,7 @@ This skill is written to stay usable across GitHub Copilot, Claude Code, and Cod
 
 Preferred MCP Server: Playwright MCP, Chrome DevTools MCP (optional)
 
-- Fallback prompt: "Use the Web Design Reviewer skill without MCP. Follow the documented local or manual fallback, show the selected tool surface, and report the verification evidence."
+- Use the documented fallback when this server is unavailable.
 - Use Playwright CLI, browser devtools, screenshots, and manual responsive checks when MCP browser tools are unavailable.
 - Capture console or network issues with the browser or terminal before proposing visual fixes.
 - Do not claim an MCP operation was used when the active host does not expose it.

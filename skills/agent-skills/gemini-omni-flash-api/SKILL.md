@@ -1,13 +1,17 @@
 ---
 name: gemini-omni-flash-api
-version: "2.0"
-last_updated: 2026-11-16
-tags: [gemini, omni, flash, api]
 description: "Use this skill for generative video editing, text-to-video, image-referenced video generation, first-frame-to-video, first-and-last-frame transitions, and video extensions using Gemini Omni 1.1 Flash (gemini-omni-1.1-flash) via the official google-genai SDK. Includes workflows for pre-processing/optimizing high-resolution or long source videos with ffmpeg, stripping audio for full sound regeneration, and handling turn-by-turn video editing and parallel execution."
+metadata:
+  last_updated: "2026-12-13"
+  tags: "[gemini, omni, flash, api]"
+  version: "2.1"
 ---
 # Gemini Omni Flash Skill
 
 This skill uses the Gemini Omni 1.2 Flash model (`gemini-omni-1.2-flash`) to perform text-to-video generation, image-to-video generation (first-frame and two-frame keyframe transitions), reference-to-video (R2V) generation, video extensions (3s–10s per turn, up to 30s total), and video editing.
+
+> [!NOTE]
+> **Looking for real-time interactive world generation (`models/genie-4`)?** Unlike offline clip generation with `gemini-omni-1.2-flash`, Genie 4 streams live keyboard-steerable 720p @ 24 fps worlds over the Live Interactions API (`interactions.connect()`). Use the **`google-gemini/genie-4-live-world`** skill instead.
 
 > [!WARNING]
 > **Important Regional Restrictions**: Uploading videos to use for video edits, extensions, or references is **NOT** available in the EEA, Switzerland, the United Kingdom, and some US states. If a video-to-video edit completes quickly with empty outputs (`total_output_tokens: 0` or no video content), it is likely due to this restriction.
@@ -418,13 +422,11 @@ Gemini Omni 1.2 Flash binds uploaded images and videos to their roles using **na
 <!-- PORTABILITY:START -->
 ## Cross-Client Portability
 
-This skill is written to stay usable across GitHub Copilot, Claude Code, and Codex.
-
-- GitHub Copilot: keep the folder in a Copilot-visible skill path or wrap the
-  workflow in project instructions when folder discovery is unavailable.
-- Claude Code: keep the folder in a local skills directory or a compatible plugin source.
-- Codex: install or sync the folder into
-  `$CODEX_HOME/skills/gemini-omni-flash-api` and restart Codex after major changes.
+Place the folder in a skill directory the client scans: `.github/skills` or
+`.copilot/skills` (Copilot), `.claude/skills` (Claude Code), or `.agents/skills`
+(Codex and other compatible clients). Codex user skills are commonly stored in
+`.agents/skills` under the user home; `.codex/skills` remains a compatibility location.
+If the active client does not discover skills, follow the workflow manually.
 
 <!-- PORTABILITY:END -->
 
@@ -432,7 +434,7 @@ This skill is written to stay usable across GitHub Copilot, Claude Code, and Cod
 
 Preferred MCP Server: Google Gemini documentation MCP
 
-- Fallback prompt: "Use the Gemini Omni Flash Skill skill without MCP. Follow the documented local or manual fallback, show the selected tool surface, and report the verification evidence."
+- Use the documented fallback when this server is unavailable.
 - Use the official ai.google.dev documentation and the current google-genai SDK when the active host does not expose a Gemini documentation MCP.
 - Treat model names, SDK versions, and API examples as time-sensitive; verify them against current official documentation before implementation.
 - Do not claim an MCP operation was used when the active host does not expose it.

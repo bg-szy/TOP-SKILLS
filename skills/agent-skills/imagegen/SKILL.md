@@ -1,9 +1,10 @@
 ---
 name: imagegen
-version: "2.0"
-last_updated: 2026-09-08
-tags: [imagegen]
 description: "Generate or edit raster images when the task benefits from AI-created bitmap visuals such as photos, illustrations, textures, sprites, mockups, or transparent-background cutouts. Use when the active client should create a new image, transform an existing image, or derive visual variants from references, and route through only the image tool or approved API actually exposed by that host."
+metadata:
+  last_updated: "2026-12-13"
+  tags: "[imagegen]"
+  version: "2.1"
 ---
 # Image Generation Skill
 
@@ -383,13 +384,11 @@ If installation is not possible in this environment, tell the user which depende
 <!-- PORTABILITY:START -->
 ## Cross-Client Portability
 
-This skill is written to stay usable across GitHub Copilot, Claude Code, and Codex.
-
-- GitHub Copilot: keep the folder in a Copilot-visible skill path or wrap the
-  workflow in project instructions when folder discovery is unavailable.
-- Claude Code: keep the folder in a local skills directory or a compatible plugin source.
-- Codex: install or sync the folder into
-  `$CODEX_HOME/skills/imagegen` and restart Codex after major changes.
+Place the folder in a skill directory the client scans: `.github/skills` or
+`.copilot/skills` (Copilot), `.claude/skills` (Claude Code), or `.agents/skills`
+(Codex and other compatible clients). Codex user skills are commonly stored in
+`.agents/skills` under the user home; `.codex/skills` remains a compatibility location.
+If the active client does not discover skills, follow the workflow manually.
 
 <!-- PORTABILITY:END -->
 
@@ -397,7 +396,7 @@ This skill is written to stay usable across GitHub Copilot, Claude Code, and Cod
 
 Preferred MCP Server: Host image-generation tool or approved image API
 
-- Fallback prompt: "Use the Image Generation Skill skill without MCP. Follow the documented local or manual fallback, show the selected tool surface, and report the verification evidence."
+- Use the documented fallback when this server is unavailable.
 - Use Codex's built-in image generation path when exposed. Other clients must use an explicitly available image tool, MCP server, or approved API credential path.
 - Do not claim a host-native image tool exists in Claude Code or GitHub Copilot unless it is present in the active tool list.
 - Do not claim an MCP operation was used when the active host does not expose it.

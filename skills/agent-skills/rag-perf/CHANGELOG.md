@@ -2,6 +2,12 @@
 
 All notable changes to the `rag-perf` skill will be documented in this file.
 
+## [2026-12-13] - Catalog Normalization
+
+### Changed
+
+- Normalized catalog metadata and managed cross-client guidance.
+
 ## [2026-11-16] - NVIDIA RAG Blueprint 2.6.0 Refresh
 
 ### Changed

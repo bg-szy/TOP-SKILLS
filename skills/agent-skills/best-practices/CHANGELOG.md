@@ -2,6 +2,13 @@
 
 All notable changes to the `best-practices` skill are documented here.
 
+## [2026-12-13] - Catalog Normalization
+
+### Changed
+
+- Normalized catalog metadata and managed cross-client guidance.
+- Moved browser, performance, and code-quality examples into a linked reference.
+
 ## [2026-09-08] - Catalog Freshness And Source Sync
 
 ### Added

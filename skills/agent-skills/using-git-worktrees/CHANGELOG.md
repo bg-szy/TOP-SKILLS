@@ -1,5 +1,19 @@
 # Changelog
 
+## [2026-12-13] - Superpowers 7.1.0 Refresh
+
+### Changed
+
+- Refreshed the mapped `obra/superpowers` worktree workflow from v7.1.0, commit `522986dabe61efd8bee711a6ffe30df679cf6195`.
+- Added exact base-commit verification and adapted host placement, attachment, dirty-worktree, install, and cleanup guidance to local safeguards.
+- Removed routine consent prompts for reversible worktree setup; unresolved dirty-work or material location decisions still require clarification.
+
+## [2026-12-13] - Catalog Normalization
+
+### Changed
+
+- Normalized catalog metadata and managed cross-client guidance.
+
 ## [2026-09-08] - Catalog Freshness And Source Sync
 
 ### Added

@@ -1,9 +1,10 @@
 ---
 name: codex-computer-use
-version: "2.0"
-last_updated: 2026-09-08
-tags: [codex, computer, use]
 description: "Control local apps through Computer Use (the @oai/sky runtime) inside the Codex app. Use when the session uses a custom (non-OpenAI) model, for example deepseek-v4-flash or mimo-v2.5, and the user asks to control the computer, operate a desktop app's UI, use Safari or Chrome through computer use, click or type in an app, or take a screenshot of an app. Prefer purpose-built connectors, APIs, or CLIs when they exist."
+metadata:
+  last_updated: "2026-12-13"
+  tags: "[codex, computer, use]"
+  version: "2.1"
 ---
 # Codex Computer Use
 
@@ -55,13 +56,11 @@ build workarounds.
 <!-- PORTABILITY:START -->
 ## Cross-Client Portability
 
-This skill is written to stay usable across GitHub Copilot, Claude Code, and Codex.
-
-- GitHub Copilot: keep the folder in a Copilot-visible skill path or wrap the
-  workflow in project instructions when folder discovery is unavailable.
-- Claude Code: keep the folder in a local skills directory or a compatible plugin source.
-- Codex: install or sync the folder into
-  `$CODEX_HOME/skills/codex-computer-use` and restart Codex after major changes.
+Place the folder in a skill directory the client scans: `.github/skills` or
+`.copilot/skills` (Copilot), `.claude/skills` (Claude Code), or `.agents/skills`
+(Codex and other compatible clients). Codex user skills are commonly stored in
+`.agents/skills` under the user home; `.codex/skills` remains a compatibility location.
+If the active client does not discover skills, follow the workflow manually.
 
 <!-- PORTABILITY:END -->
 
@@ -69,7 +68,7 @@ This skill is written to stay usable across GitHub Copilot, Claude Code, and Cod
 
 Preferred MCP Server: Codex Computer Use / @oai/sky
 
-- Fallback prompt: "Use the Codex Computer Use skill without MCP. Follow the documented local or manual fallback, show the selected tool surface, and report the verification evidence."
+- Use the documented fallback when this server is unavailable.
 - Prefer a purpose-built connector, API, or CLI; if the active host does not expose the Computer Use runtime, stop at a manual handoff instead of inventing tool calls.
 - Do not claim a desktop action or screenshot was completed without direct runtime evidence.
 - Do not claim an MCP operation was used when the active host does not expose it.

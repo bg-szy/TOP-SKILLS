@@ -1,9 +1,13 @@
 ---
 name: web-design-guidelines
-version: "2.0"
-last_updated: 2026-09-08
-tags: [vercel, web, design, guidelines]
 description: "Review UI code for Web Interface Guidelines compliance. Use when asked to \"review my UI\", \"check accessibility\", \"audit design\", \"review UX\", or \"check my site against best practices\"."
+license: MIT
+metadata:
+  argument-hint: "<file-or-pattern>"
+  author: "vercel"
+  last_updated: "2026-12-13"
+  tags: "[vercel, web, design, guidelines]"
+  version: "2.1"
 ---
 # Web Interface Guidelines
 
@@ -11,27 +15,38 @@ Review files for compliance with Web Interface Guidelines.
 
 ## How It Works
 
-1. Fetch the latest guidelines from the source URL below
+1. Read the bundled guidelines at [references/command.md](references/command.md)
 2. Read the specified files (or prompt user for files/pattern)
-3. Check against all rules in the fetched guidelines
+3. Check against all rules in the guidelines
 4. Output findings in the terse `file:line` format
 
 ## Guidelines Source
 
-Fetch fresh guidelines before each review:
+The rules are bundled with this skill in the [references/command.md](references/command.md) file. Read that file before each review. Do not fetch rules from the network.
 
-```
-https://raw.githubusercontent.com/vercel-labs/web-interface-guidelines/main/command.md
-```
+The snapshot is pinned to a specific upstream commit:
 
-Use WebFetch to retrieve the latest rules. The fetched content contains all the rules and output format instructions.
+Source: https://github.com/vercel-labs/web-interface-guidelines/blob/434b7f91364665f2f733b310ec54809bf8f37937/command.md
+
+SHA-256: `d246b026f4f29b5823a9cc857f9edf3d2507002e055e32040cadeaf3b38e0234`
+
+The file contains all the rules and output format instructions.
+Where it says `$ARGUMENTS`, use the files or pattern the user asked to review.
+
+## Updating the Guidelines
+
+Refresh only from a reviewed upstream revision. Compare the exact
+`skills/web-design-guidelines` source path recorded in
+[`REFERENCE_SOURCES.md`](../REFERENCE_SOURCES.md), verify the bundled rules
+against their source commit, and update the source URL and SHA-256 above. Keep
+the reference file with this skill, then run catalog validation and sync.
 
 ## Usage
 
 When a user provides a file or pattern argument:
-1. Fetch guidelines from the source URL above
+1. Read [references/command.md](references/command.md)
 2. Read the specified files
-3. Apply all rules from the fetched guidelines
+3. Apply all rules from the guidelines
 4. Output findings using the format specified in the guidelines
 
 If no files specified, ask the user which files to review.
@@ -41,13 +56,11 @@ If no files specified, ask the user which files to review.
 <!-- PORTABILITY:START -->
 ## Cross-Client Portability
 
-This skill is written to stay usable across GitHub Copilot, Claude Code, and Codex.
-
-- GitHub Copilot: keep the folder in a Copilot-visible skill path or wrap the
-  workflow in project instructions when folder discovery is unavailable.
-- Claude Code: keep the folder in a local skills directory or a compatible plugin source.
-- Codex: install or sync the folder into
-  `$CODEX_HOME/skills/web-design-guidelines` and restart Codex after major changes.
+Place the folder in a skill directory the client scans: `.github/skills` or
+`.copilot/skills` (Copilot), `.claude/skills` (Claude Code), or `.agents/skills`
+(Codex and other compatible clients). Codex user skills are commonly stored in
+`.agents/skills` under the user home; `.codex/skills` remains a compatibility location.
+If the active client does not discover skills, follow the workflow manually.
 
 <!-- PORTABILITY:END -->
 
@@ -55,9 +68,8 @@ This skill is written to stay usable across GitHub Copilot, Claude Code, and Cod
 
 Preferred MCP Server: None required
 
-- Fallback prompt: "Use the Web Interface Guidelines skill without MCP. Rely on its local instructions, bundled resources, standard shell or editor tools, and direct verification. Show the evidence used before concluding."
-- Do not claim an MCP operation was used when the active host does not expose it.
-- Treat local files, tests, rendered outputs, logs, or screenshots as the fallback evidence path.
+- Use the documented CLI, local files, or manual workflow when MCP is unavailable.
+- Report the evidence checked; do not claim an MCP operation that did not run.
 
 <!-- MCP:END -->
 

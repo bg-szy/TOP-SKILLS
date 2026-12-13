@@ -1,9 +1,10 @@
 ---
 name: code-quality
-version: "2.0"
-last_updated: 2026-09-08
-tags: [code, quality, workflow, planning, delivery]
 description: "two-stage review (spec compliance first, then code quality), refactoring, and quality improvement. Use when reviewing code, eliminating code smells, reducing technical debt, refactoring methods, running self-critique loops, or improving maintainability and readability."
+metadata:
+  last_updated: "2026-12-13"
+  tags: "[code, quality, workflow, planning, delivery]"
+  version: "2.1"
 ---
 # Code Quality Management
 
@@ -300,13 +301,11 @@ def evaluate_with_rubric(output: str, rubric: dict) -> float:
 <!-- PORTABILITY:START -->
 ## Cross-Client Portability
 
-This skill is written to stay usable across GitHub Copilot, Claude Code, and Codex.
-
-- GitHub Copilot: keep the folder in a Copilot-visible skill path or wrap the
-  workflow in project instructions when folder discovery is unavailable.
-- Claude Code: keep the folder in a local skills directory or a compatible plugin source.
-- Codex: install or sync the folder into
-  `$CODEX_HOME/skills/code-quality` and restart Codex after major changes.
+Place the folder in a skill directory the client scans: `.github/skills` or
+`.copilot/skills` (Copilot), `.claude/skills` (Claude Code), or `.agents/skills`
+(Codex and other compatible clients). Codex user skills are commonly stored in
+`.agents/skills` under the user home; `.codex/skills` remains a compatibility location.
+If the active client does not discover skills, follow the workflow manually.
 
 <!-- PORTABILITY:END -->
 
@@ -314,9 +313,8 @@ This skill is written to stay usable across GitHub Copilot, Claude Code, and Cod
 
 Preferred MCP Server: None required
 
-- Fallback prompt: "Use the Code Quality Management skill without MCP. Rely on its local instructions, bundled resources, standard shell or editor tools, and direct verification. Show the evidence used before concluding."
-- Do not claim an MCP operation was used when the active host does not expose it.
-- Treat local files, tests, rendered outputs, logs, or screenshots as the fallback evidence path.
+- Use the documented CLI, local files, or manual workflow when MCP is unavailable.
+- Report the evidence checked; do not claim an MCP operation that did not run.
 
 <!-- MCP:END -->
 
@@ -336,143 +334,9 @@ Before claiming "skill applied successfully":
 4. Pressure-test scenario: Apply the workflow under time pressure with one failing check and one tempting shortcut.
 5. Success metric: Zero rationalizations; blocked, failed, or unverified work is reported as such.
 
-## Multi-Language Review Examples
+## Language Examples and Tooling
 
-### Python
-```python
-# Before
-def approve(order, notifier):
-    if order.total > 1000:
-        notifier.send(order.customer_email, order.total)
-    return order.total
-
-# After
-def calculate_total(order: Order) -> int:
-    return order.total
-
-def notify_high_value_order(order: Order, notifier: Notifier) -> None:
-    if order.total > HIGH_VALUE_THRESHOLD:
-        notifier.send(order.customer_email, order.total)
-```
-
-### C#
-```csharp
-// Before
-public decimal Process(Order order)
-{
-    if (order.Total > 1000) _email.Send(order.CustomerEmail, order.Total);
-    return order.Total;
-}
-
-// After
-public decimal CalculateTotal(Order order) => order.Total;
-
-public void NotifyHighValueCustomer(Order order)
-{
-    if (order.Total > HighValueThreshold)
-    {
-        _email.Send(order.CustomerEmail, order.Total);
-    }
-}
-```
-
-### Java
-```java
-// Before
-BigDecimal process(Order order) {
-    if (order.total().compareTo(THRESHOLD) > 0) {
-        email.send(order.customerEmail(), order.total());
-    }
-    return order.total();
-}
-
-// After
-BigDecimal calculateTotal(Order order) {
-    return order.total();
-}
-
-void notifyHighValueCustomer(Order order) {
-    if (order.total().compareTo(THRESHOLD) > 0) {
-        email.send(order.customerEmail(), order.total());
-    }
-}
-```
-
-### Go
-```go
-// Before
-func Process(order Order, notifier Notifier) int {
-    if order.Total > highValueThreshold {
-        notifier.Send(order.CustomerEmail, order.Total)
-    }
-    return order.Total
-}
-
-// After
-func CalculateTotal(order Order) int {
-    return order.Total
-}
-
-func NotifyHighValueCustomer(order Order, notifier Notifier) {
-    if order.Total > highValueThreshold {
-        notifier.Send(order.CustomerEmail, order.Total)
-    }
-}
-```
-
-## AI-Generated Code Specific Checks
-
-- Hallucinated APIs or options: Verify every imported type, method, CLI flag, and config field against the real dependency version before trusting the sample.
-- Inconsistent style drift: AI often mixes naming, file structure, or error-handling styles from different codebases, so compare the output against local conventions before merging.
-- Over-engineering for a simple requirement: Generated code commonly adds abstractions, wrappers, or extension points that the current task does not need.
-- Hidden edge-case gaps: AI can produce convincing happy-path logic while skipping null handling, retries, authorization checks, or cleanup paths.
-
-## Automated Tooling Integration
-
-### ESLint and Prettier
-```json
-{
-  "scripts": {
-    "lint": "eslint . --ext .js,.jsx,.ts,.tsx --max-warnings=0",
-    "format": "prettier --write .",
-    "format:check": "prettier --check ."
-  }
-}
-```
-
-### SonarQube Scan
-```yaml
-- name: SonarQube scan
-  run: |
-    sonar-scanner \
-      -Dsonar.projectKey=my-app \
-      -Dsonar.sources=src \
-      -Dsonar.tests=tests \
-      -Dsonar.javascript.lcov.reportPaths=coverage/lcov.info
-```
-
-### CI Quality Gates
-
-Use CI quality gates to enforce linting, formatting, test coverage, and static-analysis thresholds before review or merge.
-
-```yaml
-jobs:
-  quality:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-      - run: npm ci
-      - run: npm run lint
-      - run: npm run format:check
-      - run: npm test -- --coverage
-      - run: sonar-scanner
-```
-
-Use the gate to fail fast on lint errors, formatting drift, coverage regressions, and maintainability warnings before review starts.
-
+See [review examples and tooling](./references/review-examples-and-checklists.md) for worked examples.
 ## Best Practices
 
 ### For two-stage reviews (spec compliance first, then code quality)
@@ -496,75 +360,9 @@ Use the gate to fail fast on lint errors, formatting drift, coverage regressions
 
 ---
 
-## Quality Improvement Checklist
+## Review, Refactoring, and Evaluation Checklists
 
-### two-stage review (spec compliance first, then code quality) Checklist
-```markdown
-## two-stage review (spec compliance first, then code quality) Assessment
-
-### Functionality
-- [ ] Logic is correct and achieves intended purpose
-- [ ] Edge cases are handled appropriately
-- [ ] Error handling is comprehensive
-- [ ] No obvious bugs or race conditions
-
-### Code Quality
-- [ ] Code is readable and maintainable
-- [ ] Naming is descriptive and consistent
-- [ ] Functions/classes have single responsibility
-- [ ] No unnecessary complexity or obfuscation
-
-### Architecture
-- [ ] Follows established project patterns
-- [ ] Appropriate use of design patterns
-- [ ] Proper separation of concerns
-- [ ] No tight coupling or hidden dependencies
-```
-
-### Refactoring Checklist
-```markdown
-## Refactoring Safety Checklist
-
-### Pre-Refactoring
-- [ ] Tests exist and pass
-- [ ] Version control branch is clean
-- [ ] Understand current behavior thoroughly
-
-### During Refactoring
-- [ ] Making small, incremental changes
-- [ ] Running tests after each change
-- [ ] Committing each working intermediate state
-- [ ] Preserving external behavior
-
-### Post-Refactoring
-- [ ] All tests still pass
-- [ ] Code is simpler and clearer
-- [ ] No new bugs introduced
-- [ ] Documentation updated if needed
-```
-
-### Self-Evaluation Checklist
-```markdown
-## Evaluation Implementation Checklist
-
-### Setup
-- [ ] Define evaluation criteria/rubric
-- [ ] Set score threshold for "good enough"
-- [ ] Configure max iterations (default: 3)
-
-### Implementation
-- [ ] Implement generate() function
-- [ ] Implement evaluate() function with structured output
-- [ ] Implement optimize() function
-- [ ] Wire up to refinement loop
-
-### Safety
-- [ ] Add convergence detection
-- [ ] Log all iterations for debugging
-- [ ] Handle evaluation parse failures gracefully
-
----
-
+Use the [review and safety checklists](./references/review-examples-and-checklists.md) when applying the workflow.
 ## References & Resources
 
 ### Documentation

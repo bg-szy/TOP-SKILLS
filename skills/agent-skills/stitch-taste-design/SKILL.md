@@ -1,14 +1,15 @@
 ---
 name: stitch-taste-design
-version: "2.0"
-last_updated: 2026-09-08
-tags: [stitch, design-system, taste, ui, prompting]
 description: "Create opinionated premium DESIGN.md guidance for Stitch, emphasizing calibrated typography, restrained color, layout discipline, motion, and anti-generic UI rules."
 license: "Apache-2.0"
+metadata:
+  last_updated: "2026-12-13"
+  tags: "[stitch, design-system, taste, ui, prompting]"
+  version: "2.1"
 ---
 # Stitch Taste Design
 
-This skill is a catalog-normalized import from `https://github.com/google-labs-code/stitch-skills` at commit `7b53207b94e62911777d53d4238b5f8c88c2b519`, source path `plugins/stitch-utilities/skills/taste-design`. The upstream control file was corrected for this workspace: the verified Stitch MCP surface here is design-system oriented, so screen lookup, screen generation, and screen editing tools must be used only when the current host explicitly exposes them.
+Source provenance: `https://github.com/google-labs-code/stitch-skills` at revision `953d8f86cb1d19517afc93350e376b56778ee73`, path `plugins/stitch-utilities/skills/taste-design`. This catalog copy keeps cross-client guidance and calls tools only when the active host exposes them.
 
 ## When to Use This Skill
 
@@ -18,7 +19,10 @@ This skill is a catalog-normalized import from `https://github.com/google-labs-c
 
 ## Workflow
 
-1. Clarify product type, audience, density, motion, brand constraints, and forbidden aesthetics.
+1. Clarify product type, audience, density, motion, brand constraints, and
+   forbidden aesthetics. Use the Stitch web UI at
+   [stitch.withgoogle.com](https://stitch.withgoogle.com) when the user wants
+   to review or apply the guidance there.
 2. Define atmosphere, palette, typography, component behavior, layout, responsive rules, motion, and anti-patterns.
 3. Use exact values only when chosen or derived intentionally.
 4. Avoid invented metrics, fake dashboards, decorative cliches, and data claims the user did not provide.
@@ -31,22 +35,23 @@ This skill is a catalog-normalized import from `https://github.com/google-labs-c
 - `scripts/` are optional helpers. On Windows, prefer PowerShell or Node equivalents unless Git Bash or WSL is actually available.
 - Keep generated `.stitch/` files out of commits unless the user explicitly wants them as durable examples.
 
-## Corrected Stitch MCP Surface
+## Stitch MCP Version Handling
 
-Verified in this workspace on 2026-06-15: `create_project`, `upload_design_md`, `create_design_system_from_design_md`, `list_design_systems`, and `apply_design_system`. This 2026-07-29 source refresh did not re-verify a broader live MCP surface. Do not claim `list_projects`, `list_screens`, `get_project`, `get_screen`, `generate_screen_from_text`, `edit_screens`, or `generate_variants` were used unless the current host exposes those exact tools in the active tool list.
+Check `list_tools` in the active host before referring to Stitch operations.
+V2 uses `project_list`, `canvas_list`, and `file_get`; V1 uses
+`list_projects`, `list_screens`, `get_screen`, and `download_file`.
+Do not claim a tool call unless it is present and succeeded.
 
 <!-- MCP:START -->
 
 <!-- PORTABILITY:START -->
 ## Cross-Client Portability
 
-This skill is written to stay usable across GitHub Copilot, Claude Code, and Codex.
-
-- GitHub Copilot: keep the folder in a Copilot-visible skill path or wrap the
-  workflow in project instructions when folder discovery is unavailable.
-- Claude Code: keep the folder in a local skills directory or a compatible plugin source.
-- Codex: install or sync the folder into
-  `$CODEX_HOME/skills/stitch-taste-design` and restart Codex after major changes.
+Place the folder in a skill directory the client scans: `.github/skills` or
+`.copilot/skills` (Copilot), `.claude/skills` (Claude Code), or `.agents/skills`
+(Codex and other compatible clients). Codex user skills are commonly stored in
+`.agents/skills` under the user home; `.codex/skills` remains a compatibility location.
+If the active client does not discover skills, follow the workflow manually.
 
 <!-- PORTABILITY:END -->
 
@@ -54,7 +59,7 @@ This skill is written to stay usable across GitHub Copilot, Claude Code, and Cod
 
 Preferred MCP Server: Stitch MCP
 
-- Fallback prompt: "Use the Stitch Taste Design skill without MCP. Follow the documented local or manual fallback, show the selected tool surface, and report the verification evidence."
+- Use the documented fallback when this server is unavailable.
 - Use local `.stitch/` artifacts, exported HTML or screenshots, bundled scripts, and the Stitch web UI when the host does not expose the needed Stitch MCP operation.
 - Do not claim screen lookup, generation, editing, or variant MCP calls unless those tools are present in the active host tool list.
 - Do not claim an MCP operation was used when the active host does not expose it.

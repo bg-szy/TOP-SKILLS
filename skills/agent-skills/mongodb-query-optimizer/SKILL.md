@@ -1,10 +1,11 @@
 ---
 name: mongodb-query-optimizer
-version: "2.0"
-last_updated: 2026-09-08
-tags: [mongodb, query, optimizer]
 description: "Help with MongoDB query optimization and indexing. Use only when the user asks for optimization or performance: \"How do I optimize this query?\", \"How do I index this?\", \"Why is this query slow?\", \"Can you fix my slow queries?\", \"What are the slow queries on my cluster?\", etc. Do not invoke for general MongoDB query writing unless user asks for performance or index help. Prefer indexing as optimization strategy. Use MongoDB MCP when available."
 license: "Apache-2.0"
+metadata:
+  last_updated: "2026-12-13"
+  tags: "[mongodb, query, optimizer]"
+  version: "2.1"
 ---
 # MongoDB Query Optimizer
 
@@ -40,7 +41,7 @@ Then make an optimization suggestion based on collected information and MongoDB 
 
 ## MCP: available tools
 
-**How to invoke.** Call the **MongoDB MCP server** with the **exact tool name** as `toolName` and a single **arguments object** as `arguments`. Do not pass the tool name as an option, query param, or nested key; pass it as the MCP tool name and the parameters as the arguments object. Full MCP Server tool reference: [MongoDB MCP Server Tools](https://www.mongodb.com/docs/mcp-server/tools/).
+**How to invoke.** Call the **MongoDB MCP server** with the **exact tool name** as `toolName` and a single **arguments object** as `arguments`. Do not pass the tool name as an option, query param, or nested key; pass it as the MCP tool name and the parameters as the arguments object. Full MCP Server tool reference: [MongoDB MCP Server Tools](https://www.mongodb.com/docs/mcp-server/tools/?utm_source=agent-skills).
 
 **Database tools** (when the MCP cluster connection works):
 
@@ -151,13 +152,11 @@ Conditionally load these files:
 <!-- PORTABILITY:START -->
 ## Cross-Client Portability
 
-This skill is written to stay usable across GitHub Copilot, Claude Code, and Codex.
-
-- GitHub Copilot: keep the folder in a Copilot-visible skill path or wrap the
-  workflow in project instructions when folder discovery is unavailable.
-- Claude Code: keep the folder in a local skills directory or a compatible plugin source.
-- Codex: install or sync the folder into
-  `$CODEX_HOME/skills/mongodb-query-optimizer` and restart Codex after major changes.
+Place the folder in a skill directory the client scans: `.github/skills` or
+`.copilot/skills` (Copilot), `.claude/skills` (Claude Code), or `.agents/skills`
+(Codex and other compatible clients). Codex user skills are commonly stored in
+`.agents/skills` under the user home; `.codex/skills` remains a compatibility location.
+If the active client does not discover skills, follow the workflow manually.
 
 <!-- PORTABILITY:END -->
 
@@ -165,7 +164,7 @@ This skill is written to stay usable across GitHub Copilot, Claude Code, and Cod
 
 Preferred MCP Server: MongoDB MCP Server
 
-- Fallback prompt: "Use the MongoDB Query Optimizer skill without MCP. Follow the documented local or manual fallback, show the selected tool surface, and report the verification evidence."
+- Use the documented fallback when this server is unavailable.
 - Use the official MongoDB documentation, drivers, Atlas UI, or local read-only fixtures when the MongoDB MCP Server is unavailable.
 - Do not request, paste, or commit connection strings, service-account secrets, or API keys.
 - Do not claim an MCP operation was used when the active host does not expose it.

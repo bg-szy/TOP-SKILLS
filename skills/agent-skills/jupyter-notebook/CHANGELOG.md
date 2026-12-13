@@ -2,6 +2,30 @@
 
 All notable changes to the `jupyter-notebook` skill will be documented in this file.
 
+## [2026-12-13] - Current Notebook Workflow
+
+### Changed
+
+- Adapted the portable notebook guidance using the OpenAI Jupyter workflow at `openai/plugins@31d70cc1dabdeb08f4e12e9b2209de4d262e7f96`, checked on 2026-12-13 ([source](https://github.com/openai/plugins/blob/31d70cc1dabdeb08f4e12e9b2209de4d262e7f96/plugins/data-analytics/skills/jupyter-notebooks/SKILL.md)). Plugin-specific skills and data tools were not imported.
+- Replaced the fixed Python 3.12 scaffold command with the active environment's Python command and documented current Codex user skill discovery under `~/.agents/skills`.
+- Clarified safe execution on a separate output copy and when `--inplace` would overwrite the input.
+
+### Fixed
+
+- The scaffold helper now chooses its default output from the current workspace instead of the installed skill directory, preventing global-skill pollution when no Git root is found.
+- Removed stale Python 3.12 kernel version metadata from the templates and generated notebooks.
+
+### Source
+
+- [OpenAI Jupyter Notebooks skill at commit `31d70cc1dabdeb08f4e12e9b2209de4d262e7f96`](https://github.com/openai/plugins/blob/31d70cc1dabdeb08f4e12e9b2209de4d262e7f96/plugins/data-analytics/skills/jupyter-notebooks/SKILL.md), checked on 2026-12-13.
+- [Current Codex skill directories](https://learn.chatgpt.com/docs/build-skills).
+
+## [2026-12-13] - Catalog Normalization
+
+### Changed
+
+- Normalized catalog metadata and managed cross-client guidance.
+
 ## [2026-09-08] - Catalog Freshness And Source Sync
 
 ### Added

@@ -1,9 +1,10 @@
 ---
 name: avoid-ai-writing-router
-version: "2.0"
-last_updated: 2026-10-19
-tags: [avoid, ai, writing, router]
 description: "Use when a request combines AI-writing audit, rewrite, file editing, voice preservation, false-positive interpretation, verification, or when the user invokes Avoid AI Writing without naming a mode."
+metadata:
+  last_updated: "2026-12-13"
+  tags: "[avoid, ai, writing, router]"
+  version: "2.1"
 ---
 # Avoid AI Writing Router
 
@@ -40,12 +41,15 @@ Never mark an execution field as `executed` without host evidence.
 
 ## Primary routing
 
-1. Scan, detect, audit, score, or flag-only requests go to `ai-writing-detector`.
-2. Returned-text rewrite, humanize, clean-up, or remove-AI-isms requests go to `voice-preserving-rewriter`.
-3. A named file plus an explicit request to change that file goes to `file-edit-in-place`.
-4. Original plus rewrite, before/after comparison, or preservation validation goes to `preservation-verifier`.
-5. Claims about proving AI use, cheating, fraud, dishonesty, hiring suitability, or similar consequential conclusions go to `false-positive-reviewer`.
-6. Explicit invocation of the original Skill may remain in `avoid-ai-writing` unless the request clearly needs a specialized stage.
+Check an explicit `--mode` first, then the rules below in order.
+
+1. A structure, skeleton, or outline audit, or `--mode structure`, goes to `avoid-ai-writing`, which owns structure mode. A profile or genre skip returned by that mode completes the route.
+2. Other scan, detect, audit, score, or flag-only requests go to `ai-writing-detector`.
+3. Returned-text rewrite, humanize, clean-up, or remove-AI-isms requests go to `voice-preserving-rewriter`.
+4. A named file plus an explicit request to change that file goes to `file-edit-in-place`.
+5. Original plus rewrite, before/after comparison, or preservation validation goes to `preservation-verifier`.
+6. Claims about proving AI use, cheating, fraud, dishonesty, hiring suitability, or similar consequential conclusions go to `false-positive-reviewer`.
+7. Explicit invocation of the original Skill may remain in `avoid-ai-writing` unless the request clearly needs a specialized stage.
 
 ## Multi-stage sequencing
 
@@ -124,13 +128,11 @@ Return the selected workflow result only after the requested stages and availabl
 <!-- PORTABILITY:START -->
 ## Cross-Client Portability
 
-This skill is written to stay usable across GitHub Copilot, Claude Code, and Codex.
-
-- GitHub Copilot: keep the folder in a Copilot-visible skill path or wrap the
-  workflow in project instructions when folder discovery is unavailable.
-- Claude Code: keep the folder in a local skills directory or a compatible plugin source.
-- Codex: install or sync the folder into
-  `$CODEX_HOME/skills/avoid-ai-writing-router` and restart Codex after major changes.
+Place the folder in a skill directory the client scans: `.github/skills` or
+`.copilot/skills` (Copilot), `.claude/skills` (Claude Code), or `.agents/skills`
+(Codex and other compatible clients). Codex user skills are commonly stored in
+`.agents/skills` under the user home; `.codex/skills` remains a compatibility location.
+If the active client does not discover skills, follow the workflow manually.
 
 <!-- PORTABILITY:END -->
 
@@ -138,9 +140,8 @@ This skill is written to stay usable across GitHub Copilot, Claude Code, and Cod
 
 Preferred MCP Server: None required
 
-- Fallback prompt: "Use the Avoid AI Writing Router skill without MCP. Rely on its local instructions, bundled resources, standard shell or editor tools, and direct verification. Show the evidence used before concluding."
-- Do not claim an MCP operation was used when the active host does not expose it.
-- Treat local files, tests, rendered outputs, logs, or screenshots as the fallback evidence path.
+- Use the documented CLI, local files, or manual workflow when MCP is unavailable.
+- Report the evidence checked; do not claim an MCP operation that did not run.
 
 <!-- MCP:END -->
 

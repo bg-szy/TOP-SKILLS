@@ -1,9 +1,10 @@
 ---
 name: figma-use-figjam
-version: "2.0"
-last_updated: 2026-09-14
-tags: [figma, use, figjam]
 description: "This skill helps agents use Figma's use_figma MCP tool in the FigJam context. Can be used alongside figma-use which has foundational context for using the use_figma tool."
+metadata:
+  last_updated: "2026-12-13"
+  tags: "[figma, use, figjam]"
+  version: "2.1"
 ---
 # use_figma — Figma Plugin API Skill for FigJam
 
@@ -11,7 +12,7 @@ This skill contains FigJam-specific context for the `use_figma` MCP tool. The [f
 
 **Always include `figma-use-figjam` in the comma-separated `skillNames` parameter when calling `use_figma` for FigJam operations. If this skill was loaded via an MCP resource, you MUST prefix the name with `resource:` (e.g. `resource:figma-use-figjam`).** This is a logging parameter used to track skill usage — it does not affect execution.
 
-> **FigJam URL is `figma.com/board/...`.** Do NOT call `figma.createPage()` in FigJam — it throws `TypeError: figma.createPage no such property 'createPage' on the figma global object`. `createPage()` is a Design-file API only (`figma.com/design/...`). FigJam files have a single implicit page; organize content with sections instead (see [create-section](references/create-section.md)).
+> **FigJam URL is `figma.com/board/...`.** FigJam supports multiple pages, including page creation and duplication through `use_figma`. Use [sections](references/create-section.md) to organize content within a page.
 
 ## Inspecting FigJam Files
 
@@ -21,6 +22,29 @@ This skill contains FigJam-specific context for the `use_figma` MCP tool. The [f
 - **`get_metadata` does NOT work on FigJam files** — it is design-mode only and will fail immediately with "unsupported for FigJam files".
 - **`get_screenshot` requires a valid `nodeId`** — passing an empty nodeId returns "invalid nodeId" error. Get IDs from `get_figjam` first.
 - If you forgot to `return` an ID from a previous `use_figma` call and need it now, call `get_figjam` rather than re-running an inspection script.
+
+## Creating and Duplicating Pages
+
+Create a blank, named page:
+
+```js
+const page = figma.createPage()
+page.name = 'Next week'
+return { createdNodeIds: [page.id] }
+```
+
+To carry an existing board layout into a new week, duplicate its page. Use a source page ID from inspection and load that page before cloning so its contents are included:
+
+```js
+const sourcePage = await figma.getNodeByIdAsync('SOURCE_PAGE_ID')
+if (!sourcePage || sourcePage.type !== 'PAGE') throw new Error('Expected a source page')
+await figma.setCurrentPageAsync(sourcePage)
+const copy = sourcePage.clone()
+copy.name = 'Next week'
+return { createdNodeIds: [copy.id], sourcePageId: sourcePage.id }
+```
+
+Creating or cloning a page does not switch to it. In a subsequent `use_figma` call, resolve the returned page ID and call `await figma.setCurrentPageAsync(page)` before editing its contents. Switch at most once per call and return created IDs for later calls.
 
 ## Loading Reference Docs Efficiently
 
@@ -42,9 +66,15 @@ Every FigJam text mutation (sticky/shape/label/table cell/connector text, standa
 
 ## Adding Images to a FigJam Board
 
+### Uploading existing image files
+
 **`upload_assets` is the ONLY supported way to add images to a FigJam file.** Call `upload_assets` with the FigJam `fileKey`; the tool returns single-use upload URLs that you POST raw image bytes to, and the image is committed and placed automatically. Pass `nodeIds` (with one entry per upload) to attach uploads to existing FigJam nodes as fills; omit `nodeIds` to drop the images onto the board as new layers.
 
 For the full request/response shape, see [figma-use → api-reference.md → Images](../figma-use/references/api-reference.md#images).
+
+### Generating images and vectors
+
+Use `generate_image` for new images. Use `generate_vector_illustration` for new editable icons, logos, and illustrations. Then inform the user that Figma AI credits were used.
 
 ## Reference Docs
 
@@ -69,13 +99,11 @@ For the full request/response shape, see [figma-use → api-reference.md → Ima
 <!-- PORTABILITY:START -->
 ## Cross-Client Portability
 
-This skill is written to stay usable across GitHub Copilot, Claude Code, and Codex.
-
-- GitHub Copilot: keep the folder in a Copilot-visible skill path or wrap the
-  workflow in project instructions when folder discovery is unavailable.
-- Claude Code: keep the folder in a local skills directory or a compatible plugin source.
-- Codex: install or sync the folder into
-  `$CODEX_HOME/skills/figma-use-figjam` and restart Codex after major changes.
+Place the folder in a skill directory the client scans: `.github/skills` or
+`.copilot/skills` (Copilot), `.claude/skills` (Claude Code), or `.agents/skills`
+(Codex and other compatible clients). Codex user skills are commonly stored in
+`.agents/skills` under the user home; `.codex/skills` remains a compatibility location.
+If the active client does not discover skills, follow the workflow manually.
 
 <!-- PORTABILITY:END -->
 
@@ -83,7 +111,7 @@ This skill is written to stay usable across GitHub Copilot, Claude Code, and Cod
 
 Preferred MCP Server: Figma MCP Server
 
-- Fallback prompt: "Use the use_figma — Figma Plugin API Skill for FigJam skill without MCP. Follow the documented local or manual fallback, show the selected tool surface, and report the verification evidence."
+- Use the documented fallback when this server is unavailable.
 - Use user-provided Figma exports, screenshots, variables, local design-system files, or official Figma documentation when Figma MCP is unavailable.
 - Do not claim node metadata, screenshots, assets, or canvas writes unless the active host exposed and completed those calls.
 - Do not claim an MCP operation was used when the active host does not expose it.

@@ -1,10 +1,11 @@
 ---
 name: mongodb-mcp-setup
-version: "2.0"
-last_updated: 2026-09-08
-tags: [mongodb, mcp, setup]
 description: "Guide users through configuring key MongoDB MCP server options. Use this skill when a user has the MongoDB MCP server installed but hasn't configured the required environment variables, or when they ask about connecting to MongoDB/Atlas and don't have the credentials set up."
 license: "Apache-2.0"
+metadata:
+  last_updated: "2026-12-13"
+  tags: "[mongodb, mcp, setup]"
+  version: "2.1"
 ---
 # MongoDB MCP Server Setup
 
@@ -45,6 +46,24 @@ env | grep "^CODEX_"
 - **If any `CODEX_*` variables are present** → the user is running **Codex**. Credentials are stored in `~/.codex/config.toml` (macOS/Linux) or `%USERPROFILE%\.codex\config.toml` (Windows), not in shell environment variables. The desktop app does not inherit shell env vars when launched from Finder, Launchpad, or the Windows Start menu.
 
 Carry this **client type** (Codex vs. shell-based) forward through every subsequent step.
+
+## Step 0.5: Confirm the MCP Server Is Installed
+
+Check your own available tools for MongoDB MCP server tools such as `list-databases`, `find`, or `connect` (clients often prefix them with the server name, e.g. `mcp__mongodb__find`).
+
+- **Tools present** → the server is installed. If you are running in Codex, record the server name as it appears in the tool identifiers for use in Step 5. Continue to Step 1.
+- **Tools absent** → work through these checks in order, and stop at the first one that gives a clear answer:
+  1. **Config entry.** Look for a `mongodb` MCP entry in the client's MCP configuration. If there isn't one and the MongoDB plugin isn't enabled, the server is not installed. Go to **Not installed** below.
+  2. **Bundled plugin.** If the MongoDB plugin is enabled, the server is bundled and can't be missing because it was never added. Go to **Failed to start** below.
+  3. **Client status.** If the client has a way to list MCP server status (for example, `/mcp` in Claude Code), check it. A server listed as failed means **Failed to start**. A server listed as connected, with no tools in this session, means **Needs restart**.
+  4. **Prerequisites.** Confirm that `node` and `npx` are available. If either is missing, that is the likely cause of **Failed to start**.
+
+  If the checks don't settle it, ask the user: "Did you add the MongoDB server to your client, and have you restarted the client since?" Use the answer to choose the branch below.
+
+  - **Needs restart**: fully quit and reopen the client, then return to this step. Don't reinstall, because that can create a duplicate entry.
+  - **Failed to start**: the server is installed but not running. Check that Node.js and `npx` are available, then see [https://www.mongodb.com/docs/mcp-server/local-mcp/configuration/troubleshooting.md](https://www.mongodb.com/docs/mcp-server/local-mcp/configuration/troubleshooting.md?utm_source=agent-skills). If the plugin is bundled, don't send the user to install it.
+  - **Not installed**: Fetch [https://www.mongodb.com/docs/mcp-server/get-started.md](https://www.mongodb.com/docs/mcp-server/get-started.md?utm_source=agent-skills), use only the section for the user's client (the page covers every client), and give the user those steps. Its install paths are the user's to run: plugin installs are slash commands, and `npx mongodb-mcp-server@latest setup` prompts for a connection string. Afterwards tell them to fully restart the client and run this skill again.
+
 
 ## Step 1: Check Existing Configuration
 
@@ -135,7 +154,7 @@ If the user chooses Option B:
 
 Direct the user to create a MongoDB Atlas Service Account:
 
-**Full documentation**: https://www.mongodb.com/docs/mcp-server/prerequisites/
+**Full documentation**: https://www.mongodb.com/docs/mcp-server/prerequisites/?utm_source=agent-skills
 
 Walk them through the key steps:
 
@@ -212,7 +231,7 @@ Proceed to Step 5 (Configure Credentials).
 
 **For shell-based clients** — store credentials in a dedicated `~/.mcp-env` file (not directly in the shell profile), then source it from the profile. This keeps credentials out of files that are often group/world readable by default and prevents accidentally committing them to git.
 
-**For Codex** — add to `~/.codex/config.toml` (macOS/Linux) or `%USERPROFILE%\.codex\config.toml` (Windows).
+**For Codex** — add to `~/.codex/config.toml` (macOS/Linux) or `%USERPROFILE%\.codex\config.toml` (Windows). The snippets below only take effect when a `[mcp_servers.mongodb]` entry with a `command` exists. If Step 0.5 recorded a different server name, use that name in place of `mongodb` in every `[mcp_servers.mongodb.env]` header.
 
 Show the user the appropriate snippet:
 
@@ -328,13 +347,11 @@ Proceed to Step 6 (Next Steps).
 <!-- PORTABILITY:START -->
 ## Cross-Client Portability
 
-This skill is written to stay usable across GitHub Copilot, Claude Code, and Codex.
-
-- GitHub Copilot: keep the folder in a Copilot-visible skill path or wrap the
-  workflow in project instructions when folder discovery is unavailable.
-- Claude Code: keep the folder in a local skills directory or a compatible plugin source.
-- Codex: install or sync the folder into
-  `$CODEX_HOME/skills/mongodb-mcp-setup` and restart Codex after major changes.
+Place the folder in a skill directory the client scans: `.github/skills` or
+`.copilot/skills` (Copilot), `.claude/skills` (Claude Code), or `.agents/skills`
+(Codex and other compatible clients). Codex user skills are commonly stored in
+`.agents/skills` under the user home; `.codex/skills` remains a compatibility location.
+If the active client does not discover skills, follow the workflow manually.
 
 <!-- PORTABILITY:END -->
 
@@ -342,7 +359,7 @@ This skill is written to stay usable across GitHub Copilot, Claude Code, and Cod
 
 Preferred MCP Server: MongoDB MCP Server
 
-- Fallback prompt: "Use the MongoDB MCP Server Setup skill without MCP. Follow the documented local or manual fallback, show the selected tool surface, and report the verification evidence."
+- Use the documented fallback when this server is unavailable.
 - Use the official MongoDB documentation, drivers, Atlas UI, or local read-only fixtures when the MongoDB MCP Server is unavailable.
 - Do not request, paste, or commit connection strings, service-account secrets, or API keys.
 - Do not claim an MCP operation was used when the active host does not expose it.

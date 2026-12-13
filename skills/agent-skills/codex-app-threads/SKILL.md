@@ -1,9 +1,10 @@
 ---
 name: codex-app-threads
-version: "2.0"
-last_updated: 2026-09-08
-tags: [codex, app, threads]
 description: "Create, list, read, message, wait on, fork, rename, archive, and pin Codex threads (sidebar tasks), plus automations and app navigation, using the app-native codex_app tools. Use when the session uses a custom (non-OpenAI) model, for example deepseek-v4-flash or mimo-v2.5, and the user asks to create a thread or a new task or agent, list or read threads, send a message to a thread, wait for a thread, fork or rename a thread, archive or pin a thread, set up an automation or reminder, or open something in the Codex app."
+metadata:
+  last_updated: "2026-12-13"
+  tags: "[codex, app, threads]"
+  version: "2.1"
 ---
 <!-- codex-router-required-fields: {"create_thread":["prompt","target"],"read_thread":["threadId"],"send_message_to_thread":["threadId","prompt"]} -->
 
@@ -103,13 +104,11 @@ Use it for a scheduled task, reminder, follow-up, or monitor. Pass a `mode`
 <!-- PORTABILITY:START -->
 ## Cross-Client Portability
 
-This skill is written to stay usable across GitHub Copilot, Claude Code, and Codex.
-
-- GitHub Copilot: keep the folder in a Copilot-visible skill path or wrap the
-  workflow in project instructions when folder discovery is unavailable.
-- Claude Code: keep the folder in a local skills directory or a compatible plugin source.
-- Codex: install or sync the folder into
-  `$CODEX_HOME/skills/codex-app-threads` and restart Codex after major changes.
+Place the folder in a skill directory the client scans: `.github/skills` or
+`.copilot/skills` (Copilot), `.claude/skills` (Claude Code), or `.agents/skills`
+(Codex and other compatible clients). Codex user skills are commonly stored in
+`.agents/skills` under the user home; `.codex/skills` remains a compatibility location.
+If the active client does not discover skills, follow the workflow manually.
 
 <!-- PORTABILITY:END -->
 
@@ -117,7 +116,7 @@ This skill is written to stay usable across GitHub Copilot, Claude Code, and Cod
 
 Preferred MCP Server: Codex app thread tools
 
-- Fallback prompt: "Use the Codex App Threads skill without MCP. Follow the documented local or manual fallback, show the selected tool surface, and report the verification evidence."
+- Use the documented fallback when this server is unavailable.
 - Use the active Codex app thread surface only when the current tool list exposes it; otherwise provide a manual handoff or local status report.
 - Do not claim that a thread, task, automation, archive, or navigation action completed without a direct host result.
 - Do not claim an MCP operation was used when the active host does not expose it.

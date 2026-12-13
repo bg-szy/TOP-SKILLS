@@ -1,5 +1,23 @@
 # Changelog
 
+## [2026-12-13] - Client-Specific Agent Discovery
+
+### Changed
+
+- Replaced legacy VS Code Insiders prompt paths and generic `runSubagent` examples with current Copilot and Claude agent locations and separate delegation guidance.
+- Updated frontmatter guidance to reflect each client's required fields and invocation behavior.
+
+### Fixed
+
+- Removed account-specific paths and made the finder tolerate BOM, LF/CRLF, case-insensitive Markdown extensions, missing roots, overlapping roots, rejected symlinks, and partial scan errors.
+- Made scan errors visible and nonzero while continuing to report other roots; added deterministic edge tests.
+
+## [2026-12-13] - Catalog Normalization
+
+### Changed
+
+- Normalized catalog metadata and managed cross-client guidance.
+
 ## [2026-11-16] - Make Windows Paths Portable
 
 ### Changed

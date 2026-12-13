@@ -1,9 +1,10 @@
 ---
 name: gardening-skills-wiki
-version: "2.0"
-last_updated: 2026-09-08
-tags: [gardening, skills, wiki]
 description: "Maintain skills wiki health - check links, naming, cross-references, and coverage"
+metadata:
+  last_updated: "2026-12-13"
+  tags: "[gardening, skills, wiki]"
+  version: "2.1"
 ---
 # Gardening Skills Wiki
 
@@ -93,8 +94,8 @@ The master script runs all checks and provides a health report.
 ### Broken Links
 
 ```
-❌ BROKEN: root-cause-tracing
-   Target: /path/to/../root-cause-tracing/SKILL.md
+❌ BROKEN: retired-example-skill
+   Target: /path/to/../retired-example-skill/SKILL.md
 ```
 
 **Fix:** Update the reference path - skill might have moved or been renamed.
@@ -114,7 +115,7 @@ The master script runs all checks and provides a health report.
 ### Backtick-Wrapped Links
 
 ```
-❌ BACKTICKED: condition-based-waiting on line 31
+❌ BACKTICKED: retired-example-skill on line 31
    File: getting-started/SKILL.md
    Fix: Remove backticks - use bare @ reference
 ```
@@ -123,10 +124,10 @@ The master script runs all checks and provides a health report.
 
 ```markdown
 # ❌ Bad - backticks disable link resolution
-`condition-based-waiting`
+`retired-example-skill`
 
 # ✅ Good - bare @ reference
-condition-based-waiting
+retired-example-skill
 ```
 
 ### Relative Path Links
@@ -140,10 +141,10 @@ condition-based-waiting
 
 ```markdown
 # ❌ Bad - relative paths are brittle
-condition-based-waiting
+retired-example-skill
 
 # ✅ Good - absolute skills/ path
-condition-based-waiting
+retired-example-skill
 ```
 
 ### Naming Issues
@@ -163,7 +164,7 @@ mv TestingPatterns testing-patterns
 ### Missing from INDEX
 
 ```
-❌ NOT INDEXED: condition-based-waiting/SKILL.md
+❌ NOT INDEXED: retired-example-skill/SKILL.md
 ```
 
 **Fix:** Add to `testing/INDEX.md`:
@@ -171,7 +172,7 @@ mv TestingPatterns testing-patterns
 ```markdown
 ## Available Skills
 
-- skills/gardening-skills-wiki/condition-based-waiting - Replace timeouts with condition polling
+- skills/gardening-skills-wiki/retired-example-skill - Illustrative entry for link-audit examples
 ```
 
 ### Empty Directories
@@ -375,13 +376,11 @@ Maintained wiki = findable skills = reusable knowledge.
 <!-- PORTABILITY:START -->
 ## Cross-Client Portability
 
-This skill is written to stay usable across GitHub Copilot, Claude Code, and Codex.
-
-- GitHub Copilot: keep the folder in a Copilot-visible skill path or wrap the
-  workflow in project instructions when folder discovery is unavailable.
-- Claude Code: keep the folder in a local skills directory or a compatible plugin source.
-- Codex: install or sync the folder into
-  `$CODEX_HOME/skills/gardening-skills-wiki` and restart Codex after major changes.
+Place the folder in a skill directory the client scans: `.github/skills` or
+`.copilot/skills` (Copilot), `.claude/skills` (Claude Code), or `.agents/skills`
+(Codex and other compatible clients). Codex user skills are commonly stored in
+`.agents/skills` under the user home; `.codex/skills` remains a compatibility location.
+If the active client does not discover skills, follow the workflow manually.
 
 <!-- PORTABILITY:END -->
 
@@ -389,9 +388,8 @@ This skill is written to stay usable across GitHub Copilot, Claude Code, and Cod
 
 Preferred MCP Server: None required
 
-- Fallback prompt: "Use the Gardening Skills Wiki skill without MCP. Rely on its local instructions, bundled resources, standard shell or editor tools, and direct verification. Show the evidence used before concluding."
-- Do not claim an MCP operation was used when the active host does not expose it.
-- Treat local files, tests, rendered outputs, logs, or screenshots as the fallback evidence path.
+- Use the documented CLI, local files, or manual workflow when MCP is unavailable.
+- Report the evidence checked; do not claim an MCP operation that did not run.
 
 <!-- MCP:END -->
 

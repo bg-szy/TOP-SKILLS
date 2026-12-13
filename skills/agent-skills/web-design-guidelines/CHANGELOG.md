@@ -2,6 +2,14 @@
 
 All notable changes to the `web-design-guidelines` skill are documented here.
 
+## [2026-12-13] - Catalog and Source Refresh
+
+### Changed
+
+- Restored the missing pinned guideline reference and MIT license.
+- Removed the obsolete ZIP packaging step and documented the catalog refresh path.
+- Normalized catalog metadata and managed cross-client guidance.
+
 ## [2026-09-08] - Catalog Freshness And Source Sync
 
 ### Added

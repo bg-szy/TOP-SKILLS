@@ -1,9 +1,10 @@
 ---
 name: systematic-debugging
-version: "2.0"
-last_updated: 2026-09-08
-tags: [systematic, debugging]
 description: "Four-phase debugging framework that ensures root cause investigation before attempting fixes. Never jump to solutions."
+metadata:
+  last_updated: "2026-12-13"
+  tags: "[systematic, debugging]"
+  version: "2.1"
 ---
 # Systematic Debugging
 
@@ -113,7 +114,7 @@ You MUST complete each phase before proceeding to the next.
 
    **WHEN error is deep in call stack:**
 
-   See skills/root-cause-tracing for backward tracing technique
+   See the [root-cause-tracing reference](root-cause-tracing.md) for a backward-tracing technique.
 
    **Quick version:**
    - Where does bad value originate?
@@ -231,7 +232,7 @@ If you catch yourself thinking:
 
 **ALL of these mean: STOP. Return to Phase 1.**
 
-**If 3+ fixes failed:** Question the architecture (see Phase 4.5)
+**If 3+ fixes failed:** Question the architecture (see Phase 4, step 5)
 
 ## your human partner's Signals You're Doing It Wrong
 
@@ -280,9 +281,9 @@ If systematic investigation reveals issue is truly environmental, timing-depende
 ## Integration with Other Skills
 
 This skill works with:
-- skills/root-cause-tracing - How to trace back through call stack
-- skills/defense-in-depth - Add validation after finding root cause
-- condition-based-waiting - Replace timeouts identified in Phase 2
+- [root-cause-tracing reference](root-cause-tracing.md) - Trace a failure back through the call stack
+- [defense-in-depth reference](defense-in-depth.md) - Add layered checks after finding the cause
+- [condition-based-waiting reference](condition-based-waiting.md) - Replace arbitrary waits with condition polling
 - skills/verification-before-completion - Verify fix worked before claiming success
 
 ## Real-World Impact
@@ -298,13 +299,11 @@ From debugging sessions:
 <!-- PORTABILITY:START -->
 ## Cross-Client Portability
 
-This skill is written to stay usable across GitHub Copilot, Claude Code, and Codex.
-
-- GitHub Copilot: keep the folder in a Copilot-visible skill path or wrap the
-  workflow in project instructions when folder discovery is unavailable.
-- Claude Code: keep the folder in a local skills directory or a compatible plugin source.
-- Codex: install or sync the folder into
-  `$CODEX_HOME/skills/systematic-debugging` and restart Codex after major changes.
+Place the folder in a skill directory the client scans: `.github/skills` or
+`.copilot/skills` (Copilot), `.claude/skills` (Claude Code), or `.agents/skills`
+(Codex and other compatible clients). Codex user skills are commonly stored in
+`.agents/skills` under the user home; `.codex/skills` remains a compatibility location.
+If the active client does not discover skills, follow the workflow manually.
 
 <!-- PORTABILITY:END -->
 
@@ -312,9 +311,8 @@ This skill is written to stay usable across GitHub Copilot, Claude Code, and Cod
 
 Preferred MCP Server: None required
 
-- Fallback prompt: "Use the Systematic Debugging skill without MCP. Rely on its local instructions, bundled resources, standard shell or editor tools, and direct verification. Show the evidence used before concluding."
-- Do not claim an MCP operation was used when the active host does not expose it.
-- Treat local files, tests, rendered outputs, logs, or screenshots as the fallback evidence path.
+- Use the documented CLI, local files, or manual workflow when MCP is unavailable.
+- Report the evidence checked; do not claim an MCP operation that did not run.
 
 <!-- MCP:END -->
 

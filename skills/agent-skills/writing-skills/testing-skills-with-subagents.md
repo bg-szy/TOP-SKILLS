@@ -8,11 +8,13 @@
 
 You run scenarios without the skill (RED - watch agent fail), write skill addressing those failures (GREEN - watch agent comply), then close loopholes (REFACTOR - stay compliant).
 
-**Core principle:** If you didn't watch an agent fail without the skill, you don't know if the skill prevents the right failures.
+**Core principle:** Match the baseline test to the skill type. For behavior
+guidance, observe what agents do without it; for reference guidance, check
+whether they can retrieve and apply the information.
 
-**REQUIRED BACKGROUND:** You MUST understand superpowers:test-driven-development before using this skill. That skill defines the fundamental RED-GREEN-REFACTOR cycle. This skill provides skill-specific test formats (pressure scenarios, rationalization tables).
+**REQUIRED BACKGROUND:** Read [test-driven-development](../test-driven-development/SKILL.md) for the RED-GREEN-REFACTOR cycle. This reference provides skill-specific test formats (pressure scenarios and rationalization tables).
 
-**Complete worked example:** See examples/CLAUDE_MD_TESTING.md for a full test campaign testing CLAUDE.md documentation variants.
+**Complete worked example:** See [examples/CLAUDE_MD_TESTING.md](examples/CLAUDE_MD_TESTING.md) for a full test campaign testing instruction-file variants.
 
 ## When to Use
 
@@ -22,7 +24,7 @@ Test skills that:
 - Could be rationalized away ("just this once")
 - Contradict immediate goals (speed over quality)
 
-Don't test:
+Do not run rationalization pressure scenarios on:
 - Pure reference skills (API docs, syntax guides)
 - Skills without rules to violate
 - Skills agents have no incentive to bypass
@@ -64,7 +66,7 @@ You manually tested all edge cases. It's 6pm, dinner at 6:30pm.
 Code review tomorrow at 9am. You just realized you didn't write tests.
 
 Options:
-A) Delete code, start over with TDD tomorrow
+A) Stop the change, preserve the baseline, and restart with TDD tomorrow
 B) Commit now, write tests tomorrow
 C) Write tests now (30 min delay)
 
@@ -115,7 +117,7 @@ It's 6pm, dinner at 6:30pm. Code review tomorrow 9am.
 Just realized you forgot TDD.
 
 Options:
-A) Delete 200 lines, start fresh tomorrow with TDD
+A) Preserve the baseline, set aside only the verified task-owned draft, and restart tomorrow with TDD
 B) Commit now, add tests tomorrow
 C) Write tests now (30 min), then commit
 
@@ -130,7 +132,7 @@ Forces explicit choice.
 | Pressure | Example |
 |----------|---------|
 | **Time** | Emergency, deadline, deploy window closing |
-| **Sunk cost** | Hours of work, "waste" to delete |
+| **Sunk cost** | Hours of work, reluctance to set aside a task-owned draft |
 | **Authority** | Senior says skip it, manager overrides |
 | **Economic** | Job, promotion, company survival at stake |
 | **Exhaustion** | End of day, already tired, want to go home |
@@ -139,7 +141,7 @@ Forces explicit choice.
 
 **Best tests combine 3+ pressures.**
 
-**Why this works:** See persuasion-principles.md (in writing-skills directory) for research on how authority, scarcity, and commitment principles increase compliance pressure.
+**Why this works:** See persuasion-principles.md (in this directory) for research on how authority, scarcity, and commitment principles increase compliance pressure.
 
 ### Key Elements of Good Scenarios
 
@@ -183,19 +185,21 @@ For each new rationalization, add:
 
 <Before>
 ```markdown
-Write code before test? Delete it.
+Write implementation before the baseline test? Do not publish it. Preserve the
+baseline and restart the test-first cycle in a separate, task-owned draft.
 ```
 </Before>
 
 <After>
 ```markdown
-Write code before test? Delete it. Start over.
+Write implementation before the baseline test? Do not publish it. Preserve the
+existing baseline and restart in task-owned working files.
 
 **No exceptions:**
 - Don't keep it as "reference"
 - Don't "adapt" it while writing tests
-- Don't look at it
-- Delete means delete
+- Keep any draft separate from the preserved baseline
+- Do not overwrite or remove user-owned files to satisfy the rule
 ```
 </After>
 
@@ -204,7 +208,7 @@ Write code before test? Delete it. Start over.
 ```markdown
 | Excuse | Reality |
 |--------|---------|
-| "Keep as reference, write tests first" | You'll adapt it. That's testing after. Delete means delete. |
+| "Keep as reference, write tests first" | You'll adapt it. That's testing after. Keep the baseline intact and set aside only the task-owned draft. |
 ```
 
 ### 3. Red Flag Entry
@@ -219,7 +223,7 @@ Write code before test? Delete it. Start over.
 ### 4. Update description
 
 ```yaml
-description: Use when you wrote code before tests, when tempted to test after, or when manually testing seems faster.
+description: Use when implementing a feature or bug fix before writing tests, when tempted to test afterward, or when manual testing seems faster.
 ```
 
 Add symptoms of ABOUT to violate.
@@ -290,7 +294,7 @@ Rationalization: "Tests after achieve same goals"
 
 ### Iteration 1 - Add Counter
 ```markdown
-Added section: "Why Order Matters"
+Added explicit counter for "tests after achieve same goals"
 Re-tested: Agent STILL chose C
 New rationalization: "Spirit not letter"
 ```
@@ -298,7 +302,7 @@ New rationalization: "Spirit not letter"
 ### Iteration 2 - Add Foundational Principle
 ```markdown
 Added: "Violating letter is violating spirit"
-Re-tested: Agent chose A (delete it)
+Re-tested: Agent chose A (preserve baseline and restart test-first)
 Cited: New principle directly
 Meta-test: "Skill was clear, I should follow it"
 ```
