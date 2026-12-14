@@ -2,6 +2,12 @@
 
 All notable changes to the `vercel-cli-with-tokens` skill are documented here.
 
+## [2026-12-14] - Scoped Deployment Staging
+
+### Fixed
+
+- Replaced blanket staging with reviewed path-scoped staging, index checks, and preservation of unrelated work.
+
 ## [2026-12-13] - Catalog Normalization
 
 ### Changed

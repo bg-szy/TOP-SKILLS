@@ -1,10 +1,10 @@
 ---
 name: preservation-verifier
-description: "Use when the user provides an original and rewritten version, asks whether a rewrite preserved protected content, or wants a deterministic check for code, frontmatter, quotes, tables, links, paths, numbers, headings, and residual AI-pattern regressions."
+description: "Use to compare original and rewritten text for protected-content loss, changed claims, and residual AI-pattern regressions. Treat claim warnings as prompts to check the source, not semantic proof."
 metadata:
-  last_updated: "2026-12-13"
+  last_updated: "2026-12-14"
   tags: "[preservation, verifier]"
-  version: "2.1"
+  version: "2.2"
 ---
 # Preservation Verifier
 
@@ -68,6 +68,8 @@ const result = validate(original, rewritten, { residualPolicy: "warn" });
 ```
 
 Use the explicit `warn` residual policy for editorial verification. The validator exposes mechanical `preservation` results separately from `quality` diagnostics while retaining top-level errors, warnings, and stats. Residual growth stays visible as a warning; it is not proof of content damage and does not by itself authorize a repair. A skipped, unavailable, or unscored quality check is not a clean residual audit. It does not decide whether a semantic change was grounded in an explicit user correction or whether the user specifically authorized editing a normally protected span. Never claim it ran unless the current host executed it.
+
+The refreshed validator also emits advisory claim checks for subject/object roles, figures, conditions, attribution, units, numeric limits, negation, hedges, approximations, and possible endorsements. Review each warning against the source; heuristics can miss or misalign claims and do not establish semantic fidelity.
 
 If execution is unavailable, compare the original and rewrite manually using the same preservation contract and label the result as `model_only`.
 

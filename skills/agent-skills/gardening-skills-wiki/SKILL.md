@@ -323,7 +323,11 @@ Validates INDEX completeness.
 ~/.claude/garden.sh
 # Fix all ❌ errors
 # Consider fixing ⚠️  warnings
-git add .
+# Review `git status --short` and inspect only the intended skill paths.
+# Stage the exact reviewed files; add or remove paths to match this change.
+git add -- path/to/skill/SKILL.md path/to/skill/CHANGELOG.md
+git diff --cached --check
+git diff --cached -- path/to/skill/SKILL.md path/to/skill/CHANGELOG.md
 git commit -m "Add/update skills"
 ```
 

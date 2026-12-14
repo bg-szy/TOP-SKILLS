@@ -1,5 +1,11 @@
 # Changelog
 
+## [2026-12-14] - Safer Contribution Examples
+
+### Changed
+
+- Replaced repository-wide staging with explicit paths and staged-diff review.
+
 ## [2026-12-13] - Catalog Normalization
 
 ### Changed

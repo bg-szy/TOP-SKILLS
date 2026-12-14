@@ -123,5 +123,5 @@ Before claiming the `doc` workflow succeeded:
 
 ## Related Skills
 
-- [verification-before-completion](../verification-before-completion/SKILL.md): Use it when the task also needs its adjacent verification or quality workflow.
-- [documentation-verification](../documentation-verification/SKILL.md): Use it when the task also needs its adjacent verification or quality workflow.
+- [verification-before-completion](../../../verification-before-completion/SKILL.md): Use it when the task also needs its adjacent verification or quality workflow.
+- [documentation-verification](../../../documentation-verification/SKILL.md): Use it when the task also needs its adjacent verification or quality workflow.

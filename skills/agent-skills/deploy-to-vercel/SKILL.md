@@ -2,7 +2,7 @@
 name: deploy-to-vercel
 description: "Deploy applications and websites to Vercel. Use when the user requests deployment actions like \"deploy my app\", \"deploy and give me the link\", \"push this live\", or \"create a preview deployment\"."
 metadata:
-  last_updated: "2026-12-13"
+  last_updated: "2026-12-14"
   tags: "[vercel, deploy, to]"
   version: "2.1"
 ---
@@ -62,9 +62,25 @@ This is the ideal state. The project is linked and has git integration.
    trigger a deployment. Want me to proceed?
    ```
 
-2. **Commit and push:**
+2. **Review, commit, and push only the intended changes.** Check the worktree and existing index first:
+
    ```bash
-   git add .
+   git status --short
+   git diff --cached --name-status
+   git diff --cached
+   ```
+   Stage only reviewed paths for this deployment; replace the sample paths with exact files. Never use `git add .` or `git add -A`:
+
+   ```bash
+   git add -- path/to/changed-file path/to/another-changed-file
+   git diff --cached --check
+   git diff --cached --name-status
+   git diff --cached
+   git status --short
+   ```
+   Continue only when the staged diff contains exactly the intended deployment changes. Preserve unrelated staged and unstaged work; if unrelated changes are staged or mixed into a file, stop before committing and isolate the intended changes first.
+
+   ```bash
    git commit -m "deploy: <description of changes>"
    git push
    ```

@@ -1,10 +1,10 @@
 ---
 name: ai-writing-detector
-description: "Use when the user asks to detect, scan, audit, score, or flag AI-writing patterns without rewriting the text, including requests for a deterministic local detector result when the host can execute Node."
+description: "Use for detect-only scans or audits of AI-writing patterns. Keep detector output separate from contextual findings, preserve the source, and never treat a score or low vocabulary diversity as proof of authorship."
 metadata:
-  last_updated: "2026-12-13"
+  last_updated: "2026-12-14"
   tags: "[ai, writing, detector]"
-  version: "2.1"
+  version: "2.2"
 ---
 # AI Writing Detector
 
@@ -67,9 +67,12 @@ When the current host can execute Node safely:
 1. Pass the supplied text to `scripts/detect.js`.
 2. Use `--context technical` for code-adjacent or technical prose when appropriate. Otherwise use `general`.
 3. Use `--source-mode rendered-markdown` for Markdown that carries YAML frontmatter or HTML comments, so unedited metadata is not scored as the author's prose. Otherwise leave the default `plain`.
-4. Report the detector's score, label, issue types, severity, matched text, and suggestions.
-5. Separate deterministic candidate matches from justified editorial findings and observations that only exist in the full rulebook.
-6. Never claim execution unless the command actually ran.
+4. Use `--destination literal-newlines` only when the target surface displays single newlines literally. This enables a zero-weight layout check; it does not affect the authorship score.
+5. Report the detector's score, label, issue types, severity, matched text, and suggestions.
+6. Separate deterministic candidate matches from justified editorial findings and observations that only exist in the full rulebook.
+7. Never claim execution unless the command actually ran.
+
+A `low-ttr` match is a weak review signal, not an authorship result. Technical terms, a narrow subject, and second-language writing can all reduce vocabulary diversity; keep precise terminology and check whether the passage actually repeats ideas without adding detail.
 
 Example:
 

@@ -2,9 +2,9 @@
 name: devops-tooling
 description: "Git operations, shell scripting, CI/CD pipelines, and terminal automation. Use for conventional commits, PowerShell/Bash scripting, configuring GitHub Actions, or automating development tooling workflows."
 metadata:
-  last_updated: "2026-12-13"
+  last_updated: "2026-12-14"
   tags: "[devops, tooling, workflow, quality, planning]"
-  version: "2.1"
+  version: "2.2"
 ---
 # Devops Tooling
 
@@ -187,7 +187,7 @@ stages:
 - [ ] Keep commits small and focused
 - [ ] Write clear, descriptive messages
 - [ ] Keep feature branches short-lived
-- [ ] Rebase feature branches before merging
+- [ ] Rebase only unpublished, unshared branches with explicit user or maintainer authority
 - [ ] Sign commits for security-critical projects
 
 ### Shell Scripting

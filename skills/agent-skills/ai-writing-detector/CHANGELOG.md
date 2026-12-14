@@ -2,6 +2,14 @@
 
 All notable changes to the `ai-writing-detector` skill are documented here.
 
+## [2026-12-14] - Detector 3.41.0 Source Refresh
+
+### Changed
+
+- Refreshed the executable pattern table from the reviewed upstream v3.41.0 source.
+- Clarified that low vocabulary diversity is a contextual review signal, never evidence of authorship by itself.
+- Bumped the catalog skill version to 2.2.
+
 ## [2026-12-13] - Catalog Normalization
 
 ### Changed

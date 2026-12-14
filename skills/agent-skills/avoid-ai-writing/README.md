@@ -214,7 +214,7 @@ Trigger detect mode with: "detect," "flag only," "audit only," "just flag," "sca
 
 ## Pattern reference
 
-> Representative examples from the catalog — not the exhaustive list (that's [`references/patterns.md`](./references/patterns.md)). The skill's human-facing prose catalog and the [detector engine](./detector/) use **different counts on purpose**: the engine implements 54 `type` categories because it splits the vocabulary tiers and adds stylometric/fingerprint signals (punctuation distribution, function-word entropy, bypass-trick detection) that work as math over a document rather than as a rule you'd look up. The two are mapped in [`detector/CATEGORIES.md`](./detector/CATEGORIES.md); don't "fix" one count to match the other.
+> Representative examples from the catalog — not the exhaustive list (that's [`references/patterns.md`](./references/patterns.md)). The skill's human-facing prose catalog and the [detector engine](./detector/) use **different counts on purpose**: the engine implements 58 `type` categories because it splits the vocabulary tiers and adds statistical, fingerprint, and destination/style diagnostics, including signals that carry no authorship weight. The two are mapped in [`detector/CATEGORIES.md`](./detector/CATEGORIES.md); don't "fix" one count to match the other.
 
 ### Content Patterns
 
@@ -408,6 +408,10 @@ findings, technical context, and rendered-Markdown masking:
 avoid-ai-writing-gate --glob "**/*.md" --threshold 6
 avoid-ai-writing-gate --context technical README.md docs/guide.md
 ~~~
+
+Pass `--destination literal-newlines` only when the target renders single
+newlines literally. It adds a zero-score layout finding, which still counts
+toward the gate's per-file finding threshold.
 
 The catalog copy also retains the upstream `.pre-commit-hooks.yaml` definition
 for projects that already use `pre-commit`; it invokes the same deterministic

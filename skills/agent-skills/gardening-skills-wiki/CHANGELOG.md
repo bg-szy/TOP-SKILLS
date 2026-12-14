@@ -2,6 +2,12 @@
 
 All notable changes to the `gardening-skills-wiki` skill are documented here.
 
+## [2026-12-14] - Safer Skill Publication
+
+### Changed
+
+- Replaced broad staging in the publication example with reviewed, path-scoped staging and a staged-diff check.
+
 ## [2026-12-13] - Catalog Normalization
 
 ### Changed

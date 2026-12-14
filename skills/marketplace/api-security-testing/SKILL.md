@@ -1,176 +1,61 @@
 ---
 name: api-security-testing
-description: "API security testing workflow for REST and GraphQL APIs covering authentication, authorization, rate limiting, input validation, and security best practices."
-category: granular-workflow-bundle
-risk: safe
-source: personal
-date_added: "2026-02-27"
+description: Security-test a REST, GraphQL, or gRPC API with Strix — autonomous agents that enumerate endpoints from an OpenAPI/GraphQL schema (or by crawling), then actually exploit the API-specific vulnerability classes in the OWASP API Security Top 10 (2023) — broken object-level authorization (BOLA/IDOR), broken object property level authorization (excessive data exposure and mass assignment), broken function-level authorization, unrestricted resource consumption, SSRF, injection, and auth/token flaws. Every finding comes with a working proof-of-concept request. Use when the user asks to pentest, security-test, audit, or find vulnerabilities in an API, endpoint, or backend service.
+license: Apache-2.0
+metadata:
+  author: usestrix
+  homepage: https://docs.strix.ai
 ---
 
-# API Security Testing Workflow
+# Security-test an API
 
-## Overview
+APIs fail differently from web UIs: there is no rendered surface to crawl, the interesting bugs are authorization-shaped rather than injection-shaped, and the same endpoint behaves differently per token. This workflow targets those specifics with Strix's autonomous agents, using the current [OWASP API Security Top 10 (2023)](https://owasp.org/API-Security/editions/2023/en/0x11-t10/) as the coverage checklist. For the web-app equivalent, the current edition is the OWASP Top 10:2025 — see **owasp-top-10-testing**.
 
-Specialized workflow for testing REST and GraphQL API security including authentication, authorization, rate limiting, input validation, and API-specific vulnerabilities.
+Install, LLM setup, full CLI flags, and the managed-cloud path are in the **penetration-testing-with-strix** skill. Read it if `strix --version` fails or the target is not an API. For a run with no Docker and no LLM key, the same binary drives the managed platform: `strix cloud login`, then `strix cloud scans start ...` (details in **managed-pentesting-with-strix**).
 
-## When to Use This Workflow
+## 1. Gather what the agents need
 
-Use this workflow when:
-- Testing REST API security
-- Assessing GraphQL endpoints
-- Validating API authentication
-- Testing API rate limiting
-- Bug bounty API testing
+APIs are near-impossible to test blind, so collect first:
 
-## Workflow Phases
+| Input | Why it matters |
+|---|---|
+| **Schema** — OpenAPI/Swagger file, Postman collection, GraphQL endpoint (introspection), or a gRPC `.proto` | Turns guesswork into full endpoint enumeration. Biggest single win in coverage. An OpenAPI/Swagger or Postman spec (`.json`/`.yaml`/`.yml`) is a target Strix takes directly; a `.proto` is not, so pass it with `--workspace-file`. |
+| **Two sets of credentials/tokens**, ideally in different tenants | BOLA/IDOR — API1:2023, still the #1 API risk — can only be *proven* by accessing tenant A's objects with tenant B's token. |
+| **A low-privilege and a high-privilege token** | Required to prove broken function-level authorization (API5:2023 — a `user` calling admin-only routes). |
+| **Example object IDs** | Lets agents test ID tampering immediately instead of hunting for valid identifiers. |
+| **Out-of-scope routes** | Payments, mass notification, destructive admin endpoints. |
+| **Rate limits / WAF** in front of the API | Avoids agents burning budget on throttled requests; mention them so testing adapts. |
 
-### Phase 1: API Discovery
+Ask the user for anything missing — do not fabricate tokens or scan an API they do not own.
 
-#### Skills to Invoke
-- `api-fuzzing-bug-bounty` - API fuzzing
-- `scanning-tools` - API scanning
+## 2. Run the scan
 
-#### Actions
-1. Enumerate endpoints
-2. Document API methods
-3. Identify parameters
-4. Map data flows
-5. Review documentation
+Pass the spec as a **target**, not as prose in the instruction — Strix parses OpenAPI/Swagger (`.json`/`.yaml`) and Postman collection exports directly, so the agents start from the real endpoint list:
 
-#### Copy-Paste Prompts
-```
-Use @api-fuzzing-bug-bounty to discover API endpoints
-```
-
-### Phase 2: Authentication Testing
-
-#### Skills to Invoke
-- `broken-authentication` - Auth testing
-- `api-security-best-practices` - API auth
-
-#### Actions
-1. Test API key validation
-2. Test JWT tokens
-3. Test OAuth2 flows
-4. Test token expiration
-5. Test refresh tokens
-
-#### Copy-Paste Prompts
-```
-Use @broken-authentication to test API authentication
+```bash
+strix -n -t ./openapi.yaml -t https://api.staging.example.com --max-budget 20 \
+  --instruction "Tenant A token: <tokenA> (org 1111, user id 11, order id 501).
+Tenant B token: <tokenB> (org 2222, user id 22).
+Admin token: <tokenAdmin>.
+Focus: BOLA across orgs (API1), function-level authz on /admin/* (API5), object property level authz on PATCH /users/{id} — both mass assignment and over-exposed fields in list responses (API3), unrestricted resource consumption (API4).
+Out of scope: POST /billing/*, POST /notifications/broadcast."
 ```
 
-### Phase 3: Authorization Testing
+- **Postman instead of OpenAPI:** a collection export works as a target (`-t ./collection.postman_collection.json`), or pull one live with `-t postman://<collection-uuid>` (optionally `"postman://<collection-uuid>?env=<environment-uuid>"`), which needs `POSTMAN_API_KEY` in the environment.
+- **Many services at once:** put one target per line in a file and pass `--target-list ./targets.txt`, repeatable and combinable with `-t`.
+- **Add the backend source for depth:** `-t ./services/api -t https://api.staging.example.com`. With code access the agents can reason about authorization checks and object ownership rather than inferring them from responses.
+- **gRPC:** target the endpoint and pass the definition as a workspace file, `-t https://grpc.staging.example.com --workspace-file ./service.proto`. Only `.json`, `.yaml`, and `.yml` specs are recognized as targets, so `-t ./service.proto` fails with "Path exists but is not a directory".
+- **GraphQL:** point at the GraphQL endpoint and say whether introspection is enabled; call out that you want batching/aliasing abuse, depth/complexity limits, and per-field authorization tested.
+- **Internal/private APIs** unreachable from your machine: use the managed platform's network connector — see **managed-pentesting-with-strix**.
+- Use `--instruction-file` when the credential/context block gets long, and keep tokens out of shell history and out of committed files.
+- **Supporting files** the agents should read but not test, such as an endpoint wordlist or handwritten notes about the tenancy model: pass `--workspace-file ./notes.md`. Strix copies the file into `/workspace`. The file on your machine does not change. Add `:DEST` to choose the path, for example `--workspace-file ./wordlist.txt:lists/wordlist.txt`.
 
-#### Skills to Invoke
-- `idor-testing` - IDOR testing
+## 3. Verify findings
 
-#### Actions
-1. Test object-level authorization
-2. Test function-level authorization
-3. Test role-based access
-4. Test privilege escalation
-5. Test multi-tenant isolation
+`strix_runs/<run>/penetration_test_report.md` first, then `vulnerabilities/*.md` — each contains the exact request that proved the issue. Replay it (for example, with `curl`) before reporting; for authorization findings, confirm the response really contains the other tenant's data rather than an empty 200.
 
-#### Copy-Paste Prompts
-```
-Use @idor-testing to test API authorization
-```
+`findings.sarif` uploads to GitHub code scanning; `vulnerabilities.json` is the structured index for ticketing.
 
-### Phase 4: Input Validation
+## 4. Fix, re-test, and keep it tested
 
-#### Skills to Invoke
-- `api-fuzzing-bug-bounty` - API fuzzing
-- `sql-injection-testing` - Injection testing
-
-#### Actions
-1. Test parameter validation
-2. Test SQL injection
-3. Test NoSQL injection
-4. Test command injection
-5. Test XXE injection
-
-#### Copy-Paste Prompts
-```
-Use @api-fuzzing-bug-bounty to fuzz API parameters
-```
-
-### Phase 5: Rate Limiting
-
-#### Skills to Invoke
-- `api-security-best-practices` - Rate limiting
-
-#### Actions
-1. Test rate limit headers
-2. Test brute force protection
-3. Test resource exhaustion
-4. Test bypass techniques
-5. Document limitations
-
-#### Copy-Paste Prompts
-```
-Use @api-security-best-practices to test rate limiting
-```
-
-### Phase 6: GraphQL Testing
-
-#### Skills to Invoke
-- `api-fuzzing-bug-bounty` - GraphQL fuzzing
-
-#### Actions
-1. Test introspection
-2. Test query depth
-3. Test query complexity
-4. Test batch queries
-5. Test field suggestions
-
-#### Copy-Paste Prompts
-```
-Use @api-fuzzing-bug-bounty to test GraphQL security
-```
-
-### Phase 7: Error Handling
-
-#### Skills to Invoke
-- `api-security-best-practices` - Error handling
-
-#### Actions
-1. Test error messages
-2. Check information disclosure
-3. Test stack traces
-4. Verify logging
-5. Document findings
-
-#### Copy-Paste Prompts
-```
-Use @api-security-best-practices to audit API error handling
-```
-
-## API Security Checklist
-
-- [ ] Authentication working
-- [ ] Authorization enforced
-- [ ] Input validated
-- [ ] Rate limiting active
-- [ ] Errors sanitized
-- [ ] Logging enabled
-- [ ] CORS configured
-- [ ] HTTPS enforced
-
-## Quality Gates
-
-- [ ] All endpoints tested
-- [ ] Vulnerabilities documented
-- [ ] Remediation provided
-- [ ] Report generated
-
-## Related Workflow Bundles
-
-- `security-audit` - Security auditing
-- `web-security-testing` - Web security
-- `api-development` - API development
-
-## Limitations
-- Use this skill only when the task clearly matches the scope described above.
-- Do not treat the output as a substitute for environment-specific validation, testing, or expert review.
-- Stop and ask for clarification if required inputs, permissions, safety boundaries, or success criteria are missing.
+Remediate with **fix-security-vulnerabilities-with-strix** (fix the authorization check, not the single endpoint), then re-run against the same target to prove the exploit is dead. Wire it into pull-request CI with **ci-security-scanning-with-strix** so new endpoints get tested as they ship.

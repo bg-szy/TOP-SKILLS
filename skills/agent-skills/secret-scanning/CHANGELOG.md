@@ -1,5 +1,16 @@
 # Changelog
 
+## [2026-12-14] - Scoped Secret Push Remediation
+
+### Fixed
+
+- Replaced broad staging and history-rewrite examples with path-scoped recovery and explicit shared-branch safeguards.
+- Removed generic force-push instructions for history cleanup and clarified credential rotation and bypass limits.
+
+### Changed
+
+- Updated the skill metadata to version 2.2 and the current maintenance date.
+
 ## [2026-12-13] - Catalog Normalization
 
 ### Changed

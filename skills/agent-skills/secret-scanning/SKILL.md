@@ -2,9 +2,9 @@
 name: secret-scanning
 description: "Configure GitHub secret scanning and push protection, triage secret alerts, and run local pre-commit secret audits. Use when enabling secret scanning, handling blocked pushes, defining custom patterns, or checking a repo for accidental credentials before commit."
 metadata:
-  last_updated: "2026-12-13"
+  last_updated: "2026-12-14"
   tags: "[secret, scanning, security, audit, remediation]"
-  version: "2.1"
+  version: "2.2"
 ---
 # Secret Scanning
 
@@ -109,54 +109,26 @@ paths-ignore:
 
 ## Core Workflow — Resolve Blocked Pushes
 
-When push protection blocks a push from the command line:
+When push protection blocks a push from the command line, use the error to identify every affected commit and path. Do not paste secret values into prompts, logs, or reports. Treat a real credential as exposed: revoke or rotate it immediately, then update dependent systems.
 
-### Option A: Remove the Secret
+Preserve unrelated staged and unstaged work. Inspect the current status and affected paths before changing files. GitHub's examples use `git commit --amend --all` and `git add .`; those commands can stage unrelated tracked changes. Use path-scoped staging instead.
 
-**If the secret is in the latest commit:**
-```bash
-# Remove the secret from the file
-# Then amend the commit
-git commit --amend --all
-git push
-```
+### Secret in the latest unpublished commit
 
-**If the secret is in an earlier commit:**
-```bash
-# Find the earliest commit containing the secret
-git log
+1. Remove the credential from the affected file and update any dependent configuration.
+2. Stage only the affected file or hunks with `git add -- <path>` or `git add -p -- <path>`. Check the staged paths and diff locally; do not share output that could reveal the old value.
+3. Amend the commit only when it has not been shared or published and repository policy allows history changes. Use `git commit --amend` without `--all` so only already staged changes are included.
+4. Push normally. If Git rejects the push, stop and coordinate with the repository owner; do not force-push.
 
-# Start interactive rebase before that commit
-git rebase -i <COMMIT-ID>~1
+### Secret in earlier unpublished commits
 
-# Change 'pick' to 'edit' for the offending commit
-# Remove the secret, then:
-git add .
-git commit --amend
-git rebase --continue
-git push
-```
+Interactive rebase rewrites history. Use it only for a private, unpublished branch when the user or repository maintainer explicitly authorizes the rewrite. Identify all affected commits, edit each one, stage only the exact affected paths or hunks, amend, and continue the rebase. If the branch is shared or published, do not rewrite or force-push it; rotate the credential and coordinate any history cleanup with the repository owner and security team.
 
-### Option B: Bypass Push Protection
+### Bypass push protection
 
-1. Visit the URL returned in the push error message (as the same user)
-2. Select a bypass reason:
-   - **It's used in tests** — alert created and auto-closed
-   - **It's a false positive** — alert created and auto-closed
-   - **I'll fix it later** — open alert created
-3. Click **Allow me to push this secret**
-4. Re-push within 3 hours
+Use the URL from the error as the same user only when repository policy permits and the selected reason is accurate. A bypass leaves an alert or records a bypass; it does not remove or revoke the credential. Do not bypass a real credential to avoid remediation. If delegated bypass is enabled and access is missing, request approval from an authorized maintainer instead of attempting a workaround.
 
-### Option C: Request Bypass Privileges
-
-If delegated bypass is enabled and you lack bypass privileges:
-1. Visit the URL from the push error
-2. Add a comment explaining why the secret is safe
-3. Click **Submit request**
-4. Wait for email notification of approval/denial
-5. If approved, push the commit; if denied, remove the secret
-
-> For detailed bypass and delegated bypass workflows, search `references/push-protection.md`.
+For the current bypass and delegated-approval workflow, see [push-protection.md](references/push-protection.md).
 
 ## Custom Patterns
 

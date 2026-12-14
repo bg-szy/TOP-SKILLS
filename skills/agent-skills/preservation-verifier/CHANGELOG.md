@@ -2,6 +2,14 @@
 
 All notable changes to the `preservation-verifier` skill are documented here.
 
+## [2026-12-14] - Preservation Validator 3.41.0 Refresh
+
+### Changed
+
+- Refreshed the validator and residual pattern table from the reviewed upstream v3.41.0 source.
+- Documented advisory claim checks and their limits; semantic fidelity still requires source review.
+- Bumped the catalog skill version to 2.2.
+
 ## [2026-12-13] - Catalog Normalization
 
 ### Changed

@@ -2,9 +2,9 @@
 name: playwright-cli
 description: "Use the official Playwright CLI for live browser interaction, snapshots, requests, sessions, tracing, and code generation; use project-local Playwright test skills for test suites and component galleries."
 metadata:
-  last_updated: "2026-12-13"
+  last_updated: "2026-12-14"
   tags: "[playwright, cli]"
-  version: "2.1"
+  version: "2.2"
 ---
 # Browser Automation with playwright-cli
 

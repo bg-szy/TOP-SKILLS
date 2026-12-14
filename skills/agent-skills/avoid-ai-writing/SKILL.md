@@ -1,12 +1,12 @@
 ---
 name: avoid-ai-writing
-description: "Audit and rewrite content to remove AI writing patterns (\"AI-isms\"). Supports detect-only audits, edit-in-place file cleanup, voice and context profiles, and an iterate-to-convergence pass."
+description: "Review AI-writing patterns with source fidelity. Use for detect-only audits, structure reviews, authorized prose file edits, or bounded rewrites that preserve facts, voice, and protected content. Supports optional voice profiles or a supplied writing sample."
 license: "MIT"
 compatibility: "Shared catalog copy for GitHub Copilot, Claude Code, Codex; assumes equivalent file-edit tooling for edit mode."
 metadata:
-  last_updated: "2026-12-13"
+  last_updated: "2026-12-14"
   tags: "[avoid, ai, writing, docs, quality]"
-  version: "2.1"
+  version: "2.3"
 ---
 # Avoid AI Writing — Audit & Rewrite
 
@@ -150,7 +150,9 @@ In **structure** mode, your job is to:
 2. **Extract the skeleton**: number the beats in order
 3. **Report and assess**: run the five checks and mark each finding a clear problem or a judgment call
 
-**Bundled detector and diff (rewrite, detect, edit).** When Node runs and the installed skill directory has its `scripts/` folder, run `node scripts/detect.js --file <input> --context <mode> --source-mode <plain|rendered-markdown>` from that directory before the audit, taking `--context` from the [detector mode mapping](https://github.com/conorbronsdon/avoid-ai-writing/blob/main/references/patterns.md#detector-mode-mapping) and `rendered-markdown` for Markdown input; save pasted text to a scratch file first. Treat its hits as candidate matches under the editing contract. Use its counts for rate- and density-based rules, but it reports some metrics only above its own thresholds, so count by hand whenever it omits one the selected profile needs. In rewrite and edit modes, once the final text is assembled, run `node scripts/diff-spans.js <original> <final>` on the kept original and a scratch copy of Final rewrite, or the edited file, and write Changes or Edits made from its hunks, naming the rule behind each. A planned edit with no hunk, or a hunk with no rule, is a verification failure, not a change. If a command is missing or exits nonzero, keep the model-only path: without `detect.js`, say the detector did not run; without `diff-spans.js`, label Changes (rewrite) or Edits made (edit) model-only.
+**Bundled detector and diff (rewrite, detect, edit).** When Node runs and the installed skill has `bin/avoid-ai-writing.js`, run `node bin/avoid-ai-writing.js --context <mode> --source-mode <plain|rendered-markdown> <input>` from that directory before the audit, taking `--context` from the [detector mode mapping](https://github.com/conorbronsdon/avoid-ai-writing/blob/main/references/patterns.md#detector-mode-mapping) and `rendered-markdown` for Markdown input; save pasted text to a scratch file first. Use `--destination literal-newlines` only when the target surface displays single newlines literally. Treat detector hits as candidates under the editing contract. Use counts for rate- and density-based rules, but count by hand whenever a needed metric is not reported. In rewrite and edit modes, once Final rewrite or the edited file is ready, run `node scripts/diff-spans.js <original> <final>` and write Changes or Edits made from its hunks, naming the rule behind each. A planned edit with no hunk, or a hunk with no rule, is a verification failure. If the detector or diff command is missing or exits nonzero, use the model-only fallback and label it clearly.
+
+**Optional edit receipt.** For a read-only change summary and mechanical check, run `node scripts/edit-receipt.js <original> <final>` after a rewrite. Add `--json` when structured output is requested. The receipt recomputes the diff and preservation check; it does not decide whether an edit is justified or establish semantic fidelity. Add `--notes <file>` only when an annotated receipt is requested, with one source-grounded reason per hunk and any intentionally retained findings. The receipt includes text excerpts, so keep its inputs and notes private and use the host's approved scratch and cleanup workflow.
 
 ---
 

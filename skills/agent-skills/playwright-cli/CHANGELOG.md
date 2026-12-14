@@ -2,6 +2,13 @@
 
 All notable changes to the `playwright-cli` skill are documented here.
 
+## [2026-12-14] - Pinned Reference Refresh
+
+### Changed
+
+- Updated video format and codec guidance, request-routing options, and browser
+  profile discovery and attach commands to match the pinned v0.1.26 references.
+
 ## [2026-12-13] - Catalog Normalization
 
 ### Changed

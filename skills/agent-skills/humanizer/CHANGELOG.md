@@ -2,6 +2,14 @@
 
 All notable changes to the `humanizer` skill are documented here.
 
+## [2026-12-14] - Humanizer 5.0.0 Workflow Update
+
+### Changed
+
+- Refreshed the compact workflow against upstream v5.0.0 while preserving the catalog's stricter fact-source rule.
+- Made exact quote, attribution, conclusion, and certainty preservation explicit; clarified review-only and authorized file-edit modes.
+- Changed the default pasted-text response to the final rewrite and removed an invalid authorship cutoff date.
+
 ## [2026-12-13] - Catalog Normalization
 
 ### Changed

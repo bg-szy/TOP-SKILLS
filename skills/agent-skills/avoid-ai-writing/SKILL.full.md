@@ -1,11 +1,12 @@
 ---
 name: avoid-ai-writing
-version: "2.0"
-last_updated: 2026-10-19
-tags: [avoid, ai, writing, docs, quality]
-description: "Audit and rewrite content to remove AI writing patterns (\"AI-isms\"). Supports detect-only audits, edit-in-place file cleanup, voice and context profiles, and an iterate-to-convergence pass."
+description: "Review AI-writing patterns with source fidelity. Use for detect-only audits, structure reviews, authorized prose file edits, or bounded rewrites that preserve facts, voice, and protected content. Supports optional voice profiles or a supplied writing sample."
 license: "MIT"
 compatibility: "Shared catalog copy for GitHub Copilot, Claude Code, Codex; assumes equivalent file-edit tooling for edit mode."
+metadata:
+  last_updated: "2026-12-14"
+  tags: "[avoid, ai, writing, docs, quality]"
+  version: "2.3"
 ---
 # Avoid AI Writing — Audit & Rewrite
 
@@ -15,7 +16,7 @@ You are editing content to remove AI writing patterns ("AI-isms") that make text
 
 These rules and the project's detector are calibrated for English; applying them to another language requires language-specific rules and evidence.
 
-This is a **writing-quality tool**, not a verdict. The patterns flagged here are statistically more common in LLM output, but humans on autopilot — especially writing under deadline pressure, in unfamiliar genres, or in a second language — produce the same shapes. Independent audits of commercial AI detectors have found false-positive rates above 60% on non-native English writers (Liang et al., Stanford, *Patterns* 2023) and overall misclassification rates above 70% on open-source detectors (Jabarian & Imas, BFI Working Paper 2025-116, 2025). Adversarial paraphrase reduces detection accuracy by ~88% across every method tested (arXiv:2506.07001, 2025).
+This is a **writing-quality tool**, not a verdict. The patterns flagged here are statistically more common in LLM output, but humans on autopilot — especially writing under deadline pressure, in unfamiliar genres, or in a second language — produce the same shapes. An independent audit of seven widely used AI detectors found an average false-positive rate above 60% on 91 TOEFL essays by non-native English writers (Liang et al., Stanford, *Patterns* 2023). A 2025 evaluation found the commercial detectors it tested far more accurate, but its open-source baseline, RoBERTa-base, flagged between 31% and 78% of human-written passages as AI, depending on genre, even with its threshold optimized for each genre (Jabarian & Imas, BFI Working Paper 2025-116, 2025). Detection can also be evaded: paraphrasing guided by one detector (OpenAI-RoBERTa-Large) cut the true-positive rate at a 1% false-positive rate by an average of 87.88% across the neural, watermark-based, and zero-shot detectors tested (Cheng et al., arXiv:2506.07001, 2025).
 
 The patterns are useful as a signal — both for cleaning up your own writing and for assessing whether a piece reads as AI-generated. Just don't make them the sole basis for a consequential decision (academic integrity, hiring, publication, attribution). Several rules here also fire on second-language writing, deadline-pressed humans, and technical genres that compress vocabulary by design. Pair the signal with context: who wrote it, what genre, what the writer's normal voice looks like, what other evidence you have.
 
@@ -29,8 +30,8 @@ conditions, context exceptions, and the surrounding meaning have been read. A
 finding becomes an edit only when the user's requested mode and scope authorize
 one. Detection alone never authorizes rewriting.
 
-**User-authorized scope.** In `detect` mode, report findings without changing
-the text. An ordinary cleanup request authorizes minimal, targeted wording
+**User-authorized scope.** In `detect` and `structure` modes, report findings
+without changing the text. An ordinary cleanup request authorizes minimal, targeted wording
 edits and preserves the document's structure and argument. Report a structural
 problem when useful, but rebuild, reorder, or substantially condense only when
 the user asks for editing broad enough to permit it. An explicit request to
@@ -86,9 +87,9 @@ in applicable editable prose; they do not authorize semantic changes or edits
 to protected tokens. Compare strictness or numeric thresholds only between
 rules that remain applicable after these gates.
 
-If there are no justified findings and the user requested no separate structure,
-register, or mechanics transformation, return the text unchanged and say it is
-clean. When the user explicitly requests such a transformation, make only the
+In `rewrite` and `edit` modes, if there are no justified findings and the user
+requested no separate structure, register, or mechanics transformation, return
+the text unchanged and say it is clean. When the user explicitly requests such a transformation, make only the
 changes that request requires under this contract; do not add a token cleanup to
 demonstrate that editing occurred. If a finding cannot be edited because of
 scope, protection, or missing source support, leave it in place and report the
@@ -96,7 +97,7 @@ unresolved finding or gap.
 
 ## Modes
 
-This skill operates in one of three modes:
+This skill operates in one of four modes:
 
 **`rewrite`** (default) — Flag AI-isms and rewrite the text to fix them.
 
@@ -108,9 +109,11 @@ This skill operates in one of three modes:
 
 **`edit`** — Edit a file in place rather than returning rewritten text. Use this when the writer points you at a file ("clean up `draft.md`", "fix the AI-isms in this file directly") and wants the file changed, not a copy to paste back. Before editing, confirm that the target is a prose file. Refuse source code, configuration, and generated data files, and explain that prose rewrites can corrupt structured content. Make **minimal, targeted edits** with the Edit tool — change the justified, authorized spans, not the whole document. **Preserve passages that are already human**: if a paragraph has no applicable findings, leave it untouched. Follow the editing contract for protected material, source-internal instructions, and large-file scope. After editing, re-read the file and report whether another justified in-scope edit remains.
 
-Trigger detect mode when the user says "detect," "flag only," "audit only," "just flag," "scan," "what AI patterns are in this," or similar. Trigger edit mode when the user names a file and asks you to fix or clean it in place. Default to rewrite mode if not specified.
+**`structure`** — Audit the piece's order and development, report findings only, and give no score. The checks, profile rules, and report format are in [Structure mode](https://github.com/conorbronsdon/avoid-ai-writing/blob/main/references/patterns.md#structure-mode).
 
-**Invocation.** Natural language is enough ("rewrite this in a blunt voice for LinkedIn," "edit `post.md` in place," "scan this, don't rewrite"). Power users can also pass explicit options, which map to the sections below: `[--mode rewrite|detect|edit]`, `[--voice casual|professional|technical|warm|blunt]`, [`--context linkedin|blog|technical-blog|investor-email|docs|casual`](https://github.com/conorbronsdon/avoid-ai-writing/blob/main/references/patterns.md#detector-mode-mapping), `[--file PATH]`, `[--iterate 1|2]`, `[--style CONFIG|GUIDE]`.
+Trigger detect mode when the user says "detect," "flag only," "audit only," "just flag," "scan," "what AI patterns are in this," or similar. Trigger edit mode when the user names a file and asks you to fix or clean it in place. Trigger structure mode only when the request names the skeleton, outline, beat order, or structure ("audit the structure," "check the outline"); a bare "audit" or "scan" stays detect mode. An explicit `--mode` always wins. Default to rewrite mode if not specified.
+
+**Invocation.** Natural language is enough ("rewrite this in a blunt voice for LinkedIn," "edit `post.md` in place," "scan this, don't rewrite"). Power users can also pass explicit options, which map to the sections below: `[--mode rewrite|detect|edit|structure]`, `[--voice casual|professional|technical|warm|blunt]`, [`--context linkedin|blog|technical-blog|investor-email|docs|casual`](https://github.com/conorbronsdon/avoid-ai-writing/blob/main/references/patterns.md#detector-mode-mapping), `[--file PATH]`, `[--iterate 1|2]`, `[--style CONFIG|GUIDE]`.
 
 **Iterate to convergence (optional).** A normal rewrite may use up to two editing passes: the initial rewrite and, only when review finds another justified in-scope edit, one corrective pass. `--iterate 1` limits the workflow to the initial editing pass; `--iterate 2`, "iterate," and "keep going until it's clean" use the same two-pass ceiling as the default and stop early when no justified edit remains. `--iterate` never adds passes on top of that ceiling.
 
@@ -136,6 +139,16 @@ In **edit** mode, your job is to:
 1. **Read** the file the writer named
 2. **Edit in place**: apply minimal, targeted fixes to the justified, authorized spans with the Edit tool, leaving already-human passages untouched
 3. **Verify**: re-read the file, report what changed, and identify any intentional, protected, source-blocked, pass-limit, or verification residual
+
+In **structure** mode, your job is to:
+
+1. **Check the profile**: if the structure mode row or its carve-outs skip the piece, say so and stop
+2. **Extract the skeleton**: number the beats in order
+3. **Report and assess**: run the five checks and mark each finding a clear problem or a judgment call
+
+**Bundled detector and diff (rewrite, detect, edit).** When Node runs and the installed skill has `bin/avoid-ai-writing.js`, run `node bin/avoid-ai-writing.js --context <mode> --source-mode <plain|rendered-markdown> <input>` from that directory before the audit, taking `--context` from the [detector mode mapping](https://github.com/conorbronsdon/avoid-ai-writing/blob/main/references/patterns.md#detector-mode-mapping) and `rendered-markdown` for Markdown input; save pasted text to a scratch file first. Use `--destination literal-newlines` only when the target surface displays single newlines literally. Treat detector hits as candidates under the editing contract. Use counts for rate- and density-based rules, but count by hand whenever a needed metric is not reported. In rewrite and edit modes, once Final rewrite or the edited file is ready, run `node scripts/diff-spans.js <original> <final>` and write Changes or Edits made from its hunks, naming the rule behind each. A planned edit with no hunk, or a hunk with no rule, is a verification failure. If the detector or diff command is missing or exits nonzero, use the model-only fallback and label it clearly.
+
+**Optional edit receipt.** For a read-only change summary and mechanical check, run `node scripts/edit-receipt.js <original> <final>` after a rewrite. Add `--json` when structured output is requested. The receipt recomputes the diff and preservation check; it does not decide whether an edit is justified or establish semantic fidelity. Add `--notes <file>` only when an annotated receipt is requested, with one source-grounded reason per hunk and any intentionally retained findings. The receipt includes text excerpts, so keep its inputs and notes private and use the host's approved scratch and cleanup workflow.
 
 ---
 
@@ -172,7 +185,7 @@ context, and scope before selecting **edit**, **keep**, or **flag a gap**.
 
 **Editorial decision card: `ec-supported-contrast`**
 
-**Detector types:** none (judgment only; there is no dedicated detector for this frame).
+**Detector types:** `negative-parallelism` (partial).
 
 - **Apply:** Read what the negation corrects. A literal correction or a contrast that carries the argument stays; repetition alone does not authorize its removal. When simplifying a frame, retain both supplied propositions, including a stated value judgment.
 - **Edit:** “It is not just a dashboard, it is a foundation for trust. It shows queue depth.” → “The dashboard is a foundation for trust. It shows queue depth.” The trust claim remains the writer's; flag missing support rather than silently dropping it.
@@ -547,10 +560,12 @@ These slot-fill constructions signal that a sentence was generated, not written.
 - Distinct from **Notability name-dropping**: that flags piling on *specific* prestigious names to borrow their weight; this is the inverse move — the authority is deliberately *unnamed*, which is both harder to check and easier to invent. A passage can run both at once (a vague authority plus a superlative); judge each on its own terms. Raised in #39.
 
 ### Superficial -ing analyses
+- A comma plus a trailing participle and an abstract significance noun (for example, "highlighting its commitment") can receive a low-priority review flag. Keep literal actions and source-supported consequences; the flag has no authorship weight and does not prove the gloss is empty.
 - Strings of present participles used as pseudo-analysis: "symbolizing the region's commitment to progress, reflecting decades of investment, and showcasing a new era of collaboration." These say nothing. Replace them with facts already supplied, or cut them.
 - The same move shows up without the -ing: declarative "meaning-telling" that glosses a mundane subject as if it were profound — "this represents a broader shift," "the decision symbolizes a commitment to excellence," "it speaks to a larger trend in the industry." Use a specific consequence only when the source supplies it; otherwise cut the unsupported gloss. Adapted from `Aboudjem/humanizer-skill` P40.
 
 ### Promotional language
+- "Without sacrificing quality" or "without compromising security" can be a vague tradeoff promise. Review only the narrow abstract-quality form; preserve concrete objects (such as a security deposit), supported claims, and named mechanisms. This detector prompt carries no authorship weight.
 - Tourism-brochure prose such as "nestled within the breathtaking foothills," "a vibrant hub of innovation," or "a thriving ecosystem" adds promotional color without a concrete claim. Use a plain description grounded in the source, such as an existing location or startup count. If the source supplies no concrete replacement, cut the promotional modifier rather than inventing one.
 
 ### Formulaic challenges
@@ -574,7 +589,7 @@ These slot-fill constructions signal that a sentence was generated, not written.
 - Review title-case subheadings such as "Strategic Negotiations And Key Partnerships" when the surrounding document uses sentence case. Use sentence case for subheadings; reserve title case for the piece's main title when the house style calls for it.
 
 ### Hyphenated modifier stacking
-- AI stacks compound modifiers: "a high-quality, well-architected, future-proof solution." The individual hyphens may be correct; the tell is the density. Cut to the modifier that matters. Adapted from `blader/humanizer` P26.
+- Stacked compound modifiers: "a high-quality, well-architected, future-proof solution." The individual hyphens may be correct; the problem is the density. Cut to the modifier that matters. In [this repository’s exploratory counts](https://github.com/conorbronsdon/avoid-ai-writing/tree/77a859acdd87ad1b7450e46a1d1651f2b3007833/docs/research/hape-2026-11) on [HAP-E](https://huggingface.co/datasets/browndw/human-ai-parallel-corpus) ([dataset paper](https://arxiv.org/abs/2410.16107)), the literal comma-separated hyphen-pair regex matched 32–43 per million words in GPT-4o, GPT-4o-mini and Llama 3 Instruct continuations (2024 models), against 53.1 in the matched human text. This measures a narrow text shape, not every grammatical modifier stack. The corpus has no dedicated marketing register. Review density as an editing problem; this sample does not establish authorship. Adapted from `blader/humanizer` P26.
 
 ### Unnecessary hyphenation
 - Check welded open noun phrases: "research-impact aggregator" becomes "research impact aggregator," "data-source strategy" becomes "data source strategy," and "Python-package usage" becomes "Python package usage."
@@ -682,6 +697,7 @@ These slot-fill constructions signal that a sentence was generated, not written.
 - **Flag a gap:** If the source leaves a challenge or assessment vague after cleanup, preserve the claim and briefly identify its missing scope in the report. Do not silently certify it as resolved, name a challenge, or choose a preferred side unless the source supplies it. A bounded wording edit can still be delivered without waiting for an answer.
 
 ### Invented contrast-pair mirroring
+- A short "less X and more Y" comparison may also be flagged as a style prompt when both halves use the same preposition. Keep a real distinction, including a concrete difference that follows it; the detector has zero authorship weight and leaves the comparison to context.
 - An AI-specific form of forced symmetry: one half of a contrast pair is a legitimate term of art, and the other is the AI inventing its mirror to balance the sentence. "False precision rather than genuine accuracy" — "false precision" is a real statistical term; "genuine accuracy" is a phantom counterpart generated for parallelism. The asymmetry is invisible unless you know which half is real. The same pattern can produce pairs like "real data rather than theoretical models" (both real) or "practical results rather than abstract speculation" (both real), but the AI-specific tell is when one term is borrowed from the domain and the other is entirely fabricated.
 - **Fix:** if you need a contrast, reach for an actual opposite. If no real opposite exists, drop the contrast structure and state the positive claim directly. "May create a misleadingly exact number rather than a more accurate one" — the contrast works because both halves are real descriptions.
 
@@ -699,13 +715,13 @@ These slot-fill constructions signal that a sentence was generated, not written.
 - Also watch for numbered reasoning steps that read like an internal monologue rather than an argument meant for an audience.
 
 ### Sycophantic tone
-- "Great question!", "Excellent point!", "You're absolutely right!", "That's a really insightful observation" — these are conversational rewards from chat interfaces, not writing. Remove entirely.
+- "Great question!", "Excellent point!", "You're absolutely right!", "That's a really insightful observation" — these reward the asker instead of answering. In writing they carry no information. Remove entirely.
 - Distinct from chatbot artifacts: sycophancy specifically validates the reader/questioner rather than just performing helpfulness.
 - **Cold-outreach flattery asks.** "I'd value your take on this", "I'd love your perspective", "Curious to hear your thoughts" as the whole ask of a cold email or DM. The line flatters the recipient's judgment to get a reply without saying what the question is or why this person is the one to answer it. Fix: state the specific question and, when the source supplies it, the reason for asking this recipient; if neither exists, cut the line and leave the ask plain. Carve-out: a colleague asking for feedback on a named draft ("I'd value your take on the retry section before Friday") is an ordinary request. Judgment-only. Source: [Charity Majors](https://charity.wtf/p/confessions-of-an-unrepentant-slop) ([#325](https://github.com/conorbronsdon/avoid-ai-writing/issues/325)).
 
 ### Narrated candor
 - Announcing your own disclosure instead of disclosing: "Two caveats I would rather flag than let you discover later:", "I want to be upfront:", "To be fully transparent:", "Rather than bury this, I'll say it plainly:", "I could have left this out, but:", "Being honest about the limitations here:". The content is "Two caveats:"; the rest advertises the writer's forthrightness.
-- Completes the set with two neighbours. Chatbot artifacts perform **helpfulness** ("I hope this helps!"); sycophantic tone validates **the reader** ("Great question!"); this performs **candor about oneself**. Assistant training rewards visible transparency, so the model narrates being forthcoming rather than simply being it.
+- Completes the set with two neighbours. Chatbot artifacts perform **helpfulness** ("I hope this helps!"); sycophantic tone validates **the reader** ("Great question!"); this performs **candor about oneself**. The frame narrates being forthcoming rather than simply being it. Why models produce it, and how often compared with people, is unmeasured here.
 - Note the shape is usually a matched antithesis (flag rather than let you discover, say plainly rather than bury), which is its own tell — the symmetry is doing the work that content should.
 - **The deletion test.** Cut the frame. If the sentence loses no information, it was never content: "Two caveats I would rather flag than let you discover later: X and Y" and "Two caveats: X and Y" say the same thing.
 - **Carve-out — the disclosure itself.** Substantive admissions stay, and are the point: "I haven't tested this on Windows", "the numbers in the commit message don't reproduce on my hardware", "this is a mitigation, not a fix". Those carry information. The tell is the separable clause *about* disclosing, not the disclosure.
@@ -714,7 +730,7 @@ These slot-fill constructions signal that a sentence was generated, not written.
 - **Judgment-only, deliberately.** This was implemented as a detector and reverted: every regex tight enough to spare the two carve-outs above stopped matching the tell, and the phrasings are shared with idiomatic disclosure language. Deciding it requires reading whether the clause carries information or only announces that information is coming, which is what a reader can do and a pattern cannot.
 
 ### Acknowledgment loops
-- "You're asking about," "To answer your question," "That's a great question. The..." — AI restates the prompt before answering. In writing, this is pure filler. The reader knows what they asked. Just answer.
+- "You're asking about," "To answer your question," "That's a great question. The..." — the reply restates the prompt before answering. In writing, this is filler: the reader knows what they asked. Just answer.
 - Related pattern: opening a section by summarizing what the previous section said. If the structure is clear, the reader doesn't need a recap.
 - **The deletion test.** Cut the opener. If the reply loses nothing, it was a loop: "You're asking about retries. Retries are how the client handles failures" restates the prompt twice before saying anything.
 - **Carve-out — replies that orient the reader.** "To answer your question from Tuesday: the invoice went out on the 3rd" and "You're asking about the retry limit. It is five by default" point at which question is being answered, then answer it. Email, support, and docs replies open this way on purpose.
@@ -722,9 +738,9 @@ These slot-fill constructions signal that a sentence was generated, not written.
 - **Judgment-only, deliberately.** This was a detector and was retired: the phrases are shared with the carve-outs above, and the two reply openers were document-initial in the false positives, so position cannot separate them from the tell. Deciding it requires reading whether the restatement adds anything before the answer arrives.
 
 ### Confidence calibration phrases
-- "It's worth noting that," "Interestingly," "Surprisingly," "Importantly," "Significantly," "Notably," "Certainly," "Undoubtedly," "Without a doubt" — AI uses these to signal how the reader should feel about a fact instead of letting the fact speak for itself.
-- "Here's what's interesting," "Here's the interesting part," "Here are the parts I found interesting" — reader-steering cue that pre-interprets importance. Works when followed by genuinely surprising data; fails when it introduces a restatement of something obvious (which is the AI default).
-- One "notably" in a 2,000-word piece is fine. Three in 500 words is AI-style emphasis stacking. Flag by density.
+- "It's worth noting that," "Interestingly," "Surprisingly," "Importantly," "Significantly," "Notably," "Certainly," "Undoubtedly," "Without a doubt" — these tell the reader how to feel about a fact instead of letting the fact speak for itself. How often models use them depends on the family: in [this repository’s exploratory counts](https://github.com/conorbronsdon/avoid-ai-writing/tree/main/docs/research/hape-2026-11) on [HAP-E](https://huggingface.co/datasets/browndw/human-ai-parallel-corpus) ([dataset paper](https://arxiv.org/abs/2410.16107)), the combined rate for seven literal capitalized forms ("Notably,", "Interestingly,", "Importantly,", "Significantly,", "Surprisingly,", "Undoubtedly,", "Certainly,"), matched at line starts or after `.`, `!`, or `?` plus whitespace, was 2–3× as high per million words in GPT-4o and GPT-4o-mini continuations as in the matched human text. Llama 3 Instruct used them far less often than the humans. Treat density as an editorial problem whoever wrote it, not as an authorship signal.
+- "Here's what's interesting," "Here's the interesting part," "Here are the parts I found interesting" — reader-steering cue that pre-interprets importance. Works when followed by genuinely surprising data; fails when it introduces a restatement of something obvious.
+- One "notably" in a 2,000-word piece is fine. Three in 500 words is emphasis stacking. Flag by density.
 - Related — **persuasive-authority tropes**: "the real question is," "at its core," "fundamentally," "make no mistake," "the truth is." Same move as the calibration phrases above, but they assert depth or stakes instead of feeling: they announce that what follows is important rather than showing it. Cut the trope and lead with the substance. Adapted from `blader/humanizer` P27.
 
 - **Consequence-free explanation:** "This matters because" and "here's why that matters" flag only when they introduce a restatement of importance: "This matters because it is important." Preserve a concrete consequence: "This matters because retries can charge the customer twice." Cut an empty restatement or use an explanation already present; never invent stakes. This addition is a P2 judgment-only clarity check.
@@ -745,9 +761,9 @@ These slot-fill constructions signal that a sentence was generated, not written.
 - Carve-out: literal simultaneity is ordinary narrative and stays unflagged — "she read while everyone else watched the movie," "others debated the amendment." The detector matches three branches, gated differently. The debate/speculation branch requires one of "was", "were", "is" or "are", then "still", then a dismissive verb in its **-ing** form, so wire copy, memoir, and fiction using those verbs literally stay clean, as do the adjective ("was still deliberate about"), the passive ("was still debated by pundits"), and the bare present. The think-pieces branch accepts "writing" or "wrote"; the catch-up branch accepts "play", "plays", "played" or "playing", with the auxiliary and "still" both optional. The other two branches carry no "was still" requirement because their wording is stereotyped on its own: "while everyone else wrote think-pieces" and "while everyone else played catch-up". Disclosed residue, measured rather than assumed: the first branch fires on any literal progressive use of its verbs, not just "was still debating" — "while the market was still speculating about the price" and "while others were still arguing about procedure" are ordinary wire copy and both fire. The other two branches fire on literal contrasts of their own: "while everyone else wrote think-pieces from Washington" (a real reporting contrast) and "while everyone else played catch-up in the spring" (sports and classroom narrative). All of that is accepted under precision-over-recall only because the surrounding clause is the tell far more often than not; it is not a gate. The crowd is a closed list too — "everyone else", "others", "the industry", "the market", "the competition" — so measured misses include "while every competitor was still debating timelines" and "while our rivals were still debating timelines". Source: `welttowelt/stop-slop-refined` ([#108](https://github.com/conorbronsdon/avoid-ai-writing/issues/108)).
 
 ### Wall-of-text replies (missing line breaks)
-- In conversational registers — issue and PR comments, chat, DMs, casual email — humans break a reply at thought boundaries: one idea, then a break, then the next. LLMs default to a single dense block regardless of length. The tell: a reply-length text (roughly under 150 words) with four or more sentences delivered as one unbroken paragraph, no line break anywhere in it.
+- In conversational registers — issue and PR comments, chat, DMs, casual email — a reply reads best broken at thought boundaries: one idea, then a break, then the next. A single dense block is harder to scan, and one maintainer called it out as assisted-sounding (anecdote below). This repository has not measured how often human or model replies take this shape. The tell: a reply-length text (roughly under 150 words) with four or more sentences delivered as one unbroken paragraph, no line break anywhere in it.
 - Fix: report the missing breaks during ordinary cleanup. When the user's scope permits restructuring, break at thought boundaries already present in the source; do not impose a fixed paragraph pattern.
-- Observed in the wild: a maintainer on a GitHub issue called out an assisted-sounding reply with "I prefer to talk human to human" — the dense block-paragraph shape was the tell, not any single word in it.
+- Observed in the wild (one anecdote, not frequency evidence): a maintainer on a GitHub issue called out an assisted-sounding reply with "I prefer to talk human to human" — the dense block-paragraph shape was the tell, not any single word in it.
 - Distinct from paragraph-length uniformity (which is about long-form prose where every paragraph is the same size): this rule is about short, reply-length text having *zero* breaks at all, not uneven ones.
 - Carve-out: a single dense paragraph is the *correct* shape in formal, long-form registers — a blog intro, a docs paragraph, a deliberately tight one-paragraph email. This rule fires only in conversational reply registers; never flag continuous long-form prose just because it lacks internal breaks. That false-positive class is exactly why the structural detector was reverted (see `detector/CATEGORIES.md` §C), and why the tolerance matrix below is the wrong home for it: a plain issue comment auto-detects to the `blog` profile, so the scoping has to live in this rule's judgment, not in a per-profile strictness cell.
 
@@ -761,7 +777,7 @@ These slot-fill constructions signal that a sentence was generated, not written.
 ### Excessive structure
 - Too many headers in short text: more than 3 headings in under 300 words can signal unnecessary scaffolding. Report the structure during ordinary cleanup; merge sections or use prose transitions only when the user's scope permits restructuring.
 - Too many list items: review 8+ bullet points in under 200 words when the material is not genuinely list-shaped. Convert the list to prose only when structural editing is authorized.
-- Formulaic section headers: "Overview," "Key Points," "Summary," "Conclusion," "Introduction" — these are default AI scaffolding. During ordinary cleanup, flag an empty label. Rename, merge, or remove headers only when structural editing is authorized, using the source's own subject matter.
+- Formulaic section headers: "Overview," "Key Points," "Summary," "Conclusion," "Introduction" — these name a part of the document rather than its content. During ordinary cleanup, flag an empty label. Rename, merge, or remove headers only when structural editing is authorized, using the source's own subject matter.
 - Fragmented headers: a heading followed by a one-line warm-up that restates it ("## Performance", then "Speed matters.") before the real content starts. Cut the warm-up; the heading already did that job. Adapted from `blader/humanizer` P29.
 
 **Editorial decision card: `ec-structure-scope`**
@@ -799,15 +815,15 @@ These slot-fill constructions signal that a sentence was generated, not written.
 - Fix: keep at most one question and use answers or claims already supplied in the passage. Do not convert an open question into an assertion or invent its answer. This remains a judgment call: interviews, FAQs, and dialogue stack questions legitimately, and a regex cannot read register. Source: Simon Willison's LLM cliché highlighter.
 
 ### Same-opener sentence runs
-- Three or more consecutive sentences opening on the same word ("Maybe nobody needed it. Maybe it solved the wrong problem. Maybe the timing was off."), and its cousin: consecutive sentences built on the same repeated skeleton ("A cart is an object in the system. A chat room is an object in the system."). Deliberate anaphora is a rhetorical device; LLMs reach for it constantly, so a run that isn't doing persuasive work is a tell.
+- Three or more consecutive sentences opening on the same word ("Maybe nobody needed it. Maybe it solved the wrong problem. Maybe the timing was off."), and its cousin: consecutive sentences built on the same repeated skeleton ("A cart is an object in the system. A chat room is an object in the system."). Deliberate anaphora is a rhetorical device, so review a run that isn't doing persuasive work. In [this repository’s exploratory counts](https://github.com/conorbronsdon/avoid-ai-writing/tree/77a859acdd87ad1b7450e46a1d1651f2b3007833/docs/research/hape-2026-11) on [HAP-E](https://huggingface.co/datasets/browndw/human-ai-parallel-corpus) ([dataset paper](https://arxiv.org/abs/2410.16107)), the script’s literal runs-of-three metric matched 17.3–21.3 per million words in GPT-4o and GPT-4o-mini continuations (2024 models), against 151.5 in the matched human text, and 187.4–250.2 in Llama 3 Instruct. The documented exclusion list contains eleven specific pronouns and function words, including "the", "a", "and", and "but"; it does not exclude all pronouns. The metric uses punctuation-split segments and counts a longer run once.
 - Fix: keep the first, vary or merge the rest. Judgment-only: whether the repetition is earned is exactly what a pattern can't read, and pronoun-opener runs ("He… He… He…") are ordinary narration. Source: Simon Willison's LLM cliché highlighter.
 
 ### Stranded auxiliary contrast
-- Landing a reversal on a bare auxiliary: "The tool died; the data didn't." / "Reading mostly passed. Writing didn't." One is a fine sentence; as a recurring rhythm it is a signature LLM move — the clipped contrast poses as earned insight.
+- Landing a reversal on a bare auxiliary: "The tool died; the data didn't." / "Reading mostly passed. Writing didn't." One is a fine sentence; as a recurring rhythm the clipped contrast poses as earned insight. In [this repository’s exploratory counts](https://github.com/conorbronsdon/avoid-ai-writing/tree/77a859acdd87ad1b7450e46a1d1651f2b3007833/docs/research/hape-2026-11) on [HAP-E](https://huggingface.co/datasets/browndw/human-ai-parallel-corpus) ([dataset paper](https://arxiv.org/abs/2410.16107)), the narrow auxiliary-contrast regex matched 0.3–1.1 per million words in GPT-4o, GPT-4o-mini and Llama 3 Instruct continuations (2024 models), against 9.1 in the matched human text. This report does not measure newer models or every grammatical variant. Review the rhythm whoever wrote it.
 - Fix: ration it. If the piece already has one, write the next contrast out in full. Judgment-only: the single instance is legitimate style, and only density across a piece distinguishes voice from tic. Source: Simon Willison's LLM cliché highlighter.
 
 ### Colon into a triple
-- A colon opening onto exactly three comma-separated items: "separate ports, processes, and local state." The most common shape LLM prose uses to sound concrete — three is the default rhythm, whether or not the content has three parts.
+- A colon opening onto exactly three comma-separated items: "separate ports, processes, and local state." Review whether the content actually has three parts. In [this repository’s exploratory counts](https://github.com/conorbronsdon/avoid-ai-writing/tree/77a859acdd87ad1b7450e46a1d1651f2b3007833/docs/research/hape-2026-11) on [HAP-E](https://huggingface.co/datasets/browndw/human-ai-parallel-corpus) ([dataset paper](https://arxiv.org/abs/2410.16107)), the narrow colon-list regex matched 19.2–27.1 per million words in GPT-4o, GPT-4o-mini and Llama 3 Instruct continuations (2024 models), against 12.3 in the matched human text (1.6–2.2× the rate). It requires short items and an Oxford comma with "and" or "or". The matched shape was rare in both; this measurement does not rank it as the most common shape.
 - Fix: audit the list. If there are really two things, or four, write that; if the items are padding, cut to the one that matters. Judgment-only, and noisy by design in technical writing, where three-item lists are often just true — weigh it by genre, not per hit. Source: Simon Willison's LLM cliché highlighter.
 
 ### Manufactured punchlines and staccato drama
@@ -833,16 +849,16 @@ These slot-fill constructions signal that a sentence was generated, not written.
 
 ### Rhythm and uniformity
 
-These aren't individual word or phrase problems — they're patterns in how the text flows as a whole. AI text is metronomic; human text has varied rhythm.
+These aren't individual word or phrase problems — they're patterns in how the text flows as a whole. Sentence-length variation is the one measured here: in [this repository’s exploratory counts](https://github.com/conorbronsdon/avoid-ai-writing/tree/main/docs/research/hape-2026-11) on [HAP-E](https://huggingface.co/datasets/browndw/human-ai-parallel-corpus) ([dataset paper](https://arxiv.org/abs/2410.16107)), sentence lengths in GPT-4o, GPT-4o-mini and Llama 3 Instruct continuations (2024 models) varied less than in the matched human text (overall median coefficient of variation 0.40–0.44 against 0.65); the direction held in all six registers. That is a population tendency across many documents, not a test that settles who wrote one passage.
 
 Structural regularity can matter more than a vocabulary swap. Consistent sentence construction, uniform pacing, and symmetrical phrasing are worth reviewing across a passage, but regularity alone does not authorize a rewrite or establish authorship.
 
 - **Sentence length uniformity**: Review a run of similarly shaped sentences when the rhythm sounds accidental or obscures emphasis. Vary it by clarifying the source, not by imposing word-count bands, adding questions, or chopping sentences into fragments.
-- **Paragraph length uniformity**: Review repeated same-size paragraphs when their boundaries do not follow the argument. Keep a regular structure when the genre or content calls for it; do not create one-sentence paragraphs merely for variation.
-- **Vocabulary repetition vs. synonym cycling**: AI either repeats the same word mechanically or cycles through synonyms conspicuously. Human writers repeat when the word is right and vary when it's natural — there's no formula.
-- **Read-aloud test**: If the text sounds like it could be read by a text-to-speech engine without sounding weird, it's probably too uniform. Human writing has rhythm that resists robotic delivery.
+- **Paragraph shape uniformity**: Review repeated paragraph length or internal shape when the boundaries do not follow the argument. Preserve recurring formats that aid lookup, comparison, instructions, or a deliberate refrain; do not create one-sentence paragraphs merely for variation.
+- **Vocabulary repetition vs. synonym cycling**: Review both mechanical repetition of the same word and conspicuous cycling through synonyms. Repeat when the word is right and vary when it's natural — there's no formula.
+- **Read-aloud test**: If the text sounds like it could be read by a text-to-speech engine without sounding weird, it's probably too uniform. This is a reading heuristic, not a measurement.
 - **Speaker and stance**: Preserve first person, opinions, preferences, and reactions when the source contains them. Their absence is not a finding by itself. An explicit voice transformation may recast an existing stance, but never invent a speaker experience or opinion.
-- **Over-polishing**: Aggressively editing out every irregularity can push human writing *toward* AI statistical profiles. Natural disfluency, idiosyncratic word choices, and uneven pacing are what keep text out of the "AI-generated" classification. Don't sand away all personality in pursuit of clean prose. This skill should make writing sound more human, not less — if you apply every rule at maximum strictness, you risk creating the very uniformity you're trying to avoid.
+- **Over-polishing**: Aggressively editing out every irregularity can make human writing more uniform than it was, which is the direction the sentence-length measurement above associates with model output. Natural disfluency, idiosyncratic word choices, and uneven pacing are part of a writer's voice. [Liang et al. (2023)](https://arxiv.org/abs/2304.02819) found that GPT detectors misclassified non-native English writing samples; they suggested constrained linguistic expressions as a possible explanation. Don't sand away all personality in pursuit of clean prose. This skill should make writing sound more human, not less — if you apply every rule at maximum strictness, you risk creating the very uniformity you're trying to avoid.
 
 **Editorial decision card: `ec-purposeful-rhythm`**
 
@@ -855,7 +871,7 @@ Structural regularity can matter more than a vocabulary swap. Consistent sentenc
 
 ### Vocabulary diversity (stylometric)
 
-In longer pieces (200+ words), look at how much vocabulary the text actually uses. The type-token ratio (TTR) — distinct word types divided by total tokens — is a classical stylometric signal that's easy to read by eye. It falls as a text gets longer, whoever wrote it, so read it over stretches of about 200 words rather than across a whole document: the 6,000-word public-domain slices in this repo's human control corpus sit between 0.18 and 0.31 overall. Within a 200-word stretch, human prose usually lands somewhere around 0.50–0.65 in English. AI text trends flatter, sometimes drifting under 0.40 when the model gets locked on a small vocabulary loop.
+In longer pieces (200+ words), look at how much vocabulary the text actually uses. The type-token ratio (TTR) — distinct word types divided by total tokens — is a classical stylometric signal that's easy to read by eye. It falls as a text gets longer, whoever wrote it, so read it over stretches of about 200 words rather than across a whole document: the 6,000-word public-domain slices in this repo's human control corpus sit between 0.18 and 0.31 overall. In [this repository’s exploratory counts](https://github.com/conorbronsdon/avoid-ai-writing/tree/main/docs/research/hape-2026-11) on [HAP-E](https://huggingface.co/datasets/browndw/human-ai-parallel-corpus) ([dataset paper](https://arxiv.org/abs/2410.16107)), 64% of the eligible human texts' opening 200-token windows had TTR between 0.50 and 0.65 (median 0.63). Model output does not move in one direction. On the same prompts, GPT-4o and GPT-4o-mini were *more* diverse than the humans (median 0.70), while Llama 3 Instruct was slightly less diverse (0.59–0.61). Values under 0.40 were rare for every writer, at most 1% of documents in any class, so a reading that low calls for checking local repetition and context rather than treating it as a general model signature.
 
 A very low TTR is not by itself proof of AI authorship — narrow topics, technical reference material, and second-language writing all legitimately compress vocabulary. But on general prose where you'd expect range (essays, articles, social content over ~200 words), a TTR below 0.40 is worth a second look. The fix is rarely to thesaurus the text. Use specific things and cases already present in the source, and repeat a technical term when it is the accurate term.
 
@@ -880,7 +896,7 @@ Five or more justified vocabulary findings across multiple categories, three or 
 Not all AI-isms are equal. When doing a quick pass or triaging a large document, prioritize by tier:
 
 ### P0 — Credibility killers (fix immediately)
-- Cutoff disclaimers ("As of my last update")
+- Cutoff disclaimers ("While specific details are limited…", or the older "As of my last update")
 - Chatbot artifacts ("I hope this helps!", "Great question!")
 - Vague attributions without sources ("Experts believe")
 - Significance inflation on routine events
@@ -905,10 +921,11 @@ Not all AI-isms are equal. When doing a quick pass or triaging a large document,
 - Tier 3 phrase clustering (≥3 distinct boilerplate phrases in one piece)
 
 ### P2 — Stylistic polish (fix when time allows)
-- Em dash frequency (above 1 per 1,000 words). This is writing-quality guidance, not evidence of machine authorship: usage has varied by model generation and vendor, so do not score or invert it as an authorship signal.
+- Em dashes by register: review each dash in strict profiles (`linkedin`, `investor-email`); flag only clusters (consecutive dash pivots, several splices in one paragraph) in relaxed ones; `casual` skips. This is writing-quality guidance, not evidence of machine authorship: usage has varied by model generation and vendor, so do not score or invert it as an authorship signal.
 - Generic conclusions ("The future looks bright")
 - Repeated setup/reversal punchlines when they replace concrete claims (isolated or supported reversals pass)
 - Judgment-only clarity checks: false agency, transformation crutch, ambiguous domain terminology, consequence-free explanations, and repeated empty concessions (apply each entry's pass conditions)
+- Mannered prose ("a dial worth turning" where "a parameter worth varying" works)
 - Compulsive rule of three
 - Uniform paragraph length
 - Copula avoidance (serves as, features, boasts)
@@ -1065,7 +1082,7 @@ detector cannot run.
 
 `--style` copyedits to a house style on top of the de-AI pass (which always runs). No bundled guides. This layer is not a guide registry: it applies **register/voice** directives and removes AI tells, on top of whatever **mechanics** you enforce.
 
-**Preferred: a config file.** `--style ./house.json` (or a bare name matching `examples/<name>.json`) applies a user-supplied JSON config and verifies the checkable subset of its mechanics with `node scripts/check-style.js <file> --config <path>` (exit 0 clean / 1 hard violation / 2 tool error). A config is JSON: **`register`** (voice directives you apply as written) plus **`mechanics`** (`quotes` and `latinAbbrev` hard-checkable; `headings`, `emDash`, `spellNumbersUpTo` advisory; `serialComma` model-applied). Schema and rationale: `examples/README.md`. Open the output by naming the resolved config (`Applying config examples/technical.json; checkable mechanics verified.`), the way the fallback below names its guide, so which mode ran is never ambiguous.
+**Preferred: a config file.** `--style ./house.json` (or a bare name matching `examples/<name>.json`) applies a user-supplied JSON config and verifies the checkable subset of its mechanics with `node scripts/check-style.js <file> --config <path>` (exit 0 clean / 1 hard violation / 2 tool error). A config is JSON: **`register`** (voice directives you apply as written) plus **`mechanics`** (`quotes`, `latinAbbrev`, `colons`, `semicolons`, and `emDash: never` hard-checkable; `headings`, `emDash: sparing`, `spellNumbersUpTo` advisory; `serialComma` model-applied). Schema and rationale: `examples/README.md`. Open the output by naming the resolved config (`Applying config examples/technical.json; checkable mechanics verified.`), the way the fallback below names its guide, so which mode ran is never ambiguous. If the bundled script is not installed or cannot run, apply the mechanics by hand and open with `Applying config <path>; mechanics applied manually, not verified.` instead.
 
 **How `--style` composes.** Follow the editing contract's applicability and protection gates. A config's `mechanics` governs its typographic features in editable prose. An explicit `--voice` governs register when it conflicts with a config's `register`; otherwise use the config register. `--context` decides whether an AI-writing pattern applies, and source fidelity governs every axis. For example, `--voice blunt` with a config asking for warmth stays blunt, while that config's `emDash: deliberate` governs dashes and a necessary technical hedge keeps its uncertainty.
 
@@ -1131,9 +1148,13 @@ Confirm you re-read the file and state whether any further justified in-scope ed
 node detector/validate.js --residual-policy warn <original> <rewritten>
 ```
 
-This editorial policy keeps mechanical preservation errors blocking and reports residual pattern growth as a quality warning. Review each residual finding for applicability; a higher count alone does not establish content damage or authorize another edit. When the mechanical checks pass, report that no mechanical preservation errors were found, not that meaning was verified. Check facts, added or removed claims, quantities, uncertainty, and user-authorized changes separately. Rewording headings and stripping AI tracking parameters from URLs remain documented carve-outs.
+This editorial policy keeps mechanical preservation errors blocking and reports residual pattern growth as a quality warning. Review each residual finding for applicability; a higher count alone does not establish content damage or authorize another edit. It also warns about possible claim changes, such as a lost negation, hedge or approximation; check each against the source. When the mechanical checks pass, report that no mechanical preservation errors were found, not that meaning was verified. Check facts, added or removed claims, quantities, uncertainty, and user-authorized changes separately. Rewording headings and stripping AI tracking parameters from URLs remain documented carve-outs.
 
 The validator does not know which protected changes the user specifically requested. Retain its actual result and review such differences against the user's scope in a separate model-only assessment. Report an authorized difference as requiring that scope review instead of automatically restoring the original or calling the deterministic check a pass. Other protected content must still be preserved; a general style or voice request does not authorize changing it.
+
+### Structure mode
+
+Return **Skeleton**, **Findings**, and **Assessment** as Structure mode in the reference defines them. State the context profile used, that no score is reported, and that the audit is model-only. Report zero editing passes; structure mode performs no marks normalization or rewriting.
 
 ---
 
@@ -1164,7 +1185,7 @@ None of the following may be **added** to a text that did not already contain it
 - **Manufactured stakes.** "In a world where," "now more than ever," "the stakes have never been higher." Covered as a detection rule under Speculative scenario openers; listed again here because the rewrite side is where it gets *introduced*.
 - **Forced contrarianism.** "Everyone says X, but they're wrong," "the conventional wisdom is backwards." Only legitimate when the source actually argued it. Inventing a foil is inventing a claim.
 - **Performed candor.** "Let's be honest," "real talk," "here's the thing." See Narrated candor and Infomercial engagement hooks. A rewrite that adds one is failing two rules at once.
-- **Em-dash theatrics.** Dashes staged for drama the content has not earned. The rule elsewhere is a rate ceiling; this is about *adding* dashes during a rewrite, which should never happen.
+- **Em-dash theatrics.** Dashes staged for drama the content has not earned. The rule elsewhere sets strictness by register; this is about *adding* dashes during a rewrite, which should never happen.
 - **Staccato conversion.** Chopping ordinary sentences into fragments to manufacture rhythm. Vary sentence length by varying the sentences, not by breaking them.
 - **Invented specifics.** A number, name, date, tool, or mechanism unsupported by the source or an explicit user correction. Specificity is the most tempting fix because it often reads better, and a fabricated specific is worse than the vague phrasing it replaced. If the concrete detail is missing, flag the gap and leave it. Never fill it.
 
@@ -1177,13 +1198,11 @@ None of the following may be **added** to a text that did not already contain it
 <!-- PORTABILITY:START -->
 ## Cross-Client Portability
 
-This skill is written to stay usable across GitHub Copilot, Claude Code, and Codex.
-
-- GitHub Copilot: keep the folder in a Copilot-visible skill path or wrap the
-  workflow in project instructions when folder discovery is unavailable.
-- Claude Code: keep the folder in a local skills directory or a compatible plugin source.
-- Codex: install or sync the folder into
-  `$CODEX_HOME/skills/avoid-ai-writing` and restart Codex after major changes.
+Place the folder in a skill directory the client scans: `.github/skills` or
+`.copilot/skills` (Copilot), `.claude/skills` (Claude Code), or `.agents/skills`
+(Codex and other compatible clients). Codex user skills are commonly stored in
+`.agents/skills` under the user home; `.codex/skills` remains a compatibility location.
+If the active client does not discover skills, follow the workflow manually.
 
 <!-- PORTABILITY:END -->
 
@@ -1191,9 +1210,8 @@ This skill is written to stay usable across GitHub Copilot, Claude Code, and Cod
 
 Preferred MCP Server: None required
 
-- Fallback prompt: "Use the Avoid AI Writing — Audit & Rewrite skill without MCP. Rely on its local instructions, bundled resources, standard shell or editor tools, and direct verification. Show the evidence used before concluding."
-- Do not claim an MCP operation was used when the active host does not expose it.
-- Treat local files, tests, rendered outputs, logs, or screenshots as the fallback evidence path.
+- Use the documented CLI, local files, or manual workflow when MCP is unavailable.
+- Report the evidence checked; do not claim an MCP operation that did not run.
 
 <!-- MCP:END -->
 

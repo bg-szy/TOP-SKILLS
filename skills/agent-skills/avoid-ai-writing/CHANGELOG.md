@@ -2,6 +2,33 @@
 
 All notable changes to the `avoid-ai-writing` skill will be documented in this file.
 
+## [2026-12-14] - Upstream v3.42.0 Refresh
+
+### Changed
+
+- Refreshed the bundled word diff and regression cases from upstream v3.42.0. Rewrapped paragraph continuations no longer appear as edits, while indented code and broken link-reference definitions remain visible.
+- Documented structured JSON receipts and retained the catalog's source-fidelity limits. The catalog skill is now version 2.3.
+- Advanced the source pin to the immutable v3.42.0 release commit.
+
+## [2026-12-14] - Detector And Verification Refresh
+
+### Added
+
+- Added the upstream v3.41.0 diff and edit-receipt helpers, with guarded temporary cleanup in the refreshed tests.
+- Added advisory checks for changed roles, figures, conditions, speakers, units, limits, certainty, and unsupported endorsements.
+- Added explicit `--destination literal-newlines` support to both detector CLIs and the finding-count gate, with regression coverage for opt-in behavior and score neutrality.
+
+### Changed
+
+- Kept evaluation-only tests optional when the compact cross-client package does not ship their datasets.
+- Updated the detector category map to 58 types and documented the destination-specific layout diagnostic; clarified that it counts toward gate thresholds when explicitly enabled.
+- Clarified that receipt output is read-only, contains excerpts, and does not decide whether edits are justified.
+- Bumped the catalog skill version to 2.2 and retained the stricter source-fidelity contract.
+
+### Fixed
+
+- Added the missing `diff-spans.js` helper and made its preservation-error regression run without requiring omitted evaluation archives.
+
 ## [2026-12-13] - Catalog Normalization
 
 ### Changed

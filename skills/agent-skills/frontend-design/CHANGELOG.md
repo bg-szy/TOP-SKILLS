@@ -1,5 +1,13 @@
 # Changelog
 
+## [2026-12-14] - Source Status
+
+### Changed
+
+- Recorded that the original OpenAI skills repository is deprecated and its
+  mapped source path was removed. Kept this catalog snapshot because the current
+  OpenAI Plugins frontend workflow has different activation and dependencies.
+
 ## [2026-12-13] - Catalog Normalization
 
 ### Changed

@@ -2,7 +2,7 @@
 name: vercel-cli-with-tokens
 description: "Deploy and manage projects on Vercel using token-based authentication. Use when working with Vercel CLI using access tokens rather than interactive login — e.g. \"deploy to vercel\", \"set up vercel\", \"add environment variables to vercel\"."
 metadata:
-  last_updated: "2026-12-13"
+  last_updated: "2026-12-14"
   tags: "[vercel, cli, with, tokens]"
   version: "2.1"
 ---
@@ -163,9 +163,25 @@ If the project is already linked, check `orgId` in `.vercel/project.json` or `.v
 Git pushes trigger automatic Vercel deployments.
 
 1. **Ask the user before pushing.** Never push without explicit approval.
-2. Commit and push:
+2. Review, commit, and push only the intended changes. Check the worktree and existing index first:
+
    ```bash
-   git add .
+   git status --short
+   git diff --cached --name-status
+   git diff --cached
+   ```
+   Stage only reviewed paths for this deployment; replace the sample paths with exact files. Never use `git add .` or `git add -A`:
+
+   ```bash
+   git add -- path/to/changed-file path/to/another-changed-file
+   git diff --cached --check
+   git diff --cached --name-status
+   git diff --cached
+   git status --short
+   ```
+   Continue only when the staged diff contains exactly the intended deployment changes. Preserve unrelated staged and unstaged work; if unrelated changes are staged or mixed into a file, stop before committing and isolate the intended changes first.
+
+   ```bash
    git commit -m "deploy: <description of changes>"
    git push
    ```
