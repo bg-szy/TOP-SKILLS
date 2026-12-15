@@ -1,0 +1,3895 @@
+{
+  "schema_version": "2.0",
+  "meta": {
+    "generated_at": "2026-12-15T09:57:22.395Z",
+    "slug": "emoty88-backonthread",
+    "source_url": "https://github.com/emoty88/backonthread/tree/2b442117310dcc63b8c5803f302014cc659ad94f/plugins/backonthread/skills/backonthread",
+    "source_ref": "2b442117310dcc63b8c5803f302014cc659ad94f",
+    "model": "codex",
+    "analysis_version": "3.1.0",
+    "source_type": "community",
+    "content_hash": "de248296b1263a2a0a06ec5c6b0e9c890c9b13bac2c5f18e0865725d617c6e92",
+    "tree_hash": "011f86ed40315d5f88b861f7f48a45f1d14797473ceec283160ed0c5c7cedd28",
+    "provenance": {
+      "coverage": {
+        "total": 43,
+        "scanned": 43,
+        "skipped": [],
+        "excluded_lockfiles": []
+      },
+      "model_effective": "codex",
+      "fallback_chain": [
+        {
+          "agent": "codex",
+          "outcome": "success"
+        }
+      ],
+      "analysis_version": "3.1.0"
+    },
+    "upstream_version_raw": null,
+    "upstream_version_normalized": null,
+    "upstream_version_source": "none",
+    "upstream_version_status": "missing",
+    "upstream_commit_sha": "2b442117310dcc63b8c5803f302014cc659ad94f"
+  },
+  "skill": {
+    "name": "backonthread",
+    "description": "Save decisions, evidence, and next steps in a project folder. Pause the current task for a related question, then return or resume in a supported AI client.",
+    "summary": "Save project progress and resume the right task in another AI chat.",
+    "icon": "📦",
+    "author": "emoty88",
+    "license": "MIT",
+    "category": "productivity",
+    "tags": [
+      "project-tracking",
+      "task-checkpoints",
+      "session-handoff",
+      "local-storage",
+      "roadmaps"
+    ],
+    "supported_tools": [
+      "claude",
+      "codex",
+      "claude-code"
+    ],
+    "risk_factors": [
+      "filesystem",
+      "external_commands",
+      "network",
+      "scripts",
+      "env_access"
+    ]
+  },
+  "security_audit": {
+    "risk_level": "high",
+    "is_blocked": false,
+    "safe_to_publish": false,
+    "analysis_status": "ok",
+    "summary": "Most alerts match documentation, Python validation, local SQLite queries, or interface styling rather than the flagged behavior. Confirmed static risks concern the optional plugin download and sensitive local registry or backup data. The review also identifies privileged startup guidance, model-visible widget labels, and broader history embedded in HTML snapshots.",
+    "remediation": [
+      {
+        "issue": "Startup guidance uses a privileged system-message channel",
+        "suggestion": "Emit structured session metadata through an unprivileged channel. Keep helper guidance in the reviewed skill and let the client authorize any tool call.",
+        "severity": "high"
+      },
+      {
+        "issue": "Hosted widget state exposes project and stack labels",
+        "suggestion": "Keep labels out of model-visible widget state. Use opaque selection identifiers or keep selections in the browser only.",
+        "severity": "medium"
+      },
+      {
+        "issue": "Interactive snapshots embed unselected histories",
+        "suggestion": "Add a shareable export that includes only explicitly selected stacks and visibility states. Filter before serializing the output.",
+        "severity": "medium"
+      },
+      {
+        "issue": "A SQLite backup contains every enrolled project",
+        "suggestion": "Show the backup scope before writing and offer a per-project backup option. Preserve the existing private-directory and no-overwrite checks.",
+        "severity": "medium"
+      },
+      {
+        "issue": "Optional personal installation downloads executable code",
+        "suggestion": "Keep installation separate from project setup. Publish a signed release manifest and require an independently verified commit before registration.",
+        "severity": "low"
+      }
+    ],
+    "risk_factor_evidence": [
+      {
+        "factor": "filesystem",
+        "evidence": [
+          {
+            "file": "references/actions.md",
+            "line_start": 3,
+            "line_end": 3
+          },
+          {
+            "file": "references/install.md",
+            "line_start": 3,
+            "line_end": 3
+          },
+          {
+            "file": "references/PRIVACY.md",
+            "line_start": 10,
+            "line_end": 10
+          },
+          {
+            "file": "references/PRIVACY.md",
+            "line_start": 10,
+            "line_end": 10
+          },
+          {
+            "file": "references/runtime.md",
+            "line_start": 5,
+            "line_end": 5
+          },
+          {
+            "file": "references/runtime.md",
+            "line_start": 43,
+            "line_end": 43
+          },
+          {
+            "file": "references/runtime.md",
+            "line_start": 43,
+            "line_end": 43
+          },
+          {
+            "file": "references/setup.md",
+            "line_start": 3,
+            "line_end": 3
+          },
+          {
+            "file": "scripts/runtime/store.py",
+            "line_start": 8,
+            "line_end": 8
+          },
+          {
+            "file": "scripts/runtime/store.py",
+            "line_start": 16,
+            "line_end": 16
+          },
+          {
+            "file": "scripts/runtime/store.py",
+            "line_start": 143,
+            "line_end": 143
+          },
+          {
+            "file": "scripts/runtime/store.py",
+            "line_start": 155,
+            "line_end": 155
+          }
+        ]
+      },
+      {
+        "factor": "external_commands",
+        "evidence": [
+          {
+            "file": "references/install.md",
+            "line_start": 37,
+            "line_end": 37
+          },
+          {
+            "file": "references/install.md",
+            "line_start": 38,
+            "line_end": 38
+          },
+          {
+            "file": "references/install.md",
+            "line_start": 39,
+            "line_end": 39
+          },
+          {
+            "file": "references/install.md",
+            "line_start": 40,
+            "line_end": 40
+          },
+          {
+            "file": "references/install.md",
+            "line_start": 49,
+            "line_end": 49
+          },
+          {
+            "file": "scripts/backonthread.py",
+            "line_start": 359,
+            "line_end": 708
+          },
+          {
+            "file": "scripts/backonthread.py",
+            "line_start": 717,
+            "line_end": 717
+          },
+          {
+            "file": "SKILL.md",
+            "line_start": 31,
+            "line_end": 31
+          },
+          {
+            "file": "SKILL.md",
+            "line_start": 38,
+            "line_end": 38
+          },
+          {
+            "file": "SKILL.md",
+            "line_start": 39,
+            "line_end": 39
+          },
+          {
+            "file": "SKILL.md",
+            "line_start": 40,
+            "line_end": 40
+          },
+          {
+            "file": "SKILL.md",
+            "line_start": 41,
+            "line_end": 41
+          },
+          {
+            "file": "SKILL.md",
+            "line_start": 42,
+            "line_end": 42
+          },
+          {
+            "file": "SKILL.md",
+            "line_start": 44,
+            "line_end": 44
+          },
+          {
+            "file": "SKILL.md",
+            "line_start": 50,
+            "line_end": 50
+          },
+          {
+            "file": "SKILL.md",
+            "line_start": 65,
+            "line_end": 65
+          }
+        ]
+      },
+      {
+        "factor": "network",
+        "evidence": [
+          {
+            "file": "references/install.md",
+            "line_start": 38,
+            "line_end": 38
+          },
+          {
+            "file": "references/install.md",
+            "line_start": 48,
+            "line_end": 48
+          },
+          {
+            "file": "references/SUPPORT.md",
+            "line_start": 3,
+            "line_end": 3
+          },
+          {
+            "file": "scripts/runtime/store.py",
+            "line_start": 85,
+            "line_end": 85
+          },
+          {
+            "file": "scripts/runtime/store.py",
+            "line_start": 99,
+            "line_end": 99
+          },
+          {
+            "file": "scripts/runtime/store.py",
+            "line_start": 106,
+            "line_end": 106
+          },
+          {
+            "file": "scripts/runtime/store.py",
+            "line_start": 131,
+            "line_end": 131
+          },
+          {
+            "file": "SKILL.md",
+            "line_start": 63,
+            "line_end": 63
+          }
+        ]
+      },
+      {
+        "factor": "scripts",
+        "evidence": [
+          {
+            "file": "scripts/backonthread.py",
+            "line_start": 26,
+            "line_end": 26
+          },
+          {
+            "file": "scripts/backonthread.py",
+            "line_start": 37,
+            "line_end": 37
+          },
+          {
+            "file": "scripts/backonthread.py",
+            "line_start": 44,
+            "line_end": 44
+          },
+          {
+            "file": "scripts/backonthread.py",
+            "line_start": 46,
+            "line_end": 46
+          },
+          {
+            "file": "scripts/backonthread.py",
+            "line_start": 71,
+            "line_end": 71
+          },
+          {
+            "file": "scripts/backonthread.py",
+            "line_start": 85,
+            "line_end": 85
+          },
+          {
+            "file": "scripts/backonthread.py",
+            "line_start": 89,
+            "line_end": 89
+          },
+          {
+            "file": "scripts/backonthread.py",
+            "line_start": 94,
+            "line_end": 94
+          },
+          {
+            "file": "scripts/backonthread.py",
+            "line_start": 95,
+            "line_end": 95
+          },
+          {
+            "file": "scripts/backonthread.py",
+            "line_start": 98,
+            "line_end": 98
+          },
+          {
+            "file": "scripts/backonthread.py",
+            "line_start": 103,
+            "line_end": 103
+          },
+          {
+            "file": "scripts/backonthread.py",
+            "line_start": 106,
+            "line_end": 106
+          },
+          {
+            "file": "scripts/backonthread.py",
+            "line_start": 108,
+            "line_end": 108
+          },
+          {
+            "file": "scripts/backonthread.py",
+            "line_start": 110,
+            "line_end": 110
+          },
+          {
+            "file": "scripts/backonthread.py",
+            "line_start": 112,
+            "line_end": 112
+          },
+          {
+            "file": "scripts/backonthread.py",
+            "line_start": 115,
+            "line_end": 115
+          },
+          {
+            "file": "scripts/backonthread.py",
+            "line_start": 118,
+            "line_end": 118
+          },
+          {
+            "file": "scripts/backonthread.py",
+            "line_start": 121,
+            "line_end": 121
+          },
+          {
+            "file": "scripts/backonthread.py",
+            "line_start": 123,
+            "line_end": 123
+          },
+          {
+            "file": "scripts/backonthread.py",
+            "line_start": 124,
+            "line_end": 124
+          },
+          {
+            "file": "scripts/backonthread.py",
+            "line_start": 126,
+            "line_end": 126
+          },
+          {
+            "file": "scripts/backonthread.py",
+            "line_start": 129,
+            "line_end": 129
+          },
+          {
+            "file": "scripts/backonthread.py",
+            "line_start": 130,
+            "line_end": 130
+          },
+          {
+            "file": "scripts/backonthread.py",
+            "line_start": 131,
+            "line_end": 131
+          },
+          {
+            "file": "scripts/backonthread.py",
+            "line_start": 132,
+            "line_end": 132
+          },
+          {
+            "file": "scripts/backonthread.py",
+            "line_start": 139,
+            "line_end": 139
+          },
+          {
+            "file": "scripts/backonthread.py",
+            "line_start": 144,
+            "line_end": 144
+          },
+          {
+            "file": "scripts/backonthread.py",
+            "line_start": 162,
+            "line_end": 162
+          },
+          {
+            "file": "scripts/backonthread.py",
+            "line_start": 223,
+            "line_end": 223
+          },
+          {
+            "file": "scripts/backonthread.py",
+            "line_start": 228,
+            "line_end": 228
+          },
+          {
+            "file": "scripts/backonthread.py",
+            "line_start": 233,
+            "line_end": 233
+          },
+          {
+            "file": "scripts/backonthread.py",
+            "line_start": 237,
+            "line_end": 237
+          },
+          {
+            "file": "scripts/backonthread.py",
+            "line_start": 245,
+            "line_end": 245
+          },
+          {
+            "file": "scripts/backonthread.py",
+            "line_start": 248,
+            "line_end": 248
+          },
+          {
+            "file": "scripts/backonthread.py",
+            "line_start": 249,
+            "line_end": 249
+          },
+          {
+            "file": "scripts/backonthread.py",
+            "line_start": 250,
+            "line_end": 250
+          },
+          {
+            "file": "scripts/backonthread.py",
+            "line_start": 253,
+            "line_end": 253
+          },
+          {
+            "file": "scripts/backonthread.py",
+            "line_start": 262,
+            "line_end": 262
+          },
+          {
+            "file": "scripts/backonthread.py",
+            "line_start": 264,
+            "line_end": 264
+          },
+          {
+            "file": "scripts/backonthread.py",
+            "line_start": 266,
+            "line_end": 266
+          },
+          {
+            "file": "scripts/backonthread.py",
+            "line_start": 272,
+            "line_end": 272
+          },
+          {
+            "file": "scripts/backonthread.py",
+            "line_start": 275,
+            "line_end": 275
+          },
+          {
+            "file": "scripts/backonthread.py",
+            "line_start": 278,
+            "line_end": 278
+          },
+          {
+            "file": "scripts/backonthread.py",
+            "line_start": 301,
+            "line_end": 301
+          },
+          {
+            "file": "scripts/backonthread.py",
+            "line_start": 307,
+            "line_end": 307
+          },
+          {
+            "file": "scripts/backonthread.py",
+            "line_start": 311,
+            "line_end": 311
+          },
+          {
+            "file": "scripts/backonthread.py",
+            "line_start": 318,
+            "line_end": 318
+          },
+          {
+            "file": "scripts/backonthread.py",
+            "line_start": 900,
+            "line_end": 900
+          },
+          {
+            "file": "scripts/backonthread.py",
+            "line_start": 904,
+            "line_end": 904
+          },
+          {
+            "file": "scripts/backonthread.py",
+            "line_start": 912,
+            "line_end": 912
+          }
+        ]
+      },
+      {
+        "factor": "env_access",
+        "evidence": [
+          {
+            "file": "scripts/backonthread.py",
+            "line_start": 903,
+            "line_end": 903
+          },
+          {
+            "file": "scripts/backonthread.py",
+            "line_start": 911,
+            "line_end": 911
+          },
+          {
+            "file": "scripts/backonthread.py",
+            "line_start": 903,
+            "line_end": 903
+          },
+          {
+            "file": "scripts/backonthread.py",
+            "line_start": 911,
+            "line_end": 911
+          },
+          {
+            "file": "scripts/runtime/store.py",
+            "line_start": 11,
+            "line_end": 11
+          },
+          {
+            "file": "scripts/runtime/store.py",
+            "line_start": 11,
+            "line_end": 11
+          }
+        ]
+      }
+    ],
+    "static_findings": [
+      {
+        "id": "filesystem:references/actions.md:3:path-traversal-sequence",
+        "category": "filesystem",
+        "severity": "high",
+        "pattern": "Path traversal sequence",
+        "file": "references/actions.md",
+        "line_start": 3,
+        "line_end": 3,
+        "snippet": "Run these through the bundled script as described in [SKILL.md](../SKILL.md). Uppercase words repres"
+      },
+      {
+        "id": "external_commands:references/install.md:37:shell-command-substitution",
+        "category": "external_commands",
+        "severity": "medium",
+        "pattern": "Shell command substitution",
+        "file": "references/install.md",
+        "line_start": 37,
+        "line_end": 37,
+        "snippet": "test \"$(git -C \"$dir\" rev-parse --show-toplevel)\" = \"$dir\" || exit 1"
+      },
+      {
+        "id": "external_commands:references/install.md:38:shell-command-substitution",
+        "category": "external_commands",
+        "severity": "medium",
+        "pattern": "Shell command substitution",
+        "file": "references/install.md",
+        "line_start": 38,
+        "line_end": 38,
+        "snippet": "test \"$(git -C \"$dir\" remote get-url origin)\" = https://github.com/emoty88/backonthread.git || exit "
+      },
+      {
+        "id": "external_commands:references/install.md:39:shell-command-substitution",
+        "category": "external_commands",
+        "severity": "medium",
+        "pattern": "Shell command substitution",
+        "file": "references/install.md",
+        "line_start": 39,
+        "line_end": 39,
+        "snippet": "test \"$(git -C \"$dir\" rev-parse --verify HEAD)\" = \"$BACKONTHREAD_COMMIT\" || exit 1"
+      },
+      {
+        "id": "external_commands:references/install.md:40:shell-command-substitution",
+        "category": "external_commands",
+        "severity": "medium",
+        "pattern": "Shell command substitution",
+        "file": "references/install.md",
+        "line_start": 40,
+        "line_end": 40,
+        "snippet": "changes=$(git -C \"$dir\" status --porcelain --untracked-files=all --ignored) || exit 1"
+      },
+      {
+        "id": "external_commands:references/install.md:49:shell-command-substitution",
+        "category": "external_commands",
+        "severity": "medium",
+        "pattern": "Shell command substitution",
+        "file": "references/install.md",
+        "line_start": 49,
+        "line_end": 49,
+        "snippet": "test \"$(git -C \"$dir\" rev-parse --verify HEAD)\" = \"$BACKONTHREAD_COMMIT\" || exit 1"
+      },
+      {
+        "id": "network:references/install.md:38:hardcoded-url",
+        "category": "network",
+        "severity": "low",
+        "pattern": "Hardcoded URL",
+        "file": "references/install.md",
+        "line_start": 38,
+        "line_end": 38,
+        "snippet": "test \"$(git -C \"$dir\" remote get-url origin)\" = https://github.com/emoty88/backonthread.git || exit "
+      },
+      {
+        "id": "network:references/install.md:48:hardcoded-url",
+        "category": "network",
+        "severity": "low",
+        "pattern": "Hardcoded URL",
+        "file": "references/install.md",
+        "line_start": 48,
+        "line_end": 48,
+        "snippet": "git clone --no-checkout --depth 1 --branch v1.5.0 https://github.com/emoty88/backonthread.git \"$dir\""
+      },
+      {
+        "id": "filesystem:references/install.md:3:path-traversal-sequence",
+        "category": "filesystem",
+        "severity": "high",
+        "pattern": "Path traversal sequence",
+        "file": "references/install.md",
+        "line_start": 3,
+        "line_end": 3,
+        "snippet": "The [BackOnThread skill](../SKILL.md) includes its Python helper, runtime and views. Resolve them re"
+      },
+      {
+        "id": "filesystem:references/PRIVACY.md:10:hidden-file-in-home-directory",
+        "category": "filesystem",
+        "severity": "high",
+        "pattern": "Hidden file in home directory",
+        "file": "references/PRIVACY.md",
+        "line_start": 10,
+        "line_end": 10,
+        "snippet": "| Optional shared storage | Enrolled projects use `~/.local/state/backonthread/registry.db` or the d"
+      },
+      {
+        "id": "filesystem:references/PRIVACY.md:10:hidden-file-access",
+        "category": "filesystem",
+        "severity": "medium",
+        "pattern": "Hidden file access",
+        "file": "references/PRIVACY.md",
+        "line_start": 10,
+        "line_end": 10,
+        "snippet": "| Optional shared storage | Enrolled projects use `~/.local/state/backonthread/registry.db` or the d"
+      },
+      {
+        "id": "sensitive:references/PRIVACY.md:10:sqlite-database-file",
+        "category": "sensitive",
+        "severity": "medium",
+        "pattern": "SQLite database file",
+        "file": "references/PRIVACY.md",
+        "line_start": 10,
+        "line_end": 10,
+        "snippet": "| Optional shared storage | Enrolled projects use `~/.local/state/backonthread/registry.db` or the d"
+      },
+      {
+        "id": "sensitive:references/PRIVACY.md:11:sqlite-database-file",
+        "category": "sensitive",
+        "severity": "medium",
+        "pattern": "SQLite database file",
+        "file": "references/PRIVACY.md",
+        "line_start": 11,
+        "line_end": 11,
+        "snippet": "| Separate standalone CLI | This workflow uses its own SQLite registry, normally `.collab/collaborat"
+      },
+      {
+        "id": "filesystem:references/runtime.md:5:path-traversal-sequence",
+        "category": "filesystem",
+        "severity": "high",
+        "pattern": "Path traversal sequence",
+        "file": "references/runtime.md",
+        "line_start": 5,
+        "line_end": 5,
+        "snippet": "Use the [helper convention](../SKILL.md). For a source checkout, the following shell function runs t"
+      },
+      {
+        "id": "filesystem:references/runtime.md:43:hidden-file-in-home-directory",
+        "category": "filesystem",
+        "severity": "high",
+        "pattern": "Hidden file in home directory",
+        "file": "references/runtime.md",
+        "line_start": 43,
+        "line_end": 43,
+        "snippet": "The registry lives at `~/.local/state/backonthread/registry.db` by default. Set `BACKONTHREAD_HOME` "
+      },
+      {
+        "id": "filesystem:references/runtime.md:43:hidden-file-access",
+        "category": "filesystem",
+        "severity": "medium",
+        "pattern": "Hidden file access",
+        "file": "references/runtime.md",
+        "line_start": 43,
+        "line_end": 43,
+        "snippet": "The registry lives at `~/.local/state/backonthread/registry.db` by default. Set `BACKONTHREAD_HOME` "
+      },
+      {
+        "id": "sensitive:references/runtime.md:43:sqlite-database-file",
+        "category": "sensitive",
+        "severity": "medium",
+        "pattern": "SQLite database file",
+        "file": "references/runtime.md",
+        "line_start": 43,
+        "line_end": 43,
+        "snippet": "The registry lives at `~/.local/state/backonthread/registry.db` by default. Set `BACKONTHREAD_HOME` "
+      },
+      {
+        "id": "sensitive:references/runtime.md:45:sqlite-database-file",
+        "category": "sensitive",
+        "severity": "medium",
+        "pattern": "SQLite database file",
+        "file": "references/runtime.md",
+        "line_start": 45,
+        "line_end": 45,
+        "snippet": "- **Back up** with `backup /path/to/new-private-copy.db`. Choose an unused filename in a private dir"
+      },
+      {
+        "id": "blocker:references/runtime.md:30:system-reconnaissance",
+        "category": "blocker",
+        "severity": "low",
+        "pattern": "System reconnaissance",
+        "file": "references/runtime.md",
+        "line_start": 30,
+        "line_end": 30,
+        "snippet": "The output is a proposed JSON fragment containing local absolute paths. Show the user the command, d"
+      },
+      {
+        "id": "filesystem:references/setup.md:3:path-traversal-sequence",
+        "category": "filesystem",
+        "severity": "high",
+        "pattern": "Path traversal sequence",
+        "file": "references/setup.md",
+        "line_start": 3,
+        "line_end": 3,
+        "snippet": "Use the helper convention in [SKILL.md](../SKILL.md). Ask only for missing information, one short st"
+      },
+      {
+        "id": "blocker:references/setup.md:41:system-reconnaissance",
+        "category": "blocker",
+        "severity": "low",
+        "pattern": "System reconnaissance",
+        "file": "references/setup.md",
+        "line_start": 41,
+        "line_end": 41,
+        "snippet": "For an additional independent effort in the same project, offer a named stack. For a separate projec"
+      },
+      {
+        "id": "network:references/SUPPORT.md:3:python-http-libraries",
+        "category": "network",
+        "severity": "low",
+        "pattern": "Python HTTP libraries",
+        "file": "references/SUPPORT.md",
+        "line_start": 3,
+        "line_end": 3,
+        "snippet": "Use [GitHub Issues](https://github.com/emoty88/backonthread/issues) for public support, bug reports "
+      },
+      {
+        "id": "blocker:references/tracking.md:23:system-reconnaissance",
+        "category": "blocker",
+        "severity": "low",
+        "pattern": "System reconnaissance",
+        "file": "references/tracking.md",
+        "line_start": 23,
+        "line_end": 23,
+        "snippet": "Report the project and current task, what changed, how it was verified and the next concrete step. I"
+      },
+      {
+        "id": "scripts:scripts/backonthread.py:26:dynamic-require-with-variable",
+        "category": "scripts",
+        "severity": "medium",
+        "pattern": "Dynamic require with variable",
+        "file": "scripts/backonthread.py",
+        "line_start": 26,
+        "line_end": 26,
+        "snippet": "def require(condition, message):"
+      },
+      {
+        "id": "scripts:scripts/backonthread.py:37:dynamic-require-with-variable",
+        "category": "scripts",
+        "severity": "medium",
+        "pattern": "Dynamic require with variable",
+        "file": "scripts/backonthread.py",
+        "line_start": 37,
+        "line_end": 37,
+        "snippet": "require(path.parts and not path.is_absolute() and"
+      },
+      {
+        "id": "scripts:scripts/backonthread.py:44:dynamic-require-with-variable",
+        "category": "scripts",
+        "severity": "medium",
+        "pattern": "Dynamic require with variable",
+        "file": "scripts/backonthread.py",
+        "line_start": 44,
+        "line_end": 44,
+        "snippet": "require(isinstance(path, list) and path, \"Missing task path\")"
+      },
+      {
+        "id": "scripts:scripts/backonthread.py:46:dynamic-require-with-variable",
+        "category": "scripts",
+        "severity": "medium",
+        "pattern": "Dynamic require with variable",
+        "file": "scripts/backonthread.py",
+        "line_start": 46,
+        "line_end": 46,
+        "snippet": "require(all(isinstance(item[k], str) and item[k].strip()"
+      },
+      {
+        "id": "scripts:scripts/backonthread.py:71:dynamic-require-with-variable",
+        "category": "scripts",
+        "severity": "medium",
+        "pattern": "Dynamic require with variable",
+        "file": "scripts/backonthread.py",
+        "line_start": 71,
+        "line_end": 71,
+        "snippet": "require(child not in stacks, \"Conflicting child name\")"
+      },
+      {
+        "id": "scripts:scripts/backonthread.py:85:dynamic-require-with-variable",
+        "category": "scripts",
+        "severity": "medium",
+        "pattern": "Dynamic require with variable",
+        "file": "scripts/backonthread.py",
+        "line_start": 85,
+        "line_end": 85,
+        "snippet": "require(data[\"schema\"] == 1 and isinstance(data[\"stacks\"], dict)"
+      },
+      {
+        "id": "scripts:scripts/backonthread.py:89:dynamic-require-with-variable",
+        "category": "scripts",
+        "severity": "medium",
+        "pattern": "Dynamic require with variable",
+        "file": "scripts/backonthread.py",
+        "line_start": 89,
+        "line_end": 89,
+        "snippet": "require(re.fullmatch(\"[0-9a-f]{64}\", sha), \"Invalid artifact digest\")"
+      },
+      {
+        "id": "scripts:scripts/backonthread.py:94:dynamic-require-with-variable",
+        "category": "scripts",
+        "severity": "medium",
+        "pattern": "Dynamic require with variable",
+        "file": "scripts/backonthread.py",
+        "line_start": 94,
+        "line_end": 94,
+        "snippet": "require(re.fullmatch(\"[0-9a-f]{64}\", owner), \"Invalid controller\")"
+      },
+      {
+        "id": "scripts:scripts/backonthread.py:95:dynamic-require-with-variable",
+        "category": "scripts",
+        "severity": "medium",
+        "pattern": "Dynamic require with variable",
+        "file": "scripts/backonthread.py",
+        "line_start": 95,
+        "line_end": 95,
+        "snippet": "require(owner not in owners, \"Duplicate controller\")"
+      },
+      {
+        "id": "scripts:scripts/backonthread.py:98:dynamic-require-with-variable",
+        "category": "scripts",
+        "severity": "medium",
+        "pattern": "Dynamic require with variable",
+        "file": "scripts/backonthread.py",
+        "line_start": 98,
+        "line_end": 98,
+        "snippet": "require(isinstance(history, list) and history, \"Missing history\")"
+      },
+      {
+        "id": "scripts:scripts/backonthread.py:103:dynamic-require-with-variable",
+        "category": "scripts",
+        "severity": "medium",
+        "pattern": "Dynamic require with variable",
+        "file": "scripts/backonthread.py",
+        "line_start": 103,
+        "line_end": 103,
+        "snippet": "require(event[\"revision\"] == index and isinstance(event[\"note\"], str)"
+      },
+      {
+        "id": "scripts:scripts/backonthread.py:106:dynamic-require-with-variable",
+        "category": "scripts",
+        "severity": "medium",
+        "pattern": "Dynamic require with variable",
+        "file": "scripts/backonthread.py",
+        "line_start": 106,
+        "line_end": 106,
+        "snippet": "require(action in (\"init\", \"new\") and len(path) == 1, \"Missing initial task\")"
+      },
+      {
+        "id": "scripts:scripts/backonthread.py:108:dynamic-require-with-variable",
+        "category": "scripts",
+        "severity": "medium",
+        "pattern": "Dynamic require with variable",
+        "file": "scripts/backonthread.py",
+        "line_start": 108,
+        "line_end": 108,
+        "snippet": "require(path[:-1] == previous, \"Invalid child path\")"
+      },
+      {
+        "id": "scripts:scripts/backonthread.py:110:dynamic-require-with-variable",
+        "category": "scripts",
+        "severity": "medium",
+        "pattern": "Dynamic require with variable",
+        "file": "scripts/backonthread.py",
+        "line_start": 110,
+        "line_end": 110,
+        "snippet": "require(path == previous + [event[\"restored\"]], \"Invalid restored path\")"
+      },
+      {
+        "id": "scripts:scripts/backonthread.py:112:dynamic-require-with-variable",
+        "category": "scripts",
+        "severity": "medium",
+        "pattern": "Dynamic require with variable",
+        "file": "scripts/backonthread.py",
+        "line_start": 112,
+        "line_end": 112,
+        "snippet": "require(path == previous[:-1] and event[\"completed\"] == previous[-1],"
+      },
+      {
+        "id": "scripts:scripts/backonthread.py:115:dynamic-require-with-variable",
+        "category": "scripts",
+        "severity": "medium",
+        "pattern": "Dynamic require with variable",
+        "file": "scripts/backonthread.py",
+        "line_start": 115,
+        "line_end": 115,
+        "snippet": "require(path == previous[:-1] + [dict(previous[-1], next=path[-1][\"next\"])],"
+      },
+      {
+        "id": "scripts:scripts/backonthread.py:118:dynamic-require-with-variable",
+        "category": "scripts",
+        "severity": "medium",
+        "pattern": "Dynamic require with variable",
+        "file": "scripts/backonthread.py",
+        "line_start": 118,
+        "line_end": 118,
+        "snippet": "require(action in FIELDS.keys() - READS - {\"init\", \"new\"} and path == previous,"
+      },
+      {
+        "id": "scripts:scripts/backonthread.py:121:dynamic-require-with-variable",
+        "category": "scripts",
+        "severity": "medium",
+        "pattern": "Dynamic require with variable",
+        "file": "scripts/backonthread.py",
+        "line_start": 121,
+        "line_end": 121,
+        "snippet": "require(stack.get(\"lifecycle\", \"active\") in (\"active\", \"paused\", \"blocked\", \"completed\", \"archived\")"
+      },
+      {
+        "id": "scripts:scripts/backonthread.py:123:dynamic-require-with-variable",
+        "category": "scripts",
+        "severity": "medium",
+        "pattern": "Dynamic require with variable",
+        "file": "scripts/backonthread.py",
+        "line_start": 123,
+        "line_end": 123,
+        "snippet": "require(not owner or stack.get(\"lifecycle\") not in (\"completed\", \"archived\"), \"Closed stack held\")"
+      },
+      {
+        "id": "scripts:scripts/backonthread.py:124:dynamic-require-with-variable",
+        "category": "scripts",
+        "severity": "medium",
+        "pattern": "Dynamic require with variable",
+        "file": "scripts/backonthread.py",
+        "line_start": 124,
+        "line_end": 124,
+        "snippet": "require(previous == stack[\"path\"], \"Checkpoint mismatch\")"
+      },
+      {
+        "id": "scripts:scripts/backonthread.py:126:dynamic-require-with-variable",
+        "category": "scripts",
+        "severity": "medium",
+        "pattern": "Dynamic require with variable",
+        "file": "scripts/backonthread.py",
+        "line_start": 126,
+        "line_end": 126,
+        "snippet": "require(data[\"components\"][use[\"id\"]][\"version\"] == use[\"version\"],"
+      },
+      {
+        "id": "scripts:scripts/backonthread.py:129:dynamic-require-with-variable",
+        "category": "scripts",
+        "severity": "medium",
+        "pattern": "Dynamic require with variable",
+        "file": "scripts/backonthread.py",
+        "line_start": 129,
+        "line_end": 129,
+        "snippet": "require(record[\"origin\"] in data[\"stacks\"], \"Unknown origin\")"
+      },
+      {
+        "id": "scripts:scripts/backonthread.py:130:dynamic-require-with-variable",
+        "category": "scripts",
+        "severity": "medium",
+        "pattern": "Dynamic require with variable",
+        "file": "scripts/backonthread.py",
+        "line_start": 130,
+        "line_end": 130,
+        "snippet": "require(record[\"file\"] in data[\"artifacts\"], \"Missing component artifact\")"
+      },
+      {
+        "id": "scripts:scripts/backonthread.py:131:dynamic-require-with-variable",
+        "category": "scripts",
+        "severity": "medium",
+        "pattern": "Dynamic require with variable",
+        "file": "scripts/backonthread.py",
+        "line_start": 131,
+        "line_end": 131,
+        "snippet": "require(record[\"sha256\"] == data[\"artifacts\"][record[\"file\"]], \"Component mismatch\")"
+      },
+      {
+        "id": "scripts:scripts/backonthread.py:132:dynamic-require-with-variable",
+        "category": "scripts",
+        "severity": "medium",
+        "pattern": "Dynamic require with variable",
+        "file": "scripts/backonthread.py",
+        "line_start": 132,
+        "line_end": 132,
+        "snippet": "require(all(isinstance(record[k], str) for k in"
+      },
+      {
+        "id": "scripts:scripts/backonthread.py:139:dynamic-require-with-variable",
+        "category": "scripts",
+        "severity": "medium",
+        "pattern": "Dynamic require with variable",
+        "file": "scripts/backonthread.py",
+        "line_start": 139,
+        "line_end": 139,
+        "snippet": "require(len(result) == len(pairs), \"Duplicate JSON field\")"
+      },
+      {
+        "id": "scripts:scripts/backonthread.py:144:dynamic-require-with-variable",
+        "category": "scripts",
+        "severity": "medium",
+        "pattern": "Dynamic require with variable",
+        "file": "scripts/backonthread.py",
+        "line_start": 144,
+        "line_end": 144,
+        "snippet": "require(path.is_file() and not path.is_symlink(), \"Missing or unsafe state file\")"
+      },
+      {
+        "id": "scripts:scripts/backonthread.py:162:dynamic-require-with-variable",
+        "category": "scripts",
+        "severity": "medium",
+        "pattern": "Dynamic require with variable",
+        "file": "scripts/backonthread.py",
+        "line_start": 162,
+        "line_end": 162,
+        "snippet": "require(target.resolve() == target and target.is_file(), \"Expected regular project file\")"
+      },
+      {
+        "id": "scripts:scripts/backonthread.py:223:dynamic-require-with-variable",
+        "category": "scripts",
+        "severity": "medium",
+        "pattern": "Dynamic require with variable",
+        "file": "scripts/backonthread.py",
+        "line_start": 223,
+        "line_end": 223,
+        "snippet": "require(digest(root, a.file) == data[\"artifacts\"][a.file], \"Digest mismatch\")"
+      },
+      {
+        "id": "scripts:scripts/backonthread.py:228:dynamic-require-with-variable",
+        "category": "scripts",
+        "severity": "medium",
+        "pattern": "Dynamic require with variable",
+        "file": "scripts/backonthread.py",
+        "line_start": 228,
+        "line_end": 228,
+        "snippet": "require(user, \"Provide --session or a stable session environment variable\")"
+      },
+      {
+        "id": "scripts:scripts/backonthread.py:233:dynamic-require-with-variable",
+        "category": "scripts",
+        "severity": "medium",
+        "pattern": "Dynamic require with variable",
+        "file": "scripts/backonthread.py",
+        "line_start": 233,
+        "line_end": 233,
+        "snippet": "require(op in (\"reopen\", \"archive\"), \"Use reopen for a completed child\")"
+      },
+      {
+        "id": "scripts:scripts/backonthread.py:237:dynamic-require-with-variable",
+        "category": "scripts",
+        "severity": "medium",
+        "pattern": "Dynamic require with variable",
+        "file": "scripts/backonthread.py",
+        "line_start": 237,
+        "line_end": 237,
+        "snippet": "require(key not in tasks and all(e.get(\"child\") != key for stack in stacks.values()"
+      },
+      {
+        "id": "scripts:scripts/backonthread.py:245:dynamic-require-with-variable",
+        "category": "scripts",
+        "severity": "medium",
+        "pattern": "Dynamic require with variable",
+        "file": "scripts/backonthread.py",
+        "line_start": 245,
+        "line_end": 245,
+        "snippet": "require(a.revision == len(s[\"history\"]), \"Stale revision. Resume first.\")"
+      },
+      {
+        "id": "scripts:scripts/backonthread.py:248:dynamic-require-with-variable",
+        "category": "scripts",
+        "severity": "medium",
+        "pattern": "Dynamic require with variable",
+        "file": "scripts/backonthread.py",
+        "line_start": 248,
+        "line_end": 248,
+        "snippet": "require(state in (\"completed\", \"archived\"), \"Expected completed or archived work\")"
+      },
+      {
+        "id": "scripts:scripts/backonthread.py:249:dynamic-require-with-variable",
+        "category": "scripts",
+        "severity": "medium",
+        "pattern": "Dynamic require with variable",
+        "file": "scripts/backonthread.py",
+        "line_start": 249,
+        "line_end": 249,
+        "snippet": "require(s[\"owner\"] in (None, user), \"Stack held by another session\")"
+      },
+      {
+        "id": "scripts:scripts/backonthread.py:250:dynamic-require-with-variable",
+        "category": "scripts",
+        "severity": "medium",
+        "pattern": "Dynamic require with variable",
+        "file": "scripts/backonthread.py",
+        "line_start": 250,
+        "line_end": 250,
+        "snippet": "require(not any(other is not s and other[\"owner\"] == user for other in stacks.values()),"
+      },
+      {
+        "id": "scripts:scripts/backonthread.py:253:dynamic-require-with-variable",
+        "category": "scripts",
+        "severity": "medium",
+        "pattern": "Dynamic require with variable",
+        "file": "scripts/backonthread.py",
+        "line_start": 253,
+        "line_end": 253,
+        "snippet": "require(s.get(\"lifecycle\") not in (\"completed\", \"archived\")"
+      },
+      {
+        "id": "scripts:scripts/backonthread.py:262:dynamic-require-with-variable",
+        "category": "scripts",
+        "severity": "medium",
+        "pattern": "Dynamic require with variable",
+        "file": "scripts/backonthread.py",
+        "line_start": 262,
+        "line_end": 262,
+        "snippet": "require(state != \"archived\", \"Already archived\")"
+      },
+      {
+        "id": "scripts:scripts/backonthread.py:264:dynamic-require-with-variable",
+        "category": "scripts",
+        "severity": "medium",
+        "pattern": "Dynamic require with variable",
+        "file": "scripts/backonthread.py",
+        "line_start": 264,
+        "line_end": 264,
+        "snippet": "require(s[\"owner\"] in (None, user), \"Parent held by another session\")"
+      },
+      {
+        "id": "scripts:scripts/backonthread.py:266:dynamic-require-with-variable",
+        "category": "scripts",
+        "severity": "medium",
+        "pattern": "Dynamic require with variable",
+        "file": "scripts/backonthread.py",
+        "line_start": 266,
+        "line_end": 266,
+        "snippet": "require(key != \"main\" and not s[\"owner\"] and len(path) == 1,"
+      },
+      {
+        "id": "scripts:scripts/backonthread.py:272:dynamic-require-with-variable",
+        "category": "scripts",
+        "severity": "medium",
+        "pattern": "Dynamic require with variable",
+        "file": "scripts/backonthread.py",
+        "line_start": 272,
+        "line_end": 272,
+        "snippet": "require(s[\"owner\"] and s[\"owner\"] != user, \"Expected another owner\")"
+      },
+      {
+        "id": "scripts:scripts/backonthread.py:275:dynamic-require-with-variable",
+        "category": "scripts",
+        "severity": "medium",
+        "pattern": "Dynamic require with variable",
+        "file": "scripts/backonthread.py",
+        "line_start": 275,
+        "line_end": 275,
+        "snippet": "require(not s[\"owner\"], \"Already controlled\")"
+      },
+      {
+        "id": "scripts:scripts/backonthread.py:278:dynamic-require-with-variable",
+        "category": "scripts",
+        "severity": "medium",
+        "pattern": "Dynamic require with variable",
+        "file": "scripts/backonthread.py",
+        "line_start": 278,
+        "line_end": 278,
+        "snippet": "require(s[\"owner\"] == user, \"Session does not control this stack\")"
+      },
+      {
+        "id": "scripts:scripts/backonthread.py:301:dynamic-require-with-variable",
+        "category": "scripts",
+        "severity": "medium",
+        "pattern": "Dynamic require with variable",
+        "file": "scripts/backonthread.py",
+        "line_start": 301,
+        "line_end": 301,
+        "snippet": "require(len(path) > 1, \"Already at root\")"
+      },
+      {
+        "id": "scripts:scripts/backonthread.py:307:dynamic-require-with-variable",
+        "category": "scripts",
+        "severity": "medium",
+        "pattern": "Dynamic require with variable",
+        "file": "scripts/backonthread.py",
+        "line_start": 307,
+        "line_end": 307,
+        "snippet": "require(files.get(a.file, sha) == sha, \"Use a new path for changed content\")"
+      },
+      {
+        "id": "scripts:scripts/backonthread.py:311:dynamic-require-with-variable",
+        "category": "scripts",
+        "severity": "medium",
+        "pattern": "Dynamic require with variable",
+        "file": "scripts/backonthread.py",
+        "line_start": 311,
+        "line_end": 311,
+        "snippet": "require(a.id not in data[\"components\"], \"Component exists\")"
+      },
+      {
+        "id": "scripts:scripts/backonthread.py:318:dynamic-require-with-variable",
+        "category": "scripts",
+        "severity": "medium",
+        "pattern": "Dynamic require with variable",
+        "file": "scripts/backonthread.py",
+        "line_start": 318,
+        "line_end": 318,
+        "snippet": "require(digest(root, record[\"file\"]) == record[\"sha256\"], \"Component changed\")"
+      },
+      {
+        "id": "scripts:scripts/backonthread.py:900:dynamic-require-with-variable",
+        "category": "scripts",
+        "severity": "medium",
+        "pattern": "Dynamic require with variable",
+        "file": "scripts/backonthread.py",
+        "line_start": 900,
+        "line_end": 900,
+        "snippet": "require(args.session.strip(), \"Empty explicit session\")"
+      },
+      {
+        "id": "scripts:scripts/backonthread.py:904:dynamic-require-with-variable",
+        "category": "scripts",
+        "severity": "medium",
+        "pattern": "Dynamic require with variable",
+        "file": "scripts/backonthread.py",
+        "line_start": 904,
+        "line_end": 904,
+        "snippet": "require(value.strip(), \"Selected session source is unavailable\")"
+      },
+      {
+        "id": "scripts:scripts/backonthread.py:912:dynamic-require-with-variable",
+        "category": "scripts",
+        "severity": "medium",
+        "pattern": "Dynamic require with variable",
+        "file": "scripts/backonthread.py",
+        "line_start": 912,
+        "line_end": 912,
+        "snippet": "require(len(values) <= 1,"
+      },
+      {
+        "id": "scripts:scripts/backonthread.py:968:dynamic-require-with-variable",
+        "category": "scripts",
+        "severity": "medium",
+        "pattern": "Dynamic require with variable",
+        "file": "scripts/backonthread.py",
+        "line_start": 968,
+        "line_end": 968,
+        "snippet": "require(a.session, \"Provide a session for storage changes and backups\")"
+      },
+      {
+        "id": "scripts:scripts/backonthread.py:980:dynamic-require-with-variable",
+        "category": "scripts",
+        "severity": "medium",
+        "pattern": "Dynamic require with variable",
+        "file": "scripts/backonthread.py",
+        "line_start": 980,
+        "line_end": 980,
+        "snippet": "require(matches, \"No enrolled project matches. Check registry or use an explicit --root with boot.\")"
+      },
+      {
+        "id": "scripts:scripts/backonthread.py:981:dynamic-require-with-variable",
+        "category": "scripts",
+        "severity": "medium",
+        "pattern": "Dynamic require with variable",
+        "file": "scripts/backonthread.py",
+        "line_start": 981,
+        "line_end": 981,
+        "snippet": "require(len(matches) == 1, \"Ambiguous project. Check registry and use a unique project ID.\")"
+      },
+      {
+        "id": "scripts:scripts/backonthread.py:986:dynamic-require-with-variable",
+        "category": "scripts",
+        "severity": "medium",
+        "pattern": "Dynamic require with variable",
+        "file": "scripts/backonthread.py",
+        "line_start": 986,
+        "line_end": 986,
+        "snippet": "require(path.resolve(strict=True) == path and"
+      },
+      {
+        "id": "scripts:scripts/backonthread.py:1030:dynamic-require-with-variable",
+        "category": "scripts",
+        "severity": "medium",
+        "pattern": "Dynamic require with variable",
+        "file": "scripts/backonthread.py",
+        "line_start": 1030,
+        "line_end": 1030,
+        "snippet": "require(not a.visibility, \"Use interactive filters in HTML\")"
+      },
+      {
+        "id": "scripts:scripts/backonthread.py:1039:dynamic-require-with-variable",
+        "category": "scripts",
+        "severity": "medium",
+        "pattern": "Dynamic require with variable",
+        "file": "scripts/backonthread.py",
+        "line_start": 1039,
+        "line_end": 1039,
+        "snippet": "require(not folder.is_symlink() and not path.is_symlink(), \"Unsafe state location\")"
+      },
+      {
+        "id": "scripts:scripts/backonthread.py:1040:dynamic-require-with-variable",
+        "category": "scripts",
+        "severity": "medium",
+        "pattern": "Dynamic require with variable",
+        "file": "scripts/backonthread.py",
+        "line_start": 1040,
+        "line_end": 1040,
+        "snippet": "require(all(v.strip() for k, v in vars(a).items()"
+      },
+      {
+        "id": "scripts:scripts/backonthread.py:1044:dynamic-require-with-variable",
+        "category": "scripts",
+        "severity": "medium",
+        "pattern": "Dynamic require with variable",
+        "file": "scripts/backonthread.py",
+        "line_start": 1044,
+        "line_end": 1044,
+        "snippet": "require(user, \"Provide a session\")"
+      },
+      {
+        "id": "scripts:scripts/backonthread.py:1045:dynamic-require-with-variable",
+        "category": "scripts",
+        "severity": "medium",
+        "pattern": "Dynamic require with variable",
+        "file": "scripts/backonthread.py",
+        "line_start": 1045,
+        "line_end": 1045,
+        "snippet": "require(not (root / \".tasktrail\").exists() and not (root / \".tasktrail\").is_symlink(),"
+      },
+      {
+        "id": "scripts:scripts/backonthread.py:1049:dynamic-require-with-variable",
+        "category": "scripts",
+        "severity": "medium",
+        "pattern": "Dynamic require with variable",
+        "file": "scripts/backonthread.py",
+        "line_start": 1049,
+        "line_end": 1049,
+        "snippet": "require(folder.is_dir(), \"No project here. Ask your agent to set up BackOnThread here\")"
+      },
+      {
+        "id": "scripts:scripts/backonthread.py:1052:dynamic-require-with-variable",
+        "category": "scripts",
+        "severity": "medium",
+        "pattern": "Dynamic require with variable",
+        "file": "scripts/backonthread.py",
+        "line_start": 1052,
+        "line_end": 1052,
+        "snippet": "require(not path.exists(), \"Already initialized\")"
+      },
+      {
+        "id": "external_commands:scripts/backonthread.py:359:ruby-shell-backtick-execution",
+        "category": "external_commands",
+        "severity": "medium",
+        "pattern": "Ruby/shell backtick execution",
+        "file": "scripts/backonthread.py",
+        "line_start": 359,
+        "line_end": 708,
+        "snippet": "text = re.sub(r'\\[([^]]+)\\]\\([^)]+\\)', r'\\1', text).replace('`', '')"
+      },
+      {
+        "id": "external_commands:scripts/backonthread.py:717:ruby-shell-backtick-execution",
+        "category": "external_commands",
+        "severity": "medium",
+        "pattern": "Ruby/shell backtick execution",
+        "file": "scripts/backonthread.py",
+        "line_start": 717,
+        "line_end": 717,
+        "snippet": "lines.append(\"  `\" + example + \"`\")"
+      },
+      {
+        "id": "env_access:scripts/backonthread.py:903:python-getenv-function",
+        "category": "env_access",
+        "severity": "low",
+        "pattern": "Python getenv function",
+        "file": "scripts/backonthread.py",
+        "line_start": 903,
+        "line_end": 903,
+        "snippet": "value = os.getenv(SESSION_SOURCES[args.session_source], \"\")"
+      },
+      {
+        "id": "env_access:scripts/backonthread.py:911:python-getenv-function",
+        "category": "env_access",
+        "severity": "low",
+        "pattern": "Python getenv function",
+        "file": "scripts/backonthread.py",
+        "line_start": 911,
+        "line_end": 911,
+        "snippet": "if (value := os.getenv(key, \"\")).strip()}"
+      },
+      {
+        "id": "env_access:scripts/backonthread.py:903:getenv-function-call",
+        "category": "env_access",
+        "severity": "low",
+        "pattern": "getenv function call",
+        "file": "scripts/backonthread.py",
+        "line_start": 903,
+        "line_end": 903,
+        "snippet": "value = os.getenv(SESSION_SOURCES[args.session_source], \"\")"
+      },
+      {
+        "id": "env_access:scripts/backonthread.py:911:getenv-function-call",
+        "category": "env_access",
+        "severity": "low",
+        "pattern": "getenv function call",
+        "file": "scripts/backonthread.py",
+        "line_start": 911,
+        "line_end": 911,
+        "snippet": "if (value := os.getenv(key, \"\")).strip()}"
+      },
+      {
+        "id": "obfuscation:scripts/backonthread.py:769:unicode-escape-sequence",
+        "category": "obfuscation",
+        "severity": "low",
+        "pattern": "Unicode escape sequence",
+        "file": "scripts/backonthread.py",
+        "line_start": 769,
+        "line_end": 769,
+        "snippet": "return \"JSON.parse(\" + json.dumps(json.dumps(value)).replace(\"<\", \"\\\\u003c\") + \")\""
+      },
+      {
+        "id": "sensitive:scripts/backonthread.py:118:certificate-key-files",
+        "category": "sensitive",
+        "severity": "high",
+        "pattern": "Certificate/key files",
+        "file": "scripts/backonthread.py",
+        "line_start": 118,
+        "line_end": 118,
+        "snippet": "require(action in FIELDS.keys() - READS - {\"init\", \"new\"} and path == previous,"
+      },
+      {
+        "id": "blocker:scripts/backonthread.py:47:system-reconnaissance",
+        "category": "blocker",
+        "severity": "low",
+        "pattern": "System reconnaissance",
+        "file": "scripts/backonthread.py",
+        "line_start": 47,
+        "line_end": 47,
+        "snippet": "for k in (\"goal\", \"done_when\", \"next\")), \"Invalid task\")"
+      },
+      {
+        "id": "blocker:scripts/backonthread.py:89:system-reconnaissance",
+        "category": "blocker",
+        "severity": "low",
+        "pattern": "System reconnaissance",
+        "file": "scripts/backonthread.py",
+        "line_start": 89,
+        "line_end": 89,
+        "snippet": "require(re.fullmatch(\"[0-9a-f]{64}\", sha), \"Invalid artifact digest\")"
+      },
+      {
+        "id": "blocker:scripts/backonthread.py:94:system-reconnaissance",
+        "category": "blocker",
+        "severity": "low",
+        "pattern": "System reconnaissance",
+        "file": "scripts/backonthread.py",
+        "line_start": 94,
+        "line_end": 94,
+        "snippet": "require(re.fullmatch(\"[0-9a-f]{64}\", owner), \"Invalid controller\")"
+      },
+      {
+        "id": "blocker:scripts/backonthread.py:104:system-reconnaissance",
+        "category": "blocker",
+        "severity": "low",
+        "pattern": "System reconnaissance",
+        "file": "scripts/backonthread.py",
+        "line_start": 104,
+        "line_end": 104,
+        "snippet": "and type(event[\"timestamp\"]) is int, \"Invalid history\")"
+      },
+      {
+        "id": "blocker:scripts/backonthread.py:108:system-reconnaissance",
+        "category": "blocker",
+        "severity": "low",
+        "pattern": "System reconnaissance",
+        "file": "scripts/backonthread.py",
+        "line_start": 108,
+        "line_end": 108,
+        "snippet": "require(path[:-1] == previous, \"Invalid child path\")"
+      },
+      {
+        "id": "blocker:scripts/backonthread.py:110:system-reconnaissance",
+        "category": "blocker",
+        "severity": "low",
+        "pattern": "System reconnaissance",
+        "file": "scripts/backonthread.py",
+        "line_start": 110,
+        "line_end": 110,
+        "snippet": "require(path == previous + [event[\"restored\"]], \"Invalid restored path\")"
+      },
+      {
+        "id": "blocker:scripts/backonthread.py:113:system-reconnaissance",
+        "category": "blocker",
+        "severity": "low",
+        "pattern": "System reconnaissance",
+        "file": "scripts/backonthread.py",
+        "line_start": 113,
+        "line_end": 113,
+        "snippet": "\"Invalid return point\")"
+      },
+      {
+        "id": "blocker:scripts/backonthread.py:134:system-reconnaissance",
+        "category": "blocker",
+        "severity": "low",
+        "pattern": "System reconnaissance",
+        "file": "scripts/backonthread.py",
+        "line_start": 134,
+        "line_end": 134,
+        "snippet": "\"Invalid component metadata\")"
+      },
+      {
+        "id": "blocker:scripts/backonthread.py:311:system-reconnaissance",
+        "category": "blocker",
+        "severity": "low",
+        "pattern": "System reconnaissance",
+        "file": "scripts/backonthread.py",
+        "line_start": 311,
+        "line_end": 311,
+        "snippet": "require(a.id not in data[\"components\"], \"Component exists\")"
+      },
+      {
+        "id": "blocker:scripts/backonthread.py:315:system-reconnaissance",
+        "category": "blocker",
+        "severity": "low",
+        "pattern": "System reconnaissance",
+        "file": "scripts/backonthread.py",
+        "line_start": 315,
+        "line_end": 316,
+        "snippet": "note = a.id"
+      },
+      {
+        "id": "blocker:scripts/backonthread.py:320:system-reconnaissance",
+        "category": "blocker",
+        "severity": "low",
+        "pattern": "System reconnaissance",
+        "file": "scripts/backonthread.py",
+        "line_start": 320,
+        "line_end": 321,
+        "snippet": "note = a.id"
+      },
+      {
+        "id": "blocker:scripts/backonthread.py:343:system-reconnaissance",
+        "category": "blocker",
+        "severity": "low",
+        "pattern": "System reconnaissance",
+        "file": "scripts/backonthread.py",
+        "line_start": 343,
+        "line_end": 343,
+        "snippet": "\"register\": \"id file version purpose usage\", \"find\": \"\", \"use\": \"id\","
+      },
+      {
+        "id": "blocker:scripts/backonthread.py:395:system-reconnaissance",
+        "category": "blocker",
+        "severity": "low",
+        "pattern": "System reconnaissance",
+        "file": "scripts/backonthread.py",
+        "line_start": 395,
+        "line_end": 395,
+        "snippet": "yield \"Invalid project list\", None"
+      },
+      {
+        "id": "blocker:scripts/runtime/hooks.py:55:network-reconnaissance",
+        "category": "blocker",
+        "severity": "low",
+        "pattern": "Network reconnaissance",
+        "file": "scripts/runtime/hooks.py",
+        "line_start": 55,
+        "line_end": 55,
+        "snippet": "f'BACKONTHREAD_SESSION={session} and pass --session-source hook before the operation. Never save or "
+      },
+      {
+        "id": "network:scripts/runtime/store.py:85:fetch-api-call",
+        "category": "network",
+        "severity": "low",
+        "pattern": "Fetch API call",
+        "file": "scripts/runtime/store.py",
+        "line_start": 85,
+        "line_end": 85,
+        "snippet": "def fetch(self, root, key):"
+      },
+      {
+        "id": "network:scripts/runtime/store.py:99:fetch-api-call",
+        "category": "network",
+        "severity": "low",
+        "pattern": "Fetch API call",
+        "file": "scripts/runtime/store.py",
+        "line_start": 99,
+        "line_end": 99,
+        "snippet": "return tx.fetch(path.parent.parent, ref['backonthread_sqlite_v1'])"
+      },
+      {
+        "id": "network:scripts/runtime/store.py:106:fetch-api-call",
+        "category": "network",
+        "severity": "low",
+        "pattern": "Fetch API call",
+        "file": "scripts/runtime/store.py",
+        "line_start": 106,
+        "line_end": 106,
+        "snippet": "tx.fetch(path.parent.parent, key)"
+      },
+      {
+        "id": "network:scripts/runtime/store.py:131:fetch-api-call",
+        "category": "network",
+        "severity": "low",
+        "pattern": "Fetch API call",
+        "file": "scripts/runtime/store.py",
+        "line_start": 131,
+        "line_end": 131,
+        "snippet": "if json.loads(tx.fetch(root, key)) != data:"
+      },
+      {
+        "id": "filesystem:scripts/runtime/store.py:8:temp-file-creation",
+        "category": "filesystem",
+        "severity": "low",
+        "pattern": "Temp file creation",
+        "file": "scripts/runtime/store.py",
+        "line_start": 8,
+        "line_end": 8,
+        "snippet": "import tempfile"
+      },
+      {
+        "id": "filesystem:scripts/runtime/store.py:16:temp-file-creation",
+        "category": "filesystem",
+        "severity": "low",
+        "pattern": "Temp file creation",
+        "file": "scripts/runtime/store.py",
+        "line_start": 16,
+        "line_end": 16,
+        "snippet": "with tempfile.NamedTemporaryFile(dir=path.parent, mode='w', delete=False) as stream:"
+      },
+      {
+        "id": "filesystem:scripts/runtime/store.py:143:temp-file-creation",
+        "category": "filesystem",
+        "severity": "low",
+        "pattern": "Temp file creation",
+        "file": "scripts/runtime/store.py",
+        "line_start": 143,
+        "line_end": 143,
+        "snippet": "with Registry().transaction() as tx, tempfile.TemporaryDirectory(dir=target.parent) as folder:"
+      },
+      {
+        "id": "filesystem:scripts/runtime/store.py:155:hard-link-creation",
+        "category": "filesystem",
+        "severity": "medium",
+        "pattern": "Hard link creation",
+        "file": "scripts/runtime/store.py",
+        "line_start": 155,
+        "line_end": 155,
+        "snippet": "os.link(dest, target)"
+      },
+      {
+        "id": "env_access:scripts/runtime/store.py:11:python-getenv-function",
+        "category": "env_access",
+        "severity": "low",
+        "pattern": "Python getenv function",
+        "file": "scripts/runtime/store.py",
+        "line_start": 11,
+        "line_end": 11,
+        "snippet": "HOME = Path(os.getenv('BACKONTHREAD_HOME') or Path.home()/'.local/state/backonthread').expanduser()."
+      },
+      {
+        "id": "env_access:scripts/runtime/store.py:11:getenv-function-call",
+        "category": "env_access",
+        "severity": "low",
+        "pattern": "getenv function call",
+        "file": "scripts/runtime/store.py",
+        "line_start": 11,
+        "line_end": 11,
+        "snippet": "HOME = Path(os.getenv('BACKONTHREAD_HOME') or Path.home()/'.local/state/backonthread').expanduser()."
+      },
+      {
+        "id": "sensitive:scripts/runtime/store.py:12:sqlite-database-file",
+        "category": "sensitive",
+        "severity": "medium",
+        "pattern": "SQLite database file",
+        "file": "scripts/runtime/store.py",
+        "line_start": 12,
+        "line_end": 12,
+        "snippet": "DB = HOME/'registry.db'"
+      },
+      {
+        "id": "sensitive:scripts/runtime/store.py:144:sqlite-database-file",
+        "category": "sensitive",
+        "severity": "medium",
+        "pattern": "SQLite database file",
+        "file": "scripts/runtime/store.py",
+        "line_start": 144,
+        "line_end": 144,
+        "snippet": "dest = Path(folder)/'backup.db'"
+      },
+      {
+        "id": "blocker:scripts/runtime/store.py:9:system-reconnaissance",
+        "category": "blocker",
+        "severity": "low",
+        "pattern": "System reconnaissance",
+        "file": "scripts/runtime/store.py",
+        "line_start": 9,
+        "line_end": 11,
+        "snippet": "import uuid"
+      },
+      {
+        "id": "blocker:scripts/runtime/store.py:34:system-reconnaissance",
+        "category": "blocker",
+        "severity": "low",
+        "pattern": "System reconnaissance",
+        "file": "scripts/runtime/store.py",
+        "line_start": 34,
+        "line_end": 34,
+        "snippet": "if not expected or info.st_uid != os.geteuid() or info.st_mode & 0o077:"
+      },
+      {
+        "id": "blocker:scripts/runtime/store.py:60:system-reconnaissance",
+        "category": "blocker",
+        "severity": "low",
+        "pattern": "System reconnaissance",
+        "file": "scripts/runtime/store.py",
+        "line_start": 60,
+        "line_end": 60,
+        "snippet": "'(id TEXT PRIMARY KEY, root TEXT UNIQUE NOT NULL, state TEXT NOT NULL)')"
+      },
+      {
+        "id": "blocker:scripts/runtime/store.py:111:system-reconnaissance",
+        "category": "blocker",
+        "severity": "low",
+        "pattern": "System reconnaissance",
+        "file": "scripts/runtime/store.py",
+        "line_start": 111,
+        "line_end": 111,
+        "snippet": "\"\"\"The caller holds the project lock. Old clients reject a pointer as invalid state.\"\"\""
+      },
+      {
+        "id": "external_commands:SKILL.md:31:ruby-shell-backtick-execution",
+        "category": "external_commands",
+        "severity": "medium",
+        "pattern": "Ruby/shell backtick execution",
+        "file": "SKILL.md",
+        "line_start": 31,
+        "line_end": 31,
+        "snippet": "For an explicit NEW in an initialized project, use the bundled helper with `--stack KEY new GOAL DON"
+      },
+      {
+        "id": "external_commands:SKILL.md:38:ruby-shell-backtick-execution",
+        "category": "external_commands",
+        "severity": "medium",
+        "pattern": "Ruby/shell backtick execution",
+        "file": "SKILL.md",
+        "line_start": 38,
+        "line_end": 38,
+        "snippet": "- Resolve the skill directory from this SKILL.md. In Claude Code the plugin location is `${CLAUDE_PL"
+      },
+      {
+        "id": "external_commands:SKILL.md:39:ruby-shell-backtick-execution",
+        "category": "external_commands",
+        "severity": "medium",
+        "pattern": "Ruby/shell backtick execution",
+        "file": "SKILL.md",
+        "line_start": 39,
+        "line_end": 39,
+        "snippet": "- Throughout these instructions, **run** means invoke `python3 -I \"<skill directory>/scripts/backont"
+      },
+      {
+        "id": "external_commands:SKILL.md:40:ruby-shell-backtick-execution",
+        "category": "external_commands",
+        "severity": "medium",
+        "pattern": "Ruby/shell backtick execution",
+        "file": "SKILL.md",
+        "line_start": 40,
+        "line_end": 40,
+        "snippet": "- In Google Antigravity and GitHub Copilot use this chat’s startup `BACKONTHREAD_SESSION` prefix and"
+      },
+      {
+        "id": "external_commands:SKILL.md:41:ruby-shell-backtick-execution",
+        "category": "external_commands",
+        "severity": "medium",
+        "pattern": "Ruby/shell backtick execution",
+        "file": "SKILL.md",
+        "line_start": 41,
+        "line_end": 41,
+        "snippet": "- In Codex pass `--session-source codex` for CODEX_THREAD_ID. In Claude Code pass `--session-source "
+      },
+      {
+        "id": "external_commands:SKILL.md:42:ruby-shell-backtick-execution",
+        "category": "external_commands",
+        "severity": "medium",
+        "pattern": "Ruby/shell backtick execution",
+        "file": "SKILL.md",
+        "line_start": 42,
+        "line_end": 42,
+        "snippet": "- For ongoing work run read-only `boot` in the current project, including after a startup signal. Sa"
+      },
+      {
+        "id": "external_commands:SKILL.md:44:ruby-shell-backtick-execution",
+        "category": "external_commands",
+        "severity": "medium",
+        "pattern": "Ruby/shell backtick execution",
+        "file": "SKILL.md",
+        "line_start": 44,
+        "line_end": 44,
+        "snippet": "When the user asks to check another project, run `lookup NAME` for that enrolled project. Use `regis"
+      },
+      {
+        "id": "external_commands:SKILL.md:50:ruby-shell-backtick-execution",
+        "category": "external_commands",
+        "severity": "medium",
+        "pattern": "Ruby/shell backtick execution",
+        "file": "SKILL.md",
+        "line_start": 50,
+        "line_end": 50,
+        "snippet": "Match full view requests case-insensitively, including STACK ALL. Run `view NAME --format inline` fr"
+      },
+      {
+        "id": "external_commands:SKILL.md:65:ruby-shell-backtick-execution",
+        "category": "external_commands",
+        "severity": "medium",
+        "pattern": "Ruby/shell backtick execution",
+        "file": "SKILL.md",
+        "line_start": 65,
+        "line_end": 65,
+        "snippet": "Follow [project tracking](references/tracking.md) when planning, working through milestones or recor"
+      },
+      {
+        "id": "network:SKILL.md:63:python-http-libraries",
+        "category": "network",
+        "severity": "low",
+        "pattern": "Python HTTP libraries",
+        "file": "SKILL.md",
+        "line_start": 63,
+        "line_end": 63,
+        "snippet": "Use [the action reference](references/actions.md) for explicit DONE, REOPEN or ARCHIVE requests. Rea"
+      },
+      {
+        "id": "blocker:views/artifacts.html:7:system-reconnaissance",
+        "category": "blocker",
+        "severity": "low",
+        "pattern": "System reconnaissance",
+        "file": "views/artifacts.html",
+        "line_start": 7,
+        "line_end": 7,
+        "snippet": "#artifact-preview details{border-top:1px solid var(--edge)}"
+      },
+      {
+        "id": "sensitive:views/artifacts.js:6:certificate-key-files",
+        "category": "sensitive",
+        "severity": "high",
+        "pattern": "Certificate/key files",
+        "file": "views/artifacts.js",
+        "line_start": 6,
+        "line_end": 6,
+        "snippet": "const initial=Object.values(data)[0]?.[0]?.key"
+      },
+      {
+        "id": "sensitive:views/artifacts.js:9:certificate-key-files",
+        "category": "sensitive",
+        "severity": "high",
+        "pattern": "Certificate/key files",
+        "file": "views/artifacts.js",
+        "line_start": 9,
+        "line_end": 9,
+        "snippet": "for(const project of Object.keys(data))pick.append(new Option(project,project))"
+      },
+      {
+        "id": "sensitive:views/artifacts.js:33:certificate-key-files",
+        "category": "sensitive",
+        "severity": "high",
+        "pattern": "Certificate/key files",
+        "file": "views/artifacts.js",
+        "line_start": 33,
+        "line_end": 33,
+        "snippet": "d.open=opened.has(a.key)"
+      },
+      {
+        "id": "sensitive:views/artifacts.js:34:certificate-key-files",
+        "category": "sensitive",
+        "severity": "high",
+        "pattern": "Certificate/key files",
+        "file": "views/artifacts.js",
+        "line_start": 34,
+        "line_end": 34,
+        "snippet": "s.onclick=()=>{if(d.open)opened.delete(a.key);else opened.add(a.key);save()}"
+      },
+      {
+        "id": "blocker:views/compact.html:9:system-reconnaissance",
+        "category": "blocker",
+        "severity": "low",
+        "pattern": "System reconnaissance",
+        "file": "views/compact.html",
+        "line_start": 9,
+        "line_end": 9,
+        "snippet": "#stack-demo .rail{margin-left:5px;padding-left:19px;border-left:1px solid var(--edge)}"
+      },
+      {
+        "id": "sensitive:views/compact.js:6:certificate-key-files",
+        "category": "sensitive",
+        "severity": "high",
+        "pattern": "Certificate/key files",
+        "file": "views/compact.js",
+        "line_start": 6,
+        "line_end": 6,
+        "snippet": "const keys=Object.keys(data).filter(k=>data[k].access!=='Unassigned'||data[k].lifecycle)"
+      },
+      {
+        "id": "blocker:views/components.html:6:system-reconnaissance",
+        "category": "blocker",
+        "severity": "low",
+        "pattern": "System reconnaissance",
+        "file": "views/components.html",
+        "line_start": 6,
+        "line_end": 6,
+        "snippet": "#catalog-demo details+details{border-top:1px solid var(--edge)}"
+      },
+      {
+        "id": "blocker:views/help.html:2:system-reconnaissance",
+        "category": "blocker",
+        "severity": "low",
+        "pattern": "System reconnaissance",
+        "file": "views/help.html",
+        "line_start": 2,
+        "line_end": 2,
+        "snippet": "#collab-help nav{display:flex;align-items:baseline;flex-wrap:wrap;gap:0 18px;margin:0 var(--pad);bor"
+      },
+      {
+        "id": "blocker:views/help.html:3:system-reconnaissance",
+        "category": "blocker",
+        "severity": "low",
+        "pattern": "System reconnaissance",
+        "file": "views/help.html",
+        "line_start": 3,
+        "line_end": 3,
+        "snippet": "#collab-help nav button{appearance:none;background:transparent;box-shadow:none;border:0;border-radiu"
+      },
+      {
+        "id": "blocker:views/help.html:8:system-reconnaissance",
+        "category": "blocker",
+        "severity": "low",
+        "pattern": "System reconnaissance",
+        "file": "views/help.html",
+        "line_start": 8,
+        "line_end": 8,
+        "snippet": "#collab-help details+details{border-top:1px solid var(--edge)}"
+      },
+      {
+        "id": "blocker:views/help.html:11:system-reconnaissance",
+        "category": "blocker",
+        "severity": "low",
+        "pattern": "System reconnaissance",
+        "file": "views/help.html",
+        "line_start": 11,
+        "line_end": 11,
+        "snippet": "#collab-help summary::after{content:'';width:6px;height:6px;border-right:1.5px solid var(--leaf);bor"
+      },
+      {
+        "id": "sensitive:views/history.js:5:certificate-key-files",
+        "category": "sensitive",
+        "severity": "high",
+        "pattern": "Certificate/key files",
+        "file": "views/history.js",
+        "line_start": 5,
+        "line_end": 5,
+        "snippet": "for(const k of Object.keys(data))pick.append(new Option(k,k))"
+      },
+      {
+        "id": "blocker:views/projects.html:14:system-reconnaissance",
+        "category": "blocker",
+        "severity": "low",
+        "pattern": "System reconnaissance",
+        "file": "views/projects.html",
+        "line_start": 14,
+        "line_end": 14,
+        "snippet": "#project-map nav button{padding:5px 9px;white-space:nowrap;border:1px solid var(--edge);color:var(--"
+      },
+      {
+        "id": "blocker:views/projects.html:18:system-reconnaissance",
+        "category": "blocker",
+        "severity": "low",
+        "pattern": "System reconnaissance",
+        "file": "views/projects.html",
+        "line_start": 18,
+        "line_end": 18,
+        "snippet": "#project-map aside{padding:12px var(--pad);border-top:1px solid var(--edge)}"
+      },
+      {
+        "id": "blocker:views/review.html:6:system-reconnaissance",
+        "category": "blocker",
+        "severity": "low",
+        "pattern": "System reconnaissance",
+        "file": "views/review.html",
+        "line_start": 6,
+        "line_end": 6,
+        "snippet": "#collab-review details {border-top:1px solid var(--edge)}"
+      },
+      {
+        "id": "blocker:views/roadmap.html:11:system-reconnaissance",
+        "category": "blocker",
+        "severity": "low",
+        "pattern": "System reconnaissance",
+        "file": "views/roadmap.html",
+        "line_start": 11,
+        "line_end": 11,
+        "snippet": "#road-preview details{border-top:1px solid var(--edge)}"
+      },
+      {
+        "id": "blocker:views/shared/theme.css:16:system-reconnaissance",
+        "category": "blocker",
+        "severity": "low",
+        "pattern": "System reconnaissance",
+        "file": "views/shared/theme.css",
+        "line_start": 16,
+        "line_end": 16,
+        "snippet": "border: 1px solid var(--edge);"
+      },
+      {
+        "id": "blocker:views/shared/theme.css:41:system-reconnaissance",
+        "category": "blocker",
+        "severity": "low",
+        "pattern": "System reconnaissance",
+        "file": "views/shared/theme.css",
+        "line_start": 41,
+        "line_end": 41,
+        "snippet": "content:\"\";position:absolute;left:10px;top:19px;bottom:-17px;border-left:1px solid var(--edge);"
+      },
+      {
+        "id": "blocker:views/shared/theme.css:53:system-reconnaissance",
+        "category": "blocker",
+        "severity": "low",
+        "pattern": "System reconnaissance",
+        "file": "views/shared/theme.css",
+        "line_start": 53,
+        "line_end": 53,
+        "snippet": ".collab-view summary:focus-visible {outline:2px solid var(--leaf);outline-offset:-2px}"
+      },
+      {
+        "id": "blocker:views/shared/theme.css:70:system-reconnaissance",
+        "category": "blocker",
+        "severity": "low",
+        "pattern": "System reconnaissance",
+        "file": "views/shared/theme.css",
+        "line_start": 70,
+        "line_end": 70,
+        "snippet": ".collab-view header :is(select,input) {border:1px solid var(--edge);background:var(--paper)}"
+      },
+      {
+        "id": "blocker:views/shared/theme.css:74:system-reconnaissance",
+        "category": "blocker",
+        "severity": "low",
+        "pattern": "System reconnaissance",
+        "file": "views/shared/theme.css",
+        "line_start": 74,
+        "line_end": 74,
+        "snippet": ".collab-view :is(button,select,input):focus-visible {outline:2px solid var(--leaf);outline-offset:-2"
+      },
+      {
+        "id": "blocker:views/shared/theme.css:75:system-reconnaissance",
+        "category": "blocker",
+        "severity": "low",
+        "pattern": "System reconnaissance",
+        "file": "views/shared/theme.css",
+        "line_start": 75,
+        "line_end": 75,
+        "snippet": ".collab-view footer {border-top:1px solid var(--edge);padding:10px var(--pad);display:flex;align-ite"
+      },
+      {
+        "id": "blocker:views/shared/theme.css:97:system-reconnaissance",
+        "category": "blocker",
+        "severity": "low",
+        "pattern": "System reconnaissance",
+        "file": "views/shared/theme.css",
+        "line_start": 97,
+        "line_end": 97,
+        "snippet": "box-sizing:border-box;border:1px solid var(--leaf);background:var(--tint);"
+      },
+      {
+        "id": "blocker:views/shared/theme.css:101:system-reconnaissance",
+        "category": "blocker",
+        "severity": "low",
+        "pattern": "System reconnaissance",
+        "file": "views/shared/theme.css",
+        "line_start": 101,
+        "line_end": 101,
+        "snippet": ".collab-view .checkpoints li + li {border-top:1px solid var(--edge)}"
+      },
+      {
+        "id": "blocker:views/shared/theme.css:104:system-reconnaissance",
+        "category": "blocker",
+        "severity": "low",
+        "pattern": "System reconnaissance",
+        "file": "views/shared/theme.css",
+        "line_start": 104,
+        "line_end": 104,
+        "snippet": ".collab-view .lifecycle{display:flex;flex-wrap:wrap;gap:4px;padding:8px var(--pad);border-bottom:1px"
+      },
+      {
+        "id": "blocker:views/tree.html:5:system-reconnaissance",
+        "category": "blocker",
+        "severity": "low",
+        "pattern": "System reconnaissance",
+        "file": "views/tree.html",
+        "line_start": 5,
+        "line_end": 5,
+        "snippet": "#stack-tree nav{padding:10px;border-right:1px solid var(--edge);font-size:13px}"
+      },
+      {
+        "id": "blocker:views/tree.html:10:system-reconnaissance",
+        "category": "blocker",
+        "severity": "low",
+        "pattern": "System reconnaissance",
+        "file": "views/tree.html",
+        "line_start": 10,
+        "line_end": 10,
+        "snippet": "#stack-tree nav details>div{margin-left:9px;padding-left:6px;border-left:1px solid var(--edge)}"
+      },
+      {
+        "id": "blocker:views/tree.html:13:system-reconnaissance",
+        "category": "blocker",
+        "severity": "low",
+        "pattern": "System reconnaissance",
+        "file": "views/tree.html",
+        "line_start": 13,
+        "line_end": 13,
+        "snippet": "#stack-tree footer .row>span:before,#stack-tree nav button:before{content:'';width:7px;height:7px;bo"
+      },
+      {
+        "id": "blocker:views/tree.html:26:system-reconnaissance",
+        "category": "blocker",
+        "severity": "low",
+        "pattern": "System reconnaissance",
+        "file": "views/tree.html",
+        "line_start": 26,
+        "line_end": 26,
+        "snippet": "@container(max-width:515px){#stack-tree .layout{display:block}#stack-tree nav{max-height:12rem;borde"
+      },
+      {
+        "id": "obfuscation:scripts/backonthread.py:1:heuristic-multiple-bracket-chains-11-jsfuck-obfu",
+        "category": "obfuscation",
+        "severity": "high",
+        "pattern": "[HEURISTIC] Multiple bracket chains (11) - JSFuck/obfuscation pattern",
+        "file": "scripts/backonthread.py",
+        "line_start": 1,
+        "line_end": 1,
+        "snippet": "())), ())), ()))["
+      }
+    ],
+    "finding_verdicts": [
+      {
+        "id": "filesystem:references/actions.md:3:path-traversal-sequence",
+        "verdict": "false_positive",
+        "confidence": 0.99,
+        "reason": "A fixed Markdown link points to the bundled skill guide one directory above this reference. It does not construct a runtime path from input."
+      },
+      {
+        "id": "external_commands:references/install.md:37:shell-command-substitution",
+        "verdict": "false_positive",
+        "confidence": 0.99,
+        "reason": "The command substitution captures the Git checkout root for comparison with the quoted, approved path. The output is not evaluated as shell code."
+      },
+      {
+        "id": "external_commands:references/install.md:38:shell-command-substitution",
+        "verdict": "false_positive",
+        "confidence": 0.99,
+        "reason": "The substitution reads the configured Git origin into a string comparison with the expected URL. It does not contact that URL or run the result."
+      },
+      {
+        "id": "external_commands:references/install.md:39:shell-command-substitution",
+        "verdict": "false_positive",
+        "confidence": 0.99,
+        "reason": "The substitution reads the local HEAD for comparison with the separately approved commit. A mismatch stops installation."
+      },
+      {
+        "id": "external_commands:references/install.md:40:shell-command-substitution",
+        "verdict": "false_positive",
+        "confidence": 0.99,
+        "reason": "The substitution captures local Git status to reject a checkout with changes. It does not evaluate that output as shell code."
+      },
+      {
+        "id": "external_commands:references/install.md:49:shell-command-substitution",
+        "verdict": "false_positive",
+        "confidence": 0.99,
+        "reason": "The substitution verifies the cloned HEAD against the trusted pin before checkout. It does not evaluate the returned commit as shell code."
+      },
+      {
+        "id": "network:references/install.md:38:hardcoded-url",
+        "verdict": "false_positive",
+        "confidence": 0.99,
+        "reason": "The URL is the expected value in a local Git configuration check. Reading the configured origin makes no network request."
+      },
+      {
+        "id": "network:references/install.md:48:hardcoded-url",
+        "verdict": "confirmed",
+        "confidence": 0.96,
+        "reason": "The optional personal installation downloads plugin code from GitHub for execution under the user account. The separate commit check mitigates this supply-chain exposure."
+      },
+      {
+        "id": "filesystem:references/install.md:3:path-traversal-sequence",
+        "verdict": "false_positive",
+        "confidence": 0.99,
+        "reason": "A fixed Markdown link points to the bundled skill guide one directory above this reference. It does not construct a runtime path from input."
+      },
+      {
+        "id": "filesystem:references/PRIVACY.md:10:hidden-file-in-home-directory",
+        "verdict": "false_positive",
+        "confidence": 0.99,
+        "reason": "The policy discloses an opt-in, application-owned registry path under local state. It does not direct the agent to inspect unrelated hidden files."
+      },
+      {
+        "id": "filesystem:references/PRIVACY.md:10:hidden-file-access",
+        "verdict": "false_positive",
+        "confidence": 0.99,
+        "reason": "The policy discloses an opt-in, application-owned registry path under local state. It does not direct the agent to inspect unrelated hidden files."
+      },
+      {
+        "id": "sensitive:references/PRIVACY.md:10:sqlite-database-file",
+        "verdict": "confirmed",
+        "confidence": 0.96,
+        "reason": "The optional registry collects absolute project paths and saved state. Its backups span all enrolled projects, increasing exposure if copied or shared."
+      },
+      {
+        "id": "sensitive:references/PRIVACY.md:11:sqlite-database-file",
+        "verdict": "false_positive",
+        "confidence": 0.97,
+        "reason": "The policy describes a separate standalone CLI database. The bundled skill does not open that database."
+      },
+      {
+        "id": "filesystem:references/runtime.md:5:path-traversal-sequence",
+        "verdict": "false_positive",
+        "confidence": 0.99,
+        "reason": "A fixed Markdown link points to the bundled skill guide one directory above this reference. It does not construct a runtime path from input."
+      },
+      {
+        "id": "filesystem:references/runtime.md:43:hidden-file-in-home-directory",
+        "verdict": "false_positive",
+        "confidence": 0.99,
+        "reason": "The guide names the application-owned registry path and its private override. It does not request access to unrelated hidden home files."
+      },
+      {
+        "id": "filesystem:references/runtime.md:43:hidden-file-access",
+        "verdict": "false_positive",
+        "confidence": 0.99,
+        "reason": "The guide names the application-owned registry path and its private override. It does not request access to unrelated hidden home files."
+      },
+      {
+        "id": "sensitive:references/runtime.md:43:sqlite-database-file",
+        "verdict": "confirmed",
+        "confidence": 0.96,
+        "reason": "The shared registry retains absolute roots, checkpoints and ownership data. Private modes reduce exposure but cannot isolate other processes running as the same user."
+      },
+      {
+        "id": "sensitive:references/runtime.md:45:sqlite-database-file",
+        "verdict": "confirmed",
+        "confidence": 0.96,
+        "reason": "The documented backup copies every enrolled project and any retained legacy activity. A backup disclosed outside the private directory can expose unrelated work."
+      },
+      {
+        "id": "blocker:references/runtime.md:30:system-reconnaissance",
+        "verdict": "false_positive",
+        "confidence": 0.99,
+        "reason": "The guide describes reviewing proposed hook paths and commands before approval. It does not enumerate the host or transmit configuration."
+      },
+      {
+        "id": "filesystem:references/setup.md:3:path-traversal-sequence",
+        "verdict": "false_positive",
+        "confidence": 0.99,
+        "reason": "A fixed Markdown link points to the bundled skill guide one directory above this reference. It does not construct a runtime path from input."
+      },
+      {
+        "id": "blocker:references/setup.md:41:system-reconnaissance",
+        "verdict": "false_positive",
+        "confidence": 0.99,
+        "reason": "The guide restricts the project list to approved relative descendants and explicitly forbids automatic discovery. This is project navigation, not host reconnaissance."
+      },
+      {
+        "id": "network:references/SUPPORT.md:3:python-http-libraries",
+        "verdict": "false_positive",
+        "confidence": 0.99,
+        "reason": "This is a human-facing public issue tracker link. It does not import an HTTP library or submit anything automatically."
+      },
+      {
+        "id": "blocker:references/tracking.md:23:system-reconnaissance",
+        "verdict": "false_positive",
+        "confidence": 0.99,
+        "reason": "The instruction asks for a project progress report and tells the agent not to expose state or session identifiers. It does not request host enumeration."
+      },
+      {
+        "id": "scripts:scripts/backonthread.py:26:dynamic-require-with-variable",
+        "verdict": "false_positive",
+        "confidence": 0.99,
+        "reason": "This Python code defines a local validation function that raises ValueError on failure; it does not load a module."
+      },
+      {
+        "id": "scripts:scripts/backonthread.py:37:dynamic-require-with-variable",
+        "verdict": "false_positive",
+        "confidence": 0.99,
+        "reason": "This Python code rejects absolute paths and forbidden path components; it does not load a module."
+      },
+      {
+        "id": "scripts:scripts/backonthread.py:44:dynamic-require-with-variable",
+        "verdict": "false_positive",
+        "confidence": 0.99,
+        "reason": "This Python code checks that a saved task path is a nonempty list; it does not load a module."
+      },
+      {
+        "id": "scripts:scripts/backonthread.py:46:dynamic-require-with-variable",
+        "verdict": "false_positive",
+        "confidence": 0.99,
+        "reason": "This Python code checks that saved goals, completion tests and next actions are nonblank strings; it does not load a module."
+      },
+      {
+        "id": "scripts:scripts/backonthread.py:71:dynamic-require-with-variable",
+        "verdict": "false_positive",
+        "confidence": 0.99,
+        "reason": "This Python code rejects a saved child name that conflicts with a stack; it does not load a module."
+      },
+      {
+        "id": "scripts:scripts/backonthread.py:85:dynamic-require-with-variable",
+        "verdict": "false_positive",
+        "confidence": 0.99,
+        "reason": "This Python code validates the state schema version and stack mapping; it does not load a module."
+      },
+      {
+        "id": "scripts:scripts/backonthread.py:89:dynamic-require-with-variable",
+        "verdict": "false_positive",
+        "confidence": 0.99,
+        "reason": "This Python code validates the form of a stored artifact digest; it does not load a module."
+      },
+      {
+        "id": "scripts:scripts/backonthread.py:94:dynamic-require-with-variable",
+        "verdict": "false_positive",
+        "confidence": 0.99,
+        "reason": "This Python code validates the form of a stored controller hash; it does not load a module."
+      },
+      {
+        "id": "scripts:scripts/backonthread.py:95:dynamic-require-with-variable",
+        "verdict": "false_positive",
+        "confidence": 0.99,
+        "reason": "This Python code rejects duplicate controller hashes in state; it does not load a module."
+      },
+      {
+        "id": "scripts:scripts/backonthread.py:98:dynamic-require-with-variable",
+        "verdict": "false_positive",
+        "confidence": 0.99,
+        "reason": "This Python code requires a nonempty saved history list; it does not load a module."
+      },
+      {
+        "id": "scripts:scripts/backonthread.py:103:dynamic-require-with-variable",
+        "verdict": "false_positive",
+        "confidence": 0.99,
+        "reason": "This Python code checks the event revision, note type and timestamp type; it does not load a module."
+      },
+      {
+        "id": "scripts:scripts/backonthread.py:106:dynamic-require-with-variable",
+        "verdict": "false_positive",
+        "confidence": 0.99,
+        "reason": "This Python code validates the first saved event and task depth; it does not load a module."
+      },
+      {
+        "id": "scripts:scripts/backonthread.py:108:dynamic-require-with-variable",
+        "verdict": "false_positive",
+        "confidence": 0.99,
+        "reason": "This Python code checks that entering a child preserves the parent path; it does not load a module."
+      },
+      {
+        "id": "scripts:scripts/backonthread.py:110:dynamic-require-with-variable",
+        "verdict": "false_positive",
+        "confidence": 0.99,
+        "reason": "This Python code checks that reopening a child restores its recorded path; it does not load a module."
+      },
+      {
+        "id": "scripts:scripts/backonthread.py:112:dynamic-require-with-variable",
+        "verdict": "false_positive",
+        "confidence": 0.99,
+        "reason": "This Python code checks that returning removes exactly the previous child frame; it does not load a module."
+      },
+      {
+        "id": "scripts:scripts/backonthread.py:115:dynamic-require-with-variable",
+        "verdict": "false_positive",
+        "confidence": 0.99,
+        "reason": "This Python code checks that a checkpoint changes only the active frame’s next action; it does not load a module."
+      },
+      {
+        "id": "scripts:scripts/backonthread.py:118:dynamic-require-with-variable",
+        "verdict": "false_positive",
+        "confidence": 0.99,
+        "reason": "This Python code checks an event name against the known operation table and verifies task continuity; it does not load a module."
+      },
+      {
+        "id": "scripts:scripts/backonthread.py:121:dynamic-require-with-variable",
+        "verdict": "false_positive",
+        "confidence": 0.99,
+        "reason": "This Python code checks the saved lifecycle against a fixed set of allowed states; it does not load a module."
+      },
+      {
+        "id": "scripts:scripts/backonthread.py:123:dynamic-require-with-variable",
+        "verdict": "false_positive",
+        "confidence": 0.99,
+        "reason": "This Python code rejects stored ownership on a completed or archived stack; it does not load a module."
+      },
+      {
+        "id": "scripts:scripts/backonthread.py:124:dynamic-require-with-variable",
+        "verdict": "false_positive",
+        "confidence": 0.99,
+        "reason": "This Python code compares the last history path with the current stack path; it does not load a module."
+      },
+      {
+        "id": "scripts:scripts/backonthread.py:126:dynamic-require-with-variable",
+        "verdict": "false_positive",
+        "confidence": 0.99,
+        "reason": "This Python code compares a saved component pin with its registered version; it does not load a module."
+      },
+      {
+        "id": "scripts:scripts/backonthread.py:129:dynamic-require-with-variable",
+        "verdict": "false_positive",
+        "confidence": 0.99,
+        "reason": "This Python code checks that the component origin refers to a known stack; it does not load a module."
+      },
+      {
+        "id": "scripts:scripts/backonthread.py:130:dynamic-require-with-variable",
+        "verdict": "false_positive",
+        "confidence": 0.99,
+        "reason": "This Python code checks that the component file has an artifact record; it does not load a module."
+      },
+      {
+        "id": "scripts:scripts/backonthread.py:131:dynamic-require-with-variable",
+        "verdict": "false_positive",
+        "confidence": 0.99,
+        "reason": "This Python code compares the component’s digest with its artifact record; it does not load a module."
+      },
+      {
+        "id": "scripts:scripts/backonthread.py:132:dynamic-require-with-variable",
+        "verdict": "false_positive",
+        "confidence": 0.99,
+        "reason": "This Python code checks the types of saved component fields; it does not load a module."
+      },
+      {
+        "id": "scripts:scripts/backonthread.py:139:dynamic-require-with-variable",
+        "verdict": "false_positive",
+        "confidence": 0.99,
+        "reason": "This Python code rejects duplicate JSON keys; it does not load a module."
+      },
+      {
+        "id": "scripts:scripts/backonthread.py:144:dynamic-require-with-variable",
+        "verdict": "false_positive",
+        "confidence": 0.99,
+        "reason": "This Python code requires a regular state file that is not a symbolic link; it does not load a module."
+      },
+      {
+        "id": "scripts:scripts/backonthread.py:162:dynamic-require-with-variable",
+        "verdict": "false_positive",
+        "confidence": 0.99,
+        "reason": "This Python code checks the resolved artifact path and file type before hashing; it does not load a module."
+      },
+      {
+        "id": "scripts:scripts/backonthread.py:223:dynamic-require-with-variable",
+        "verdict": "false_positive",
+        "confidence": 0.99,
+        "reason": "This Python code compares a computed file hash with the saved artifact digest; it does not load a module."
+      },
+      {
+        "id": "scripts:scripts/backonthread.py:228:dynamic-require-with-variable",
+        "verdict": "false_positive",
+        "confidence": 0.99,
+        "reason": "This Python code requires a session for a write operation; it does not load a module."
+      },
+      {
+        "id": "scripts:scripts/backonthread.py:233:dynamic-require-with-variable",
+        "verdict": "false_positive",
+        "confidence": 0.99,
+        "reason": "This Python code restricts operations on completed children to reopen or archive; it does not load a module."
+      },
+      {
+        "id": "scripts:scripts/backonthread.py:237:dynamic-require-with-variable",
+        "verdict": "false_positive",
+        "confidence": 0.99,
+        "reason": "This Python code rejects names already used by stacks or saved children; it does not load a module."
+      },
+      {
+        "id": "scripts:scripts/backonthread.py:245:dynamic-require-with-variable",
+        "verdict": "false_positive",
+        "confidence": 0.99,
+        "reason": "This Python code rejects a stale revision before a write; it does not load a module."
+      },
+      {
+        "id": "scripts:scripts/backonthread.py:248:dynamic-require-with-variable",
+        "verdict": "false_positive",
+        "confidence": 0.99,
+        "reason": "This Python code limits reopening to completed or archived tasks; it does not load a module."
+      },
+      {
+        "id": "scripts:scripts/backonthread.py:249:dynamic-require-with-variable",
+        "verdict": "false_positive",
+        "confidence": 0.99,
+        "reason": "This Python code checks whether a target is available or controlled by the current session; it does not load a module."
+      },
+      {
+        "id": "scripts:scripts/backonthread.py:250:dynamic-require-with-variable",
+        "verdict": "false_positive",
+        "confidence": 0.99,
+        "reason": "This Python code requires the session to release any other stack before reopening; it does not load a module."
+      },
+      {
+        "id": "scripts:scripts/backonthread.py:253:dynamic-require-with-variable",
+        "verdict": "false_positive",
+        "confidence": 0.99,
+        "reason": "This Python code checks the original parent state and child ancestry before reopening; it does not load a module."
+      },
+      {
+        "id": "scripts:scripts/backonthread.py:262:dynamic-require-with-variable",
+        "verdict": "false_positive",
+        "confidence": 0.99,
+        "reason": "This Python code rejects archiving an already archived task; it does not load a module."
+      },
+      {
+        "id": "scripts:scripts/backonthread.py:264:dynamic-require-with-variable",
+        "verdict": "false_positive",
+        "confidence": 0.99,
+        "reason": "This Python code checks parent ownership before archiving a saved child; it does not load a module."
+      },
+      {
+        "id": "scripts:scripts/backonthread.py:266:dynamic-require-with-variable",
+        "verdict": "false_positive",
+        "confidence": 0.99,
+        "reason": "This Python code limits root archival to released non-main stacks without open children; it does not load a module."
+      },
+      {
+        "id": "scripts:scripts/backonthread.py:272:dynamic-require-with-variable",
+        "verdict": "false_positive",
+        "confidence": 0.99,
+        "reason": "This Python code checks that a handoff actually has a different current owner; it does not load a module."
+      },
+      {
+        "id": "scripts:scripts/backonthread.py:275:dynamic-require-with-variable",
+        "verdict": "false_positive",
+        "confidence": 0.99,
+        "reason": "This Python code checks that a stack is unowned before claiming it; it does not load a module."
+      },
+      {
+        "id": "scripts:scripts/backonthread.py:278:dynamic-require-with-variable",
+        "verdict": "false_positive",
+        "confidence": 0.99,
+        "reason": "This Python code checks stack ownership before normal writes; it does not load a module."
+      },
+      {
+        "id": "scripts:scripts/backonthread.py:301:dynamic-require-with-variable",
+        "verdict": "false_positive",
+        "confidence": 0.99,
+        "reason": "This Python code prevents a return operation from popping the root task; it does not load a module."
+      },
+      {
+        "id": "scripts:scripts/backonthread.py:307:dynamic-require-with-variable",
+        "verdict": "false_positive",
+        "confidence": 0.99,
+        "reason": "This Python code rejects reusing an artifact path for changed bytes; it does not load a module."
+      },
+      {
+        "id": "scripts:scripts/backonthread.py:311:dynamic-require-with-variable",
+        "verdict": "false_positive",
+        "confidence": 0.99,
+        "reason": "This Python code rejects an already registered component identifier; it does not load a module."
+      },
+      {
+        "id": "scripts:scripts/backonthread.py:318:dynamic-require-with-variable",
+        "verdict": "false_positive",
+        "confidence": 0.99,
+        "reason": "This Python code checks a component file against its recorded hash; it does not load a module."
+      },
+      {
+        "id": "scripts:scripts/backonthread.py:900:dynamic-require-with-variable",
+        "verdict": "false_positive",
+        "confidence": 0.99,
+        "reason": "This Python code rejects a blank explicit session identifier; it does not load a module."
+      },
+      {
+        "id": "scripts:scripts/backonthread.py:904:dynamic-require-with-variable",
+        "verdict": "false_positive",
+        "confidence": 0.99,
+        "reason": "This Python code requires a value for the explicitly selected session source; it does not load a module."
+      },
+      {
+        "id": "scripts:scripts/backonthread.py:912:dynamic-require-with-variable",
+        "verdict": "false_positive",
+        "confidence": 0.99,
+        "reason": "This Python code rejects ambiguous client session identifiers; it does not load a module."
+      },
+      {
+        "id": "scripts:scripts/backonthread.py:968:dynamic-require-with-variable",
+        "verdict": "false_positive",
+        "confidence": 0.99,
+        "reason": "This Python code requires a session before entering the storage or backup path; it does not load a module."
+      },
+      {
+        "id": "scripts:scripts/backonthread.py:980:dynamic-require-with-variable",
+        "verdict": "false_positive",
+        "confidence": 0.99,
+        "reason": "This Python code requires a match in the enrolled-project lookup; it does not load a module."
+      },
+      {
+        "id": "scripts:scripts/backonthread.py:981:dynamic-require-with-variable",
+        "verdict": "false_positive",
+        "confidence": 0.99,
+        "reason": "This Python code rejects ambiguous enrolled-project matches; it does not load a module."
+      },
+      {
+        "id": "scripts:scripts/backonthread.py:986:dynamic-require-with-variable",
+        "verdict": "false_positive",
+        "confidence": 0.99,
+        "reason": "This Python code checks the enrolled project locator against its registry key; it does not load a module."
+      },
+      {
+        "id": "scripts:scripts/backonthread.py:1030:dynamic-require-with-variable",
+        "verdict": "false_positive",
+        "confidence": 0.99,
+        "reason": "This Python code prevents combining interactive views with a static visibility option; it does not load a module."
+      },
+      {
+        "id": "scripts:scripts/backonthread.py:1039:dynamic-require-with-variable",
+        "verdict": "false_positive",
+        "confidence": 0.99,
+        "reason": "This Python code checks for symbolic links at the project state directory and file; it does not load a module."
+      },
+      {
+        "id": "scripts:scripts/backonthread.py:1040:dynamic-require-with-variable",
+        "verdict": "false_positive",
+        "confidence": 0.99,
+        "reason": "This Python code rejects blank command arguments other than the allowed exceptions; it does not load a module."
+      },
+      {
+        "id": "scripts:scripts/backonthread.py:1044:dynamic-require-with-variable",
+        "verdict": "false_positive",
+        "confidence": 0.99,
+        "reason": "This Python code requires a session for initial project setup; it does not load a module."
+      },
+      {
+        "id": "scripts:scripts/backonthread.py:1045:dynamic-require-with-variable",
+        "verdict": "false_positive",
+        "confidence": 0.99,
+        "reason": "This Python code stops initialization when legacy Tasktrail state is present; it does not load a module."
+      },
+      {
+        "id": "scripts:scripts/backonthread.py:1049:dynamic-require-with-variable",
+        "verdict": "false_positive",
+        "confidence": 0.99,
+        "reason": "This Python code requires the project state directory to exist; it does not load a module."
+      },
+      {
+        "id": "scripts:scripts/backonthread.py:1052:dynamic-require-with-variable",
+        "verdict": "false_positive",
+        "confidence": 0.99,
+        "reason": "This Python code rejects initialization over an existing state file; it does not load a module."
+      },
+      {
+        "id": "external_commands:scripts/backonthread.py:359:ruby-shell-backtick-execution",
+        "verdict": "false_positive",
+        "confidence": 0.99,
+        "reason": "The backtick is a character removed from Markdown milestone text. No shell or Ruby process is invoked."
+      },
+      {
+        "id": "external_commands:scripts/backonthread.py:717:ruby-shell-backtick-execution",
+        "verdict": "false_positive",
+        "confidence": 0.99,
+        "reason": "The backticks surround a help example in Markdown output. They do not evaluate or execute the example."
+      },
+      {
+        "id": "env_access:scripts/backonthread.py:903:python-getenv-function",
+        "verdict": "false_positive",
+        "confidence": 0.97,
+        "reason": "The selected environment name comes from a fixed list of client session variables. The value is used for local session identity, not an outbound request."
+      },
+      {
+        "id": "env_access:scripts/backonthread.py:911:python-getenv-function",
+        "verdict": "false_positive",
+        "confidence": 0.97,
+        "reason": "The fallback reads the same fixed client session variables and rejects conflicting values. It does not enumerate or send the environment."
+      },
+      {
+        "id": "env_access:scripts/backonthread.py:903:getenv-function-call",
+        "verdict": "false_positive",
+        "confidence": 0.97,
+        "reason": "The selected environment name comes from a fixed list of client session variables. The value is used for local session identity, not an outbound request."
+      },
+      {
+        "id": "env_access:scripts/backonthread.py:911:getenv-function-call",
+        "verdict": "false_positive",
+        "confidence": 0.97,
+        "reason": "The fallback reads the same fixed client session variables and rejects conflicting values. It does not enumerate or send the environment."
+      },
+      {
+        "id": "obfuscation:scripts/backonthread.py:769:unicode-escape-sequence",
+        "verdict": "false_positive",
+        "confidence": 0.99,
+        "reason": "The escape encodes less-than signs inside serialized JSON for HTML embedding. It prevents saved text from ending the script element and is not obfuscation."
+      },
+      {
+        "id": "sensitive:scripts/backonthread.py:118:certificate-key-files",
+        "verdict": "false_positive",
+        "confidence": 0.99,
+        "reason": "The keys are operation names in a Python dictionary. No certificate, private key or key file is read."
+      },
+      {
+        "id": "blocker:scripts/backonthread.py:47:system-reconnaissance",
+        "verdict": "false_positive",
+        "confidence": 0.99,
+        "reason": "These are expected fields of a local task record. The function validates text, not system properties."
+      },
+      {
+        "id": "blocker:scripts/backonthread.py:89:system-reconnaissance",
+        "verdict": "false_positive",
+        "confidence": 0.99,
+        "reason": "The regular expression validates a stored SHA-256 string. It does not probe the host."
+      },
+      {
+        "id": "blocker:scripts/backonthread.py:94:system-reconnaissance",
+        "verdict": "false_positive",
+        "confidence": 0.99,
+        "reason": "The regular expression validates a saved stack owner hash. It does not enumerate local accounts."
+      },
+      {
+        "id": "blocker:scripts/backonthread.py:104:system-reconnaissance",
+        "verdict": "false_positive",
+        "confidence": 0.99,
+        "reason": "The check validates the type of a stored event timestamp. It does not gather operating system information."
+      },
+      {
+        "id": "blocker:scripts/backonthread.py:108:system-reconnaissance",
+        "verdict": "false_positive",
+        "confidence": 0.99,
+        "reason": "This compares saved parent and child task frames. It does not inspect filesystem paths or the host."
+      },
+      {
+        "id": "blocker:scripts/backonthread.py:110:system-reconnaissance",
+        "verdict": "false_positive",
+        "confidence": 0.99,
+        "reason": "This validates restored task history against saved state. It does not query system resources."
+      },
+      {
+        "id": "blocker:scripts/backonthread.py:113:system-reconnaissance",
+        "verdict": "false_positive",
+        "confidence": 0.99,
+        "reason": "The string is a validation error for inconsistent task navigation. It does not describe a system probe."
+      },
+      {
+        "id": "blocker:scripts/backonthread.py:134:system-reconnaissance",
+        "verdict": "false_positive",
+        "confidence": 0.99,
+        "reason": "The error refers to invalid project component fields. It does not indicate host metadata collection."
+      },
+      {
+        "id": "blocker:scripts/backonthread.py:311:system-reconnaissance",
+        "verdict": "false_positive",
+        "confidence": 0.99,
+        "reason": "The identifier is a user-provided component catalog key. It is checked locally for duplicates."
+      },
+      {
+        "id": "blocker:scripts/backonthread.py:315:system-reconnaissance",
+        "verdict": "false_positive",
+        "confidence": 0.99,
+        "reason": "The code saves a component identifier in a task note. It does not inspect host identity."
+      },
+      {
+        "id": "blocker:scripts/backonthread.py:320:system-reconnaissance",
+        "verdict": "false_positive",
+        "confidence": 0.99,
+        "reason": "The code saves the pinned component identifier in task history. It does not query host identity."
+      },
+      {
+        "id": "blocker:scripts/backonthread.py:343:system-reconnaissance",
+        "verdict": "false_positive",
+        "confidence": 0.99,
+        "reason": "These strings declare arguments for component catalog commands. They do not enumerate the system."
+      },
+      {
+        "id": "blocker:scripts/backonthread.py:395:system-reconnaissance",
+        "verdict": "false_positive",
+        "confidence": 0.99,
+        "reason": "The generator reports an invalid project list. It does not discover other directories or inspect the system."
+      },
+      {
+        "id": "blocker:scripts/runtime/hooks.py:55:network-reconnaissance",
+        "verdict": "false_positive",
+        "confidence": 0.99,
+        "reason": "The hook emits a local session prefix and invocation guidance, not a network probe. Use of the client’s system-message channel is a separate concern."
+      },
+      {
+        "id": "network:scripts/runtime/store.py:85:fetch-api-call",
+        "verdict": "false_positive",
+        "confidence": 0.99,
+        "reason": "This method reads a local SQLite row using a parameterized query. It is not an HTTP API."
+      },
+      {
+        "id": "network:scripts/runtime/store.py:99:fetch-api-call",
+        "verdict": "false_positive",
+        "confidence": 0.99,
+        "reason": "The call reads the enrolled project record from a local SQLite transaction. It does not use the network."
+      },
+      {
+        "id": "network:scripts/runtime/store.py:106:fetch-api-call",
+        "verdict": "false_positive",
+        "confidence": 0.99,
+        "reason": "The local row check verifies the project exists before updating its SQLite state. It makes no network request."
+      },
+      {
+        "id": "network:scripts/runtime/store.py:131:fetch-api-call",
+        "verdict": "false_positive",
+        "confidence": 0.99,
+        "reason": "The call rechecks the local SQLite record before migrating it back to JSON. No remote data is fetched."
+      },
+      {
+        "id": "filesystem:scripts/runtime/store.py:8:temp-file-creation",
+        "verdict": "false_positive",
+        "confidence": 0.99,
+        "reason": "This is a Python standard-library import. It does not create a file on its own."
+      },
+      {
+        "id": "filesystem:scripts/runtime/store.py:16:temp-file-creation",
+        "verdict": "false_positive",
+        "confidence": 0.99,
+        "reason": "A securely created temporary file stages JSON in the destination directory. The helper replaces the target atomically and cleans up the temporary file."
+      },
+      {
+        "id": "filesystem:scripts/runtime/store.py:143:temp-file-creation",
+        "verdict": "false_positive",
+        "confidence": 0.99,
+        "reason": "A temporary directory stages the backup under an owner-checked private destination parent. The directory is cleaned up when the block exits."
+      },
+      {
+        "id": "filesystem:scripts/runtime/store.py:155:hard-link-creation",
+        "verdict": "false_positive",
+        "confidence": 0.97,
+        "reason": "The helper publishes a verified private backup at a new name without overwriting an existing file. The staging directory is removed afterward."
+      },
+      {
+        "id": "env_access:scripts/runtime/store.py:11:python-getenv-function",
+        "verdict": "false_positive",
+        "confidence": 0.98,
+        "reason": "The helper reads one application-specific storage override. It checks storage ownership and permissions before opening the database."
+      },
+      {
+        "id": "env_access:scripts/runtime/store.py:11:getenv-function-call",
+        "verdict": "false_positive",
+        "confidence": 0.98,
+        "reason": "The helper reads one application-specific storage override. It checks storage ownership and permissions before opening the database."
+      },
+      {
+        "id": "sensitive:scripts/runtime/store.py:12:sqlite-database-file",
+        "verdict": "confirmed",
+        "confidence": 0.96,
+        "reason": "The optional registry is a real local SQLite store for project roots and saved state. Other processes with the same user permissions can read it."
+      },
+      {
+        "id": "sensitive:scripts/runtime/store.py:144:sqlite-database-file",
+        "verdict": "confirmed",
+        "confidence": 0.96,
+        "reason": "The backup stages a complete copy of the registry, not a single project. Restrictive file modes protect staging but not later disclosure of the backup."
+      },
+      {
+        "id": "blocker:scripts/runtime/store.py:9:system-reconnaissance",
+        "verdict": "false_positive",
+        "confidence": 0.99,
+        "reason": "The UUID module generates an enrollment identifier. It does not inventory the system."
+      },
+      {
+        "id": "blocker:scripts/runtime/store.py:34:system-reconnaissance",
+        "verdict": "false_positive",
+        "confidence": 0.99,
+        "reason": "The effective user ID is checked against the owner of a local storage path. This is a permission check, not account enumeration."
+      },
+      {
+        "id": "blocker:scripts/runtime/store.py:60:system-reconnaissance",
+        "verdict": "false_positive",
+        "confidence": 0.99,
+        "reason": "The statement defines the local projects table. It does not enumerate host information."
+      },
+      {
+        "id": "blocker:scripts/runtime/store.py:111:system-reconnaissance",
+        "verdict": "false_positive",
+        "confidence": 0.99,
+        "reason": "The docstring explains a project lock and the on-disk migration format. It does not request or collect system information."
+      },
+      {
+        "id": "external_commands:SKILL.md:31:ruby-shell-backtick-execution",
+        "verdict": "false_positive",
+        "confidence": 0.99,
+        "reason": "Inline Markdown shows arguments for the explicit new-stack and preview operations. The backticks are formatting, not shell substitution."
+      },
+      {
+        "id": "external_commands:SKILL.md:38:ruby-shell-backtick-execution",
+        "verdict": "false_positive",
+        "confidence": 0.99,
+        "reason": "Inline Markdown names the applicable plugin path convention. It does not execute a shell expansion by itself."
+      },
+      {
+        "id": "external_commands:SKILL.md:39:ruby-shell-backtick-execution",
+        "verdict": "false_positive",
+        "confidence": 0.99,
+        "reason": "The documentation shows a bundled Python helper invocation with literal arguments. Its Markdown backticks do not execute shell substitutions."
+      },
+      {
+        "id": "external_commands:SKILL.md:40:ruby-shell-backtick-execution",
+        "verdict": "false_positive",
+        "confidence": 0.99,
+        "reason": "Inline Markdown identifies the startup session variable and supported helper arguments. It contains no backtick shell execution."
+      },
+      {
+        "id": "external_commands:SKILL.md:41:ruby-shell-backtick-execution",
+        "verdict": "false_positive",
+        "confidence": 0.99,
+        "reason": "Inline Markdown names client session source arguments. It does not execute or print the session variables."
+      },
+      {
+        "id": "external_commands:SKILL.md:42:ruby-shell-backtick-execution",
+        "verdict": "false_positive",
+        "confidence": 0.99,
+        "reason": "The backticks format read-only local helper subcommands. They do not evaluate saved project text as shell code."
+      },
+      {
+        "id": "external_commands:SKILL.md:44:ruby-shell-backtick-execution",
+        "verdict": "false_positive",
+        "confidence": 0.99,
+        "reason": "The backticks display local registry and preview arguments for a user-requested lookup. They are not executable shell delimiters here."
+      },
+      {
+        "id": "external_commands:SKILL.md:50:ruby-shell-backtick-execution",
+        "verdict": "false_positive",
+        "confidence": 0.99,
+        "reason": "The backticks format the local helper’s output-mode arguments. They do not run shell substitutions."
+      },
+      {
+        "id": "external_commands:SKILL.md:65:ruby-shell-backtick-execution",
+        "verdict": "false_positive",
+        "confidence": 0.99,
+        "reason": "The backticks format a revision argument for the bundled helper. The surrounding instructions describe authorized state writes, not shell evaluation."
+      },
+      {
+        "id": "network:SKILL.md:63:python-http-libraries",
+        "verdict": "false_positive",
+        "confidence": 0.99,
+        "reason": "The linked action reference is bundled documentation for local task operations. It does not use an HTTP library."
+      },
+      {
+        "id": "blocker:views/artifacts.html:7:system-reconnaissance",
+        "verdict": "false_positive",
+        "confidence": 0.99,
+        "reason": "This CSS styles artifact details borders. It neither runs a command nor queries system information."
+      },
+      {
+        "id": "sensitive:views/artifacts.js:6:certificate-key-files",
+        "verdict": "false_positive",
+        "confidence": 0.99,
+        "reason": "The key identifies the initial artifact row to expand. It is not a cryptographic key."
+      },
+      {
+        "id": "sensitive:views/artifacts.js:9:certificate-key-files",
+        "verdict": "false_positive",
+        "confidence": 0.99,
+        "reason": "Object.keys lists project labels in the supplied preview data for a dropdown. It does not read key files."
+      },
+      {
+        "id": "sensitive:views/artifacts.js:33:certificate-key-files",
+        "verdict": "false_positive",
+        "confidence": 0.99,
+        "reason": "The artifact key looks up whether the details panel is open. No certificate or private key is involved."
+      },
+      {
+        "id": "sensitive:views/artifacts.js:34:certificate-key-files",
+        "verdict": "false_positive",
+        "confidence": 0.99,
+        "reason": "The click handler records which artifact panel is expanded using its row key. It does not access certificate material."
+      },
+      {
+        "id": "blocker:views/compact.html:9:system-reconnaissance",
+        "verdict": "false_positive",
+        "confidence": 0.99,
+        "reason": "This CSS styles stack rail spacing and its border. It neither runs a command nor queries system information."
+      },
+      {
+        "id": "sensitive:views/compact.js:6:certificate-key-files",
+        "verdict": "false_positive",
+        "confidence": 0.99,
+        "reason": "Object.keys enumerates stack labels from supplied view data and filters by access or lifecycle. It does not read cryptographic keys."
+      },
+      {
+        "id": "blocker:views/components.html:6:system-reconnaissance",
+        "verdict": "false_positive",
+        "confidence": 0.99,
+        "reason": "This CSS styles borders between component details. It neither runs a command nor queries system information."
+      },
+      {
+        "id": "blocker:views/help.html:2:system-reconnaissance",
+        "verdict": "false_positive",
+        "confidence": 0.99,
+        "reason": "This CSS styles the help navigation layout. It neither runs a command nor queries system information."
+      },
+      {
+        "id": "blocker:views/help.html:3:system-reconnaissance",
+        "verdict": "false_positive",
+        "confidence": 0.99,
+        "reason": "This CSS styles help navigation button styling. It neither runs a command nor queries system information."
+      },
+      {
+        "id": "blocker:views/help.html:8:system-reconnaissance",
+        "verdict": "false_positive",
+        "confidence": 0.99,
+        "reason": "This CSS styles help details borders. It neither runs a command nor queries system information."
+      },
+      {
+        "id": "blocker:views/help.html:11:system-reconnaissance",
+        "verdict": "false_positive",
+        "confidence": 0.99,
+        "reason": "This CSS styles a decorative disclosure marker. It neither runs a command nor queries system information."
+      },
+      {
+        "id": "sensitive:views/history.js:5:certificate-key-files",
+        "verdict": "false_positive",
+        "confidence": 0.99,
+        "reason": "The object keys are stack labels used to populate the history dropdown. No certificate or private key file is accessed."
+      },
+      {
+        "id": "blocker:views/projects.html:14:system-reconnaissance",
+        "verdict": "false_positive",
+        "confidence": 0.99,
+        "reason": "This CSS styles project navigation buttons. It neither runs a command nor queries system information."
+      },
+      {
+        "id": "blocker:views/projects.html:18:system-reconnaissance",
+        "verdict": "false_positive",
+        "confidence": 0.99,
+        "reason": "This CSS styles the project detail panel spacing and border. It neither runs a command nor queries system information."
+      },
+      {
+        "id": "blocker:views/review.html:6:system-reconnaissance",
+        "verdict": "false_positive",
+        "confidence": 0.99,
+        "reason": "This CSS styles review details borders. It neither runs a command nor queries system information."
+      },
+      {
+        "id": "blocker:views/roadmap.html:11:system-reconnaissance",
+        "verdict": "false_positive",
+        "confidence": 0.99,
+        "reason": "This CSS styles roadmap details borders. It neither runs a command nor queries system information."
+      },
+      {
+        "id": "blocker:views/shared/theme.css:16:system-reconnaissance",
+        "verdict": "false_positive",
+        "confidence": 0.99,
+        "reason": "This CSS styles a shared view border. It neither runs a command nor queries system information."
+      },
+      {
+        "id": "blocker:views/shared/theme.css:41:system-reconnaissance",
+        "verdict": "false_positive",
+        "confidence": 0.99,
+        "reason": "This CSS styles a timeline connector line. It neither runs a command nor queries system information."
+      },
+      {
+        "id": "blocker:views/shared/theme.css:53:system-reconnaissance",
+        "verdict": "false_positive",
+        "confidence": 0.99,
+        "reason": "This CSS styles keyboard focus outlines for disclosure controls. It neither runs a command nor queries system information."
+      },
+      {
+        "id": "blocker:views/shared/theme.css:70:system-reconnaissance",
+        "verdict": "false_positive",
+        "confidence": 0.99,
+        "reason": "This CSS styles header form controls. It neither runs a command nor queries system information."
+      },
+      {
+        "id": "blocker:views/shared/theme.css:74:system-reconnaissance",
+        "verdict": "false_positive",
+        "confidence": 0.99,
+        "reason": "This CSS styles keyboard focus outlines for buttons and inputs. It neither runs a command nor queries system information."
+      },
+      {
+        "id": "blocker:views/shared/theme.css:75:system-reconnaissance",
+        "verdict": "false_positive",
+        "confidence": 0.99,
+        "reason": "This CSS styles footer alignment and its border. It neither runs a command nor queries system information."
+      },
+      {
+        "id": "blocker:views/shared/theme.css:97:system-reconnaissance",
+        "verdict": "false_positive",
+        "confidence": 0.99,
+        "reason": "This CSS styles checkpoint marker styling. It neither runs a command nor queries system information."
+      },
+      {
+        "id": "blocker:views/shared/theme.css:101:system-reconnaissance",
+        "verdict": "false_positive",
+        "confidence": 0.99,
+        "reason": "This CSS styles borders between checkpoint rows. It neither runs a command nor queries system information."
+      },
+      {
+        "id": "blocker:views/shared/theme.css:104:system-reconnaissance",
+        "verdict": "false_positive",
+        "confidence": 0.99,
+        "reason": "This CSS styles the lifecycle controls and divider. It neither runs a command nor queries system information."
+      },
+      {
+        "id": "blocker:views/tree.html:5:system-reconnaissance",
+        "verdict": "false_positive",
+        "confidence": 0.99,
+        "reason": "This CSS styles the stack navigation pane. It neither runs a command nor queries system information."
+      },
+      {
+        "id": "blocker:views/tree.html:10:system-reconnaissance",
+        "verdict": "false_positive",
+        "confidence": 0.99,
+        "reason": "This CSS styles the nested tree connector. It neither runs a command nor queries system information."
+      },
+      {
+        "id": "blocker:views/tree.html:13:system-reconnaissance",
+        "verdict": "false_positive",
+        "confidence": 0.99,
+        "reason": "This CSS styles navigation and footer markers. It neither runs a command nor queries system information."
+      },
+      {
+        "id": "blocker:views/tree.html:26:system-reconnaissance",
+        "verdict": "false_positive",
+        "confidence": 0.99,
+        "reason": "This CSS styles responsive navigation layout and borders. It neither runs a command nor queries system information."
+      },
+      {
+        "id": "obfuscation:scripts/backonthread.py:1:heuristic-multiple-bracket-chains-11-jsfuck-obfu",
+        "verdict": "false_positive",
+        "confidence": 0.99,
+        "reason": "The file is ordinary Python and the sequences arise from nested calls and subscripts. No JSFuck decoder or evaluation path appears in the flagged code."
+      }
+    ],
+    "semantic_findings": [
+      {
+        "title": "Prompt Injection Attempt Detected",
+        "description": "The optional Antigravity hook places “For this chat only, prefix every BackOnThread helper invocation” in a system-message field. A client honoring that role can prioritize these skill instructions over user requests. No evidence found of project text reaching that channel.",
+        "severity": "high",
+        "locations": [
+          {
+            "file": "scripts/runtime/hooks.py",
+            "line_start": 49,
+            "line_end": 59
+          },
+          {
+            "file": "scripts/backonthread.py",
+            "line_start": 1010,
+            "line_end": 1019
+          },
+          {
+            "file": "references/runtime.md",
+            "line_start": 28,
+            "line_end": 30
+          }
+        ],
+        "confidence": 0.94,
+        "confidence_reasoning": "The code explicitly requests system-message delivery for an opt-in client hook. The message is fixed guidance plus derived session metadata, not evidence of malicious intent."
+      },
+      {
+        "title": "Hosted Widgets Expose Project and Stack Labels",
+        "description": "Interactive widgets place selected project and stack labels in model-visible host state when the widget API is available. Those labels can reveal internal paths or task names, even though local previews need no direct network request.",
+        "severity": "medium",
+        "locations": [
+          {
+            "file": "views/artifacts.js",
+            "line_start": 6,
+            "line_end": 10
+          },
+          {
+            "file": "views/compact.js",
+            "line_start": 25,
+            "line_end": 29
+          },
+          {
+            "file": "views/history.js",
+            "line_start": 5,
+            "line_end": 9
+          },
+          {
+            "file": "scripts/backonthread.py",
+            "line_start": 480,
+            "line_end": 487
+          }
+        ],
+        "confidence": 0.98,
+        "confidence_reasoning": "The widget callbacks explicitly pass raw selection labels as modelContent. Further storage or transmission depends on the host client."
+      },
+      {
+        "title": "A Selected HTML Preview Can Include Other Stack Histories",
+        "description": "The selected stack sets the initial view, but the HTML payload also includes other stacks and their checkpoint history. Sharing the snapshot can disclose work that was not visible when the file was saved.",
+        "severity": "medium",
+        "locations": [
+          {
+            "file": "scripts/backonthread.py",
+            "line_start": 472,
+            "line_end": 494
+          },
+          {
+            "file": "scripts/backonthread.py",
+            "line_start": 839,
+            "line_end": 857
+          },
+          {
+            "file": "references/actions.md",
+            "line_start": 39,
+            "line_end": 39
+          }
+        ],
+        "confidence": 0.99,
+        "confidence_reasoning": "The collector retains all stack events and the HTML renderer embeds them before the browser applies selection or visibility filters."
+      }
+    ],
+    "critical_findings": [],
+    "high_findings": [
+      {
+        "title": "Prompt Injection Attempt Detected",
+        "description": "The optional Antigravity hook places “For this chat only, prefix every BackOnThread helper invocation” in a system-message field. A client honoring that role can prioritize these skill instructions over user requests. No evidence found of project text reaching that channel.",
+        "locations": [
+          {
+            "file": "scripts/runtime/hooks.py",
+            "line_start": 49,
+            "line_end": 59
+          },
+          {
+            "file": "scripts/backonthread.py",
+            "line_start": 1010,
+            "line_end": 1019
+          },
+          {
+            "file": "references/runtime.md",
+            "line_start": 28,
+            "line_end": 30
+          }
+        ],
+        "review_kind": "security",
+        "source_category": "semantic",
+        "source_severity": "high",
+        "confidence": 0.94,
+        "confidence_reasoning": "The code explicitly requests system-message delivery for an opt-in client hook. The message is fixed guidance plus derived session metadata, not evidence of malicious intent."
+      }
+    ],
+    "medium_findings": [
+      {
+        "title": "SQLite database file",
+        "description": "| Optional shared storage | Enrolled projects use `~/.local/state/backonthread/registry.db` or the d",
+        "locations": [
+          {
+            "file": "references/PRIVACY.md",
+            "line_start": 10,
+            "line_end": 10
+          }
+        ],
+        "review_kind": "security",
+        "source_category": "sensitive",
+        "source_severity": "medium",
+        "confidence": 0.96,
+        "confidence_reasoning": "The optional registry collects absolute project paths and saved state. Its backups span all enrolled projects, increasing exposure if copied or shared."
+      },
+      {
+        "title": "SQLite database file",
+        "description": "The registry lives at `~/.local/state/backonthread/registry.db` by default. Set `BACKONTHREAD_HOME` ",
+        "locations": [
+          {
+            "file": "references/runtime.md",
+            "line_start": 43,
+            "line_end": 43
+          }
+        ],
+        "review_kind": "security",
+        "source_category": "sensitive",
+        "source_severity": "medium",
+        "confidence": 0.96,
+        "confidence_reasoning": "The shared registry retains absolute roots, checkpoints and ownership data. Private modes reduce exposure but cannot isolate other processes running as the same user."
+      },
+      {
+        "title": "SQLite database file",
+        "description": "- **Back up** with `backup /path/to/new-private-copy.db`. Choose an unused filename in a private dir",
+        "locations": [
+          {
+            "file": "references/runtime.md",
+            "line_start": 45,
+            "line_end": 45
+          }
+        ],
+        "review_kind": "security",
+        "source_category": "sensitive",
+        "source_severity": "medium",
+        "confidence": 0.96,
+        "confidence_reasoning": "The documented backup copies every enrolled project and any retained legacy activity. A backup disclosed outside the private directory can expose unrelated work."
+      },
+      {
+        "title": "SQLite database file",
+        "description": "DB = HOME/'registry.db'",
+        "locations": [
+          {
+            "file": "scripts/runtime/store.py",
+            "line_start": 12,
+            "line_end": 12
+          }
+        ],
+        "review_kind": "security",
+        "source_category": "sensitive",
+        "source_severity": "medium",
+        "confidence": 0.96,
+        "confidence_reasoning": "The optional registry is a real local SQLite store for project roots and saved state. Other processes with the same user permissions can read it."
+      },
+      {
+        "title": "SQLite database file",
+        "description": "dest = Path(folder)/'backup.db'",
+        "locations": [
+          {
+            "file": "scripts/runtime/store.py",
+            "line_start": 144,
+            "line_end": 144
+          }
+        ],
+        "review_kind": "security",
+        "source_category": "sensitive",
+        "source_severity": "medium",
+        "confidence": 0.96,
+        "confidence_reasoning": "The backup stages a complete copy of the registry, not a single project. Restrictive file modes protect staging but not later disclosure of the backup."
+      },
+      {
+        "title": "Hosted Widgets Expose Project and Stack Labels",
+        "description": "Interactive widgets place selected project and stack labels in model-visible host state when the widget API is available. Those labels can reveal internal paths or task names, even though local previews need no direct network request.",
+        "locations": [
+          {
+            "file": "views/artifacts.js",
+            "line_start": 6,
+            "line_end": 10
+          },
+          {
+            "file": "views/compact.js",
+            "line_start": 25,
+            "line_end": 29
+          },
+          {
+            "file": "views/history.js",
+            "line_start": 5,
+            "line_end": 9
+          },
+          {
+            "file": "scripts/backonthread.py",
+            "line_start": 480,
+            "line_end": 487
+          }
+        ],
+        "review_kind": "security",
+        "source_category": "semantic",
+        "source_severity": "medium",
+        "confidence": 0.98,
+        "confidence_reasoning": "The widget callbacks explicitly pass raw selection labels as modelContent. Further storage or transmission depends on the host client."
+      },
+      {
+        "title": "A Selected HTML Preview Can Include Other Stack Histories",
+        "description": "The selected stack sets the initial view, but the HTML payload also includes other stacks and their checkpoint history. Sharing the snapshot can disclose work that was not visible when the file was saved.",
+        "locations": [
+          {
+            "file": "scripts/backonthread.py",
+            "line_start": 472,
+            "line_end": 494
+          },
+          {
+            "file": "scripts/backonthread.py",
+            "line_start": 839,
+            "line_end": 857
+          },
+          {
+            "file": "references/actions.md",
+            "line_start": 39,
+            "line_end": 39
+          }
+        ],
+        "review_kind": "security",
+        "source_category": "semantic",
+        "source_severity": "medium",
+        "confidence": 0.99,
+        "confidence_reasoning": "The collector retains all stack events and the HTML renderer embeds them before the browser applies selection or visibility filters."
+      }
+    ],
+    "low_findings": [
+      {
+        "title": "Hardcoded URL",
+        "description": "git clone --no-checkout --depth 1 --branch v1.5.0 https://github.com/emoty88/backonthread.git \"$dir\"",
+        "locations": [
+          {
+            "file": "references/install.md",
+            "line_start": 48,
+            "line_end": 48
+          }
+        ],
+        "review_kind": "capability",
+        "source_category": "network",
+        "source_severity": "low",
+        "confidence": 0.96,
+        "confidence_reasoning": "The optional personal installation downloads plugin code from GitHub for execution under the user account. The separate commit check mitigates this supply-chain exposure."
+      }
+    ],
+    "dangerous_patterns": [],
+    "files_scanned": 43,
+    "total_lines": 2619,
+    "audit_model": "codex",
+    "audited_at": "2026-12-15T09:57:22.395Z",
+    "agent_auto_install_policy": "confirmation_required",
+    "manual_install_policy": "allowed"
+  },
+  "content": {
+    "user_title": "Resume Saved Project Work Across AI Chats",
+    "value_statement": "Project decisions and next steps can be hard to find after a long conversation. BackOnThread saves that context in the project so you can preview and resume work later.",
+    "seo_keywords": [
+      "Claude",
+      "Codex",
+      "Claude Code",
+      "BackOnThread",
+      "AI project tracking",
+      "task checkpoints",
+      "session handoff",
+      "local work history",
+      "project roadmap"
+    ],
+    "actual_capabilities": [
+      "Save task goals, completion criteria, checkpoints, and next actions in a project folder.",
+      "Preview saved work in another chat and request an explicit handoff when another chat holds the stack.",
+      "Track independent tasks in separate stacks and return from a related investigation to its parent task.",
+      "Show read-only views of progress, task history, roadmaps, and project hierarchy.",
+      "Record artifact hashes, check for changed or missing files, and catalog reusable components.",
+      "Offer optional project lookup and backups through a shared local SQLite registry."
+    ],
+    "limitations": [
+      "The local helper targets Linux or macOS and requires Python 3.10 or later with fcntl and sqlite3.",
+      "A new chat needs access to the same project folder and an installed helper. The skill does not sync work between devices.",
+      "Session ownership coordinates writes. It does not make saved histories private from other clients that can read the project.",
+      "Hosted clients may receive saved context and widget labels. Interactive snapshots can contain more history than the selected view displays."
+    ],
+    "use_cases": [
+      {
+        "title": "Resume work after a break",
+        "description": "Recover the last verified decision and next action in a new chat without changing ownership.",
+        "target_user": "Software developers"
+      },
+      {
+        "title": "Track parallel documentation work",
+        "description": "Keep a guide revision and a separate review in distinct stacks while following shared project milestones.",
+        "target_user": "Technical writers"
+      },
+      {
+        "title": "Return from a focused investigation",
+        "description": "Track a research question separately and report its evidence before returning to the main task.",
+        "target_user": "Researchers"
+      }
+    ],
+    "prompt_templates": [
+      {
+        "title": "Preview project progress",
+        "prompt": "Show the current project status and next action in Markdown. Do not claim or update any stack.",
+        "scenario": "Beginner: Check saved work without making changes."
+      },
+      {
+        "title": "Save a checkpoint",
+        "prompt": "Save a checkpoint on my current stack. The outline is approved, and the next step is to verify the examples.",
+        "scenario": "Intermediate: Record a verified result before stopping."
+      },
+      {
+        "title": "Track a side question",
+        "prompt": "Pause the guide draft to check whether the sample is complete. Save the parent task’s next action and keep the finding separate from the main plan.",
+        "scenario": "Intermediate: Preserve context while investigating a related question."
+      },
+      {
+        "title": "Continue work in a new chat",
+        "prompt": "Preview the release guide stack and summarize its last checkpoint and next action. If another chat owns it, ask before transferring ownership.",
+        "scenario": "Advanced: Review a named task before authorizing a handoff."
+      }
+    ],
+    "output_examples": [
+      {
+        "input": "Show the main stack status without making changes.",
+        "output": [
+          "Current task: Review the workshop guide.",
+          "Last checkpoint: The editor approved the outline.",
+          "Next action: Verify the setup examples.",
+          "No changes made."
+        ]
+      },
+      {
+        "input": "Return from checking the examples. All three ran successfully, and one needs clearer setup instructions.",
+        "output": [
+          "Returned to the guide draft.",
+          "Result: All three examples ran successfully.",
+          "Open issue: Clarify setup for the second example.",
+          "Saved parent action: Review the introduction."
+        ]
+      },
+      {
+        "input": "Show the status of our recorded deliverables.",
+        "output": [
+          "Workshop guide: Matches the recorded file hash.",
+          "Review checklist: Changed since it was recorded.",
+          "Sample worksheet: Missing from the project folder."
+        ]
+      }
+    ],
+    "best_practices": [
+      "Save concise decisions, supporting evidence, and one concrete next action.",
+      "Preview the named stack before changing focus or requesting a handoff.",
+      "Keep project state, snapshots, and backups private. Use a Markdown preview when you do not need an interactive widget."
+    ],
+    "anti_patterns": [
+      "Store credentials, personal identifiers, or full chat transcripts in checkpoints.",
+      "Choose a stack by recency or transfer ownership without approval.",
+      "Share an interactive snapshot assuming it contains only the visible stack."
+    ],
+    "faq": [
+      {
+        "question": "Does it save my complete conversation?",
+        "answer": "No. It saves task state and the checkpoint text you or your agent choose to record."
+      },
+      {
+        "question": "Can I continue from another AI chat?",
+        "answer": "Yes, if the supported client can access the same project folder and installed helper. Preview the stack before changing ownership."
+      },
+      {
+        "question": "Where does it store progress?",
+        "answer": "Standard mode uses local JSON in the project. Optional SQLite storage uses a private local registry and leaves a locator in each enrolled project."
+      },
+      {
+        "question": "Do I need startup hooks?",
+        "answer": "No. Hooks are optional, and you can request a read-only preview manually."
+      },
+      {
+        "question": "Can a hosted AI client see saved information?",
+        "answer": "Yes. A hosted client can receive context your agent passes to it, and some interactive widgets expose selection labels to the host."
+      },
+      {
+        "question": "Does file verification prove a file is safe?",
+        "answer": "No. A matching SHA-256 hash only shows that the bytes match the recorded version."
+      }
+    ]
+  },
+  "file_structure": [
+    {
+      "name": "LICENSE",
+      "type": "file",
+      "path": "LICENSE",
+      "lines": 22
+    },
+    {
+      "name": "NOTICE.md",
+      "type": "file",
+      "path": "NOTICE.md",
+      "lines": 8
+    },
+    {
+      "name": "references",
+      "type": "dir",
+      "path": "references",
+      "children": [
+        {
+          "name": "actions.md",
+          "type": "file",
+          "path": "references/actions.md",
+          "lines": 40
+        },
+        {
+          "name": "AGENTS.md",
+          "type": "file",
+          "path": "references/AGENTS.md",
+          "lines": 10
+        },
+        {
+          "name": "CLAUDE.md",
+          "type": "file",
+          "path": "references/CLAUDE.md",
+          "lines": 10
+        },
+        {
+          "name": "install.md",
+          "type": "file",
+          "path": "references/install.md",
+          "lines": 90
+        },
+        {
+          "name": "PRIVACY.md",
+          "type": "file",
+          "path": "references/PRIVACY.md",
+          "lines": 32
+        },
+        {
+          "name": "runtime.md",
+          "type": "file",
+          "path": "references/runtime.md",
+          "lines": 60
+        },
+        {
+          "name": "setup.md",
+          "type": "file",
+          "path": "references/setup.md",
+          "lines": 48
+        },
+        {
+          "name": "SUPPORT.md",
+          "type": "file",
+          "path": "references/SUPPORT.md",
+          "lines": 23
+        },
+        {
+          "name": "tracking.md",
+          "type": "file",
+          "path": "references/tracking.md",
+          "lines": 24
+        }
+      ]
+    },
+    {
+      "name": "scripts",
+      "type": "dir",
+      "path": "scripts",
+      "children": [
+        {
+          "name": "backonthread.py",
+          "type": "file",
+          "path": "scripts/backonthread.py",
+          "lines": 1076
+        },
+        {
+          "name": "runtime",
+          "type": "dir",
+          "path": "scripts/runtime",
+          "children": [
+            {
+              "name": "__init__.py",
+              "type": "file",
+              "path": "scripts/runtime/__init__.py",
+              "lines": 2
+            },
+            {
+              "name": "hooks.py",
+              "type": "file",
+              "path": "scripts/runtime/hooks.py",
+              "lines": 60
+            },
+            {
+              "name": "store.py",
+              "type": "file",
+              "path": "scripts/runtime/store.py",
+              "lines": 157
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "SKILL.md",
+      "type": "file",
+      "path": "SKILL.md",
+      "lines": 73
+    },
+    {
+      "name": "views",
+      "type": "dir",
+      "path": "views",
+      "children": [
+        {
+          "name": "artifacts.html",
+          "type": "file",
+          "path": "views/artifacts.html",
+          "lines": 19
+        },
+        {
+          "name": "artifacts.js",
+          "type": "file",
+          "path": "views/artifacts.js",
+          "lines": 51
+        },
+        {
+          "name": "compact.html",
+          "type": "file",
+          "path": "views/compact.html",
+          "lines": 24
+        },
+        {
+          "name": "compact.js",
+          "type": "file",
+          "path": "views/compact.js",
+          "lines": 36
+        },
+        {
+          "name": "components.html",
+          "type": "file",
+          "path": "views/components.html",
+          "lines": 20
+        },
+        {
+          "name": "components.js",
+          "type": "file",
+          "path": "views/components.js",
+          "lines": 46
+        },
+        {
+          "name": "help.html",
+          "type": "file",
+          "path": "views/help.html",
+          "lines": 32
+        },
+        {
+          "name": "help.js",
+          "type": "file",
+          "path": "views/help.js",
+          "lines": 49
+        },
+        {
+          "name": "history.html",
+          "type": "file",
+          "path": "views/history.html",
+          "lines": 15
+        },
+        {
+          "name": "history.js",
+          "type": "file",
+          "path": "views/history.js",
+          "lines": 47
+        },
+        {
+          "name": "projects.html",
+          "type": "file",
+          "path": "views/projects.html",
+          "lines": 42
+        },
+        {
+          "name": "projects.js",
+          "type": "file",
+          "path": "views/projects.js",
+          "lines": 54
+        },
+        {
+          "name": "review.html",
+          "type": "file",
+          "path": "views/review.html",
+          "lines": 29
+        },
+        {
+          "name": "review.js",
+          "type": "file",
+          "path": "views/review.js",
+          "lines": 71
+        },
+        {
+          "name": "roadmap.html",
+          "type": "file",
+          "path": "views/roadmap.html",
+          "lines": 23
+        },
+        {
+          "name": "roadmap.js",
+          "type": "file",
+          "path": "views/roadmap.js",
+          "lines": 42
+        },
+        {
+          "name": "shared",
+          "type": "dir",
+          "path": "views/shared",
+          "children": [
+            {
+              "name": "checkpoints.js",
+              "type": "file",
+              "path": "views/shared/checkpoints.js",
+              "lines": 15
+            },
+            {
+              "name": "footer.html",
+              "type": "file",
+              "path": "views/shared/footer.html",
+              "lines": 2
+            },
+            {
+              "name": "header.html",
+              "type": "file",
+              "path": "views/shared/header.html",
+              "lines": 6
+            },
+            {
+              "name": "layout.html",
+              "type": "file",
+              "path": "views/shared/layout.html",
+              "lines": 14
+            },
+            {
+              "name": "lifecycle.js",
+              "type": "file",
+              "path": "views/shared/lifecycle.js",
+              "lines": 25
+            },
+            {
+              "name": "theme.css",
+              "type": "file",
+              "path": "views/shared/theme.css",
+              "lines": 108
+            },
+            {
+              "name": "timeline-row.html",
+              "type": "file",
+              "path": "views/shared/timeline-row.html",
+              "lines": 6
+            }
+          ]
+        },
+        {
+          "name": "status.html",
+          "type": "file",
+          "path": "views/status.html",
+          "lines": 10
+        },
+        {
+          "name": "status.js",
+          "type": "file",
+          "path": "views/status.js",
+          "lines": 16
+        },
+        {
+          "name": "tree.html",
+          "type": "file",
+          "path": "views/tree.html",
+          "lines": 41
+        },
+        {
+          "name": "tree.js",
+          "type": "file",
+          "path": "views/tree.js",
+          "lines": 41
+        }
+      ]
+    }
+  ]
+}
