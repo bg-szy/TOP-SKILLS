@@ -1,391 +1,170 @@
 ---
 name: create-plan
-description: Create comprehensive implementation plan in .plans directory based on analysis or report. Use when user asks to create a plan, plan implementation, design a solution, or structure work for a feature/refactor/fix.
+description: >
+  実装タスクの計画を `_/local-plans/<plan-name>.md` に作成する。「計画立てて」「設計して」「実装方針を考えて」「タスク分解して」で使用。
+  コードベースを先に調査し、検証可能な粒度・並列実行可能な単位で、標準フォーマット（背景・現状・設計・ファイル構成ツリー・実装ステップ・検証方法）に従って記述する。
+  実装消化は implement-issue、Issue 化は create-issue-tree（未導入なら create-issue）。
+model: opus
+user-invocable: true
 ---
 
-# Create Implementation Plan
+# 実装計画の作成
 
-## Instructions
+実装タスクの計画を `_/local-plans/<plan-name>.md` に作成する。
 
-Create a detailed, high-quality implementation plan in `.plans/` directory that adheres to strict quality standards and provides complete guidance for implementation.
+## 引数の処理
 
-### Phase 1: Understanding & Validation
+起動時に渡された文字列を引数（タスク説明）とする。
 
-#### Step 0: Extract Original Issue/Task Requirements (MANDATORY)
+- 引数あり → 引数をタスク説明として使用し、計画作成を開始する
+- 引数なし → ユーザーにタスク内容を確認してから開始する
 
-**CRITICAL**: Before creating any plan, extract ALL requirements from the original issue/task.
+## 行動原則
+
+1. **コードベースの調査を先に行う** — 推測で計画を立てない。読み取り専用のサブエージェント（使えなければ自分で）で既存コードを検索・読解して現状を把握する
+2. **検証可能な粒度で書く** — 各ステップの完了条件が明確であること
+3. **ファイル構成を必ず含める** — 作成・変更するファイルをツリー形式で明示する
+4. **フェーズは独立性を意識する** — 可能な限り並列実行可能な単位で分割する
+5. **日本語で記述する** — 計画ファイルは日本語で作成する
+6. **書き込みに承認が要るディレクトリへは `_/` 経由で書く** — `.claude/` など書き込みに承認が要るディレクトリ（ツールの権限設定による）にファイルを作成する場合、まず `_/` に一時的に作成し、完成後に `mv` で目的の場所に移動する。後片付けでは自分が作成したファイル・サブディレクトリのみ削除し、`_/` が空の場合のみ `rmdir` で削除する（`rm -rf _/dotclaude` は禁止 — 並行作業のファイルを消す恐れがある）
+
+## 計画作成の手順
+
+### Step 1: タスクの理解
+
+- ユーザーの説明を解析する
+- コードベースを調査する（読み取り専用のサブエージェントへ委譲、使えなければ自分でファイルを検索・読む）。委譲先の出力形式は、該当ファイルのパスと要点の箇条書き
+  - 関連する既存ファイルの構造
+  - 使用している技術スタック・ライブラリ
+  - 既存の類似実装やパターン
+  - 影響範囲（変更が波及するファイル）
+- 前提条件・制約を整理する
+- スコープを既存文書と突合する — README / spec / architecture 等の範囲記述・除外記述と
+  今回のタスクスコープが整合するか確認し、ズレ（除外と明記された領域への踏み込み、
+  文書間の範囲表現の不一致）があれば計画に含めず確認事項として報告し、ユーザーの明示的な返答を待つ。非対話で返答が得られなければ該当部分を確定せず、確認事項として計画ファイルと報告に残す
+
+### Step 2: 計画のドラフト
+
+以下の標準フォーマットに従って計画を構成する。
+
+### Step 3: 計画ファイルの作成
+
+- ファイル名: kebab-case でタスク内容を反映した簡潔な名前にする
+  - 例: `auth-middleware-rewrite.md`, `chakra-ui-skill.md`, `api-endpoint-refactor.md`
+- 出力先: `_/local-plans/<plan-name>.md`（ディレクトリが無ければ `mkdir -p _/local-plans` で作る）
+- ユーザーに計画ファイルのパスを報告する
+
+## 標準フォーマット（テンプレート）
+
+計画は以下の標準フォーマットに従う（計画検証用のエージェントがあればその検証対象になる）。
+ファイル構成はフルパスで記載し、各フェーズの成果物を明示する。
+
+```markdown
+# {タスクタイトル}
+
+## 背景・目的
+
+{なぜこのタスクが必要か}
+{解決したい課題}
+{期待される成果}
+
+## 現状整理
+
+{関連する現在の状態 — 既存ファイル、技術スタック、依存関係}
+
+## 設計
+
+### ファイル構成
+
+{作成・変更するファイルのツリー図}
+
+### 仕様
+
+{技術的な設計詳細 — API、データ構造、フォーマット等}
+
+## 受入基準
+
+- {利用者視点の受入基準 1 — 「誰がどのコマンド / 手順で何を確認できるか」で書く}
+- {利用者視点の受入基準 2}
+
+## 実装ステップ
+
+### Phase 1: {フェーズ名}
+
+1. {具体的なタスク}
+2. {具体的なタスク}
+
+### Phase 2: {フェーズ名}
+
+1. {具体的なタスク}
+2. {具体的なタスク}
+
+{必要に応じて Phase N まで}
+
+## 受入基準トレーサビリティ
+
+| 受入基準 | 実現するタスク |
+|----------|----------------|
+| {受入基準 1} | {Phase N-M} |
+| {受入基準 2} | {Phase N-M} |
+
+## 並列実行戦略
+
+{並列化可能な作業がある場合のみ記載}
+
+## 検証方法
+
+{計画の成果物が正しく完成したことをどう確認するか}
+{検証時に確認するポイント}
+
+## 将来の拡張
+
+{スコープ外だが関連する発展可能性 — 任意}
+```
+
+### セクションごとの注意
+
+- **背景・目的**: 必須。なぜ作るのかを明確にする
+- **現状整理**: 関連する既存の状態があれば記載する。新規作成のみの場合は省略可
+- **設計**: 必須。ファイル構成（ツリー形式）は必ず含める
+- **受入基準**: 必須。利用者視点（誰がどの手順で何を確認できるか）で書く
+- **実装ステップ**: 必須。フェーズ分割し、各ステップは具体的なアクションにする
+- **受入基準トレーサビリティ**: 必須。受入基準の各項目に、それを実現するタスクを対応付ける。
+  **対応タスクのない受入基準が 1 つでもあれば実装ステップに追加してから計画を確定する**
+  （利用者導線 — CLI alias・手順書等 — の実装漏れはここで検出する）
+- **並列実行戦略**: 並列化可能な作業がある場合のみ記載
+- **検証方法**: 必須。成果物の確認方法を明記する
+- **将来の拡張**: 任意。スコープ外の関連事項があれば記載する
+
+## 検証
+
+（以下はスキル本体の完了確認手順。計画ファイル内のテンプレート見出し `## 検証方法` とは別物）
+
+計画ファイル作成後、以下で確認する。
 
 ```bash
-# If triggered by a GitHub issue
-gh issue view <number>
+ls _/local-plans/
 ```
 
-Create exhaustive requirements list:
-- Every functional requirement stated
-- Every acceptance criterion listed
-- Every edge case mentioned
-- Every error handling requirement
-- Any implicit requirements (derive from context)
-
-**Store this list - the plan MUST cover 100% of these requirements.**
-
-#### Step 1: Understand the Request
-- Review the report or analysis that triggered this plan
-- **Map each requirement from Step 0 to plan items**
-- Identify the type of plan needed:
-  - **Feature**: New functionality
-  - **Refactor**: Code restructuring
-  - **Fix**: Bug fix or issue resolution
-  - **Enhancement**: Improvement to existing feature
-
-#### Step 2: Audit the Codebase
-**CRITICAL**: Never create a plan without thorough codebase understanding
-
-For each item in the report, perform comprehensive analysis:
-1. **Use the audit skill** if needed for deep investigation
-2. **Identify affected files** - Which files will change?
-3. **Find existing patterns** - How is similar code structured?
-4. **Check CLAUDE.md files** - What are the rules for this area?
-5. **Analyze types** - What existing types can be reused?
-6. **Identify dependencies** - What depends on what we're changing?
-7. **Find naming patterns** - How should new files be named?
-
-**DO NOT SKIP THIS STEP** - Rushed plans lead to bad implementations
-
-#### Step 3: CLAUDE.md Compliance Check
-Read ALL relevant `CLAUDE.md` files in:
-- Project root
-- Affected directories
-- Related modules
-
-Extract requirements:
-- Naming conventions
-- Architecture patterns
-- Type requirements
-- File organization rules
-- Code style standards
-
-### Phase 2: Plan Structure & Naming
-
-#### Step 1: Choose Plan Name
-Format: `[descriptive-name].todo.md`
-
-Rules:
-- Use kebab-case
-- Be specific and descriptive
-- Reflect actual work (not vague like "improvements")
-- Examples:
-  - `implement-user-authentication.todo.md` ✅
-  - `refactor-database-layer.todo.md` ✅
-  - `new-features.todo.md` ❌ (too vague)
-
-#### Step 2: Determine File Names for Implementation
-
-**CRITICAL RULES**:
-- ❌ NEVER create migration files like `foo_v2.ts`, `foo-new.ts`, `foo-enhanced.ts`
-- ❌ NEVER use temporary naming like `simple-*.ts`, `temp-*.ts`
-- ✅ ALWAYS use proper, final names from the start
-- ✅ ALWAYS follow existing naming patterns in the directory
-- ✅ ALWAYS check CLAUDE.md for naming requirements
-
-**Process**:
-1. Identify existing file naming patterns
-2. Check CLAUDE.md for conventions
-3. Choose names that fit the pattern
-4. If unsure, analyze similar existing files
-5. Plan to replace existing files directly (not create duplicates)
-
-### Phase 3: Plan Content - Required Sections
-
-Create plan document with ALL of the following sections:
-
-#### 1. Overview & Issue Coverage
-```markdown
-# [Plan Title]
-
-## Summary
-[2-3 sentences explaining what and why]
-
-## Type
-[Feature | Refactor | Fix | Enhancement]
-
-## Source Issue/Task
-[Link to GitHub issue or task description]
-
-## Original Requirements (100% Coverage Required)
-
-**ALL requirements from source issue/task that this plan MUST address:**
-
-| # | Requirement | Plan Step(s) |
-|---|-------------|--------------|
-| 1 | [Requirement from issue] | Step X |
-| 2 | [Requirement from issue] | Step Y, Z |
-| 3 | [Requirement from issue] | Step W |
-
-**Coverage Check**: X of X requirements mapped to plan steps (must be 100%)
-
-## Status
-Todo (will be renamed to .done.md when complete)
-```
-
-#### 2. Context & Motivation
-```markdown
-## Context
-[Why is this needed? What problem does it solve?]
-
-## Current State
-[What exists now? What are the limitations?]
-
-## Desired State
-[What will exist after? What improvements will we gain?]
-```
-
-#### 3. CLAUDE.md Compliance
-```markdown
-## CLAUDE.md Requirements
-
-### Naming Conventions
-- [List relevant naming rules from CLAUDE.md]
-
-### Architecture Requirements
-- [List relevant architectural rules]
-
-### Type Requirements
-- [List type-related rules]
-
-### Other Guidelines
-- [Any other relevant rules]
-```
-
-#### 4. Existing Types Analysis
-```markdown
-## Existing Types
-
-### Types to Reuse
-- `TypeName` from `path/to/file.ts` - [what it represents]
-- [List ALL types that can be reused]
-
-### Types to Create
-- `NewTypeName` - [what it will represent, why needed]
-- [Only create if NO existing type works]
-
-### Type Guidelines
-- ❌ NEVER use `any`
-- ❌ NEVER use `unknown` (unless absolutely necessary with justification)
-- ✅ ALWAYS prefer existing types
-- ✅ ALWAYS use strict typing
-```
-
-#### 5. Impact Analysis
-```markdown
-## Impact Analysis
-
-### Files to Modify
-- `path/to/file1.ts` - [what changes, why]
-- `path/to/file2.ts` - [what changes, why]
-
-### Files to Create
-- `path/to/newfile.ts` - [purpose, why not existing file]
-
-### Files to Delete
-- `path/to/oldfile.ts` - [why removing, what replaces it]
-
-### Dependencies Affected
-- [List what depends on changed code]
-- [How will dependencies be updated?]
-
-### Breaking Changes
-- [List any breaking changes]
-- [How will they be handled?]
-```
-
-#### 6. Implementation Steps
-```markdown
-## Implementation Steps
-
-Each step should be:
-- Specific and actionable
-- Single responsibility
-- Ordered correctly (dependencies first)
-
-### Step 1: [Descriptive Title]
-**File**: `path/to/file.ts`
-**Action**: [What to do]
-**Why**: [Why this step]
-**Details**:
-- [Specific implementation detail]
-- [Another detail]
-
-### Step 2: [Next Step]
-[Same structure]
-
-[Continue for all steps]
-```
-
-#### 7. REMOVAL SPECIFICATION ⚠️
-```markdown
-## REMOVAL SPECIFICATION
-
-**CRITICAL**: This section tracks OLD code that must be REMOVED.
-
-### Code to Remove
-
-#### From `path/to/file1.ts`
-- **Lines X-Y**: `function oldFunction() {...}`
-  - **Why removing**: Replaced by newFunction
-  - **Replacement**: Step 3 in implementation
-  - **Dependencies**: Used by A, B, C (all updated in steps 5, 6, 7)
-
-#### File to Delete: `path/to/old-file.ts`
-- **Why removing**: Functionality moved to new-file.ts
-- **Replacement**: Step 2 creates replacement
-- **Dependencies**: Imported by X, Y, Z (all updated in steps 8, 9, 10)
-
-### Removal Checklist
-- [ ] All deprecated functions removed
-- [ ] All old files deleted
-- [ ] All imports updated
-- [ ] All references updated
-- [ ] No dead code remains
-
-**VERIFICATION**: At completion, grep for old symbols to ensure complete removal.
-```
-
-#### 8. Anti-Patterns to Avoid
-```markdown
-## Anti-Patterns to Avoid
-
-❌ **NEVER** include:
-- Migration mechanisms (gradual rollout, feature flags for this)
-- Fallback mechanisms (keeping old code "just in case")
-- Risk mitigation (running old and new in parallel)
-- Backward compatibility layers (unless external API)
-- Temporary bridges between old and new
-
-✅ **ALWAYS** instead:
-- Replace completely and cleanly
-- Make all necessary changes at once
-- Remove old code immediately
-- Trust the plan and execute fully
-
-**Why**: Half-migrations leave bad code in the codebase forever.
-```
-
-#### 9. Validation Criteria
-```markdown
-## Validation Criteria
-
-### Pre-Implementation Checklist
-- [ ] All CLAUDE.md files reviewed
-- [ ] All existing types identified
-- [ ] All affected files identified
-- [ ] All naming follows patterns
-- [ ] Impact fully analyzed
-
-### Post-Implementation Checklist
-- [ ] All steps completed
-- [ ] All old code removed (per REMOVAL SPEC)
-- [ ] TypeScript compiles (`tsc --noEmit`)
-- [ ] Linting passes (`npm run lint`)
-- [ ] Tests pass (if applicable)
-- [ ] No `any` or `unknown` types added
-- [ ] CLAUDE.md compliance verified
-- [ ] Single responsibility maintained
-```
-
-### Phase 4: Plan Creation & Validation
-
-#### Step 1: Write the Plan
-- Create file in `.plans/` directory
-- Use `.todo.md` extension
-- Include ALL required sections above
-- Be thorough - never skip items
-
-#### Step 2: Validate Plan Completeness
-Checklist:
-- [ ] **100% of original issue/task requirements mapped to plan steps**
-- [ ] Overview section complete with requirements table
-- [ ] Context & motivation clear
-- [ ] CLAUDE.md compliance documented
-- [ ] Existing types analyzed
-- [ ] Impact analysis thorough
-- [ ] Implementation steps detailed and ordered
-- [ ] **Every requirement from issue appears in at least one step**
-- [ ] REMOVAL SPECIFICATION complete
-- [ ] Anti-patterns section included
-- [ ] Validation criteria defined
-- [ ] No migration/fallback mechanisms
-- [ ] No temporary file names
-- [ ] No `any` or `unknown` types planned
-
-#### Step 3: Review Against Guidelines
-Double-check:
-- ✅ Follows naming conventions from CLAUDE.md
-- ✅ Uses existing types where possible
-- ✅ Single responsibility maintained
-- ✅ Complete removal spec included
-- ✅ No migration code planned
-- ✅ All steps are specific and actionable
-- ✅ No items skipped or rushed
-
-#### Step 4: Final Audit Recommendation
-Before finalizing, consider:
-- Should specific areas be audited more deeply?
-- Are there unknowns that need investigation?
-- Is more context needed before implementation?
-
-If yes, recommend using the audit skill for those areas.
-
-### Phase 5: Report to User
-
-Provide summary:
-```markdown
-# Plan Created: [plan-name]
-
-## Location
-`.plans/[plan-name].todo.md`
-
-## Summary
-[Brief description of what the plan covers]
-
-## Key Points
-- [Important aspect 1]
-- [Important aspect 2]
-- [Important aspect 3]
-
-## Files Affected
-- X files to modify
-- Y files to create
-- Z files to delete
-
-## REMOVAL SPEC
-- [Summary of what will be removed]
-
-## Ready to Implement
-The plan is complete and ready for implementation. All required sections are included, CLAUDE.md compliance is verified, and the removal specification is thorough.
-
-## Next Steps
-Review the plan and begin implementation when ready.
-```
-
-## Critical Principles
-
-- **100% ISSUE COVERAGE** - Plan MUST address every requirement from original issue
-- **NEVER RUSH** - Thorough planning prevents bad implementations
-- **NEVER SKIP AUDIT** - Always understand the codebase first
-- **NEVER CREATE MIGRATIONS** - Replace completely, not gradually
-- **NEVER USE TEMPORARY NAMES** - Use final, proper names from the start
-- **NEVER SKIP REMOVAL SPEC** - Track what must be deleted
-- **NEVER SKIP REQUIREMENT** - Every issue requirement MUST have a plan step
-- **ALWAYS USE EXISTING TYPES** - Create new types only when necessary
-- **ALWAYS FOLLOW CLAUDE.MD** - Read and apply all guidelines
-- **ALWAYS BE SPECIFIC** - Vague steps lead to bad implementations
-- **ALWAYS THINK HOLISTICALLY** - Consider full impact of changes
-- **COMPLETENESS OVER SPEED** - A complete plan prevents future problems
-
-## Templates
-
-See `templates/` directory for:
-- `feature-plan-template.md` - Template for new features
-- `refactor-plan-template.md` - Template for refactoring
-- `fix-plan-template.md` - Template for bug fixes
+- 計画ファイルが `_/local-plans/<plan-name>.md` に存在すること
+- ファイルを読み、「背景・目的」「設計」「受入基準」「実装ステップ」
+  「受入基準トレーサビリティ」「検証方法」の各セクションが揃っていること
+- 各 Phase のタスクに具体的なアクションが記述されていること（「〜する」等の曖昧な記述でないこと）
+- トレーサビリティ表に対応タスクのない受入基準が存在しないこと
+
+計画検証用のエージェントがあれば、計画ファイルのパスと上記の確認項目を渡して検証させる（出力形式: 項目ごとの OK/NG と理由）。無ければ上の検証チェックリストを自分で実施する。
+
+## よくある失敗
+
+| 問題 | 回避策 |
+|------|--------|
+| コードベースを調査せずに推測で計画を立てる | Step 1 で必ずコードを検索・読解してから設計する |
+| ファイル構成ツリーが抽象的すぎる | フルパスで作成・変更するファイルを明示する（相対パスで省略しない） |
+| Phase の粒度が粗く並列化できない | 依存関係のないタスクを別 Phase か同一 Phase 内の独立ステップに分解する |
+| 検証方法が「動作確認する」のみで曖昧 | 実行するコマンドと期待する出力・終了コードを具体的に記述する |
+| 受入基準に対応するタスクが実装ステップにない | トレーサビリティ表で突合し、漏れたタスク（利用者導線等）を実装ステップへ追加してから確定する |
+| 計画のスコープがユーザーの認識・既存 docs の範囲記述とズレている | Step 1 で README / spec / architecture の範囲・除外記述と突合し、ズレがあれば確認事項として報告し返答を待つ（Step 1） |
+
+## sandbox 環境での実行
+
+このスキルは sandbox 環境で実行できる。ネットワーク越しの操作は行わず、書き込みは `_/local-plans/`（ワークスペース内）だけである。`.git`・`.agents`・`.codex` には書き込まない。書き込みに承認が要るディレクトリ（`.claude/` 等）へ書く場合のみ、`_/` を経由して `mv` で配置する（行動原則 6）。

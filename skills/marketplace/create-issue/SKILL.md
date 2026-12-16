@@ -1,271 +1,206 @@
 ---
 name: create-issue
-description: Create an issue in GitHub or Jira. Automatically detects if GitHub issues are enabled; if so creates a GitHub issue, otherwise creates a Jira issue.
-allowed-tools: Bash(gh:*), Bash(jira:*), Bash(git:*), Read, Write
+description: GitHub Issue を親子構造 (sub-issues) で作成する。`gh issue create` で親・子 Issue を生成し、`gh api .../sub_issues` で親子関係を紐付ける。タイトルは Conventional Commits 形式 (`feat:`, `fix:` 等) を推奨。「Issue 作って」「タスクを分解して Issue 化」などで使用。
+model: sonnet
+user-invocable: true
 ---
 
-# Create Issue
+# create-issue
 
-Create an issue in the appropriate tracker (GitHub Issues or Jira).
+GitHub Issue を親子構造で作成します。
 
-## Step 1: Detect Issue Tracker
+## 前提条件
 
-1. **Get repository name**: `basename $(git rev-parse --show-toplevel)`
-2. **Check if GitHub issues are enabled**:
+- `gh` CLI がインストールされ、認証済みであること
+- `gh auth status` で確認できる
 
-   ```bash
-   gh repo view --json hasIssuesEnabled --jq '.hasIssuesEnabled'
-   ```
+## 書き込みの間隔
 
-   - If `true` → Create GitHub issue
-   - If `false` → Create Jira issue
+GitHub のコンテンツ作成の二次制限（毎分 80 件・毎時 500 件。Web・REST・GraphQL の合計）に当たらないよう、書き込み（`gh issue create`・`gh issue edit`・`gh api --method POST`）は 1 件ずつ直列に実行し、各書き込みの直前に `sleep "${WRITE_INTERVAL_SEC:-1}"`（1 秒以上）を置く。`&` や `xargs -P` で並列にしない。`WRITE_INTERVAL_SEC` は 0〜60 の整数だけを許し（`0` は待たないのでテスト専用）、各コードブロックの先頭で検証する。
 
-3. **Determine issue type**: Task, Bug, or Story
-4. **Check for assignee** in user's request
-5. **Determine priority/labels** based on severity
+二次制限の応答（HTTP 403・429 でメッセージに `secondary rate limit` を含む）を受けたら、そこで止める。作成済みの issue 番号を控え、`retry-after` があればその秒数、無ければ 60 秒以上待つ。結果が分からない書き込みは `gh issue list` や `gh issue view` で実物を確かめてから、未完了の分だけを再開する（二重に作らない）。毎時 500 件を超える量は時間を分ける。
 
----
+## フロー
 
-## GitHub Issues
+### Step 1: タスク内容を分析する
 
-If GitHub issues are enabled, use `gh issue create`.
+ユーザーの説明から以下を抽出:
+- 機能・修正の概要
+- 背景・モチベーション
+- 受け入れ条件
+- 個別タスクへの分解
 
-### Step 2a: Write issue body to `issue-body.md`
+### Step 1.5: milestone を決定する
 
-Use the appropriate template based on issue type (see Templates section below).
+作成する Issue（親・子とも同一）に GitHub Milestone を割り当てるかユーザーに確認する。
+ユーザーに確認し、明示的な返答を待つ。「Issue を作って」等、このスキルを起動する依頼そのものは、この確認の承認にならない。起動時の指示にこの確認を省くことの明示（例: 「確認なしで起票してよい」）が含まれている場合に限り、確認を省いて続行してよい。承認が無く対話もできない環境では、書き込みをせず確認事項を報告して止める。（起動時の指示に milestone の指定または不要の明示があれば、それを承認とみなす。）
 
-**Note:** This file will be deleted after the command runs.
-
-### Step 2b: Run gh command
+**milestone 非運用リポジトリのガード**: リポジトリに milestone が 1 件も存在しない場合
+（closed 含む）は milestone 非運用リポジトリとみなし、確認せずこのステップをスキップする
+（ユーザーが明示的に milestone 割当を求めた場合を除く）。
 
 ```bash
-gh issue create \
-  --title "<SUMMARY>" \
-  --body-file issue-body.md \
-  --label "<LABEL>" && rm issue-body.md
+MILESTONE_COUNT=$(gh api "repos/{owner}/{repo}/milestones?state=all" --jq 'length')
+# MILESTONE_COUNT が 0 なら、このステップをスキップして Step 2 へ進む
 ```
 
-Add `--assignee "<username>"` if user specified an assignee.
+- 割り当てる場合:
+  - 親 Issue 番号が分かっている場合（既存ツリーへの追加等）は、
+    `gh issue view <親番号> --json milestone --jq '.milestone // empty | "\(.number)\t\(.title)"'` で
+    親の milestone の番号と名前を取得し、継承してよいかユーザーに確認する。取得結果が空（親が milestone 未設定）の場合は
+    継承せず、次の一覧提示フローへ進む
+  - 親が不明・親の milestone が空の場合は
+    `gh api repos/{owner}/{repo}/milestones --jq '.[] | select(.state=="open") | "\(.number)\t\(.title)"'`
+    でオープン中の milestone 一覧（番号と名前）を提示し、選んでもらう
+  - 一覧にない新規 milestone 名を使う場合は、`gh issue create --milestone` が既存名しか
+    受け付けないため、先に `gh api --method POST "repos/{owner}/{repo}/milestones" --jq .number -f "title=<名前>"`
+    で作成し（この POST の直前にも `sleep` を置く）、応答の番号を使う。名前はコマンド文字列へ連結せず 1 つの引数としてだけ渡し、
+    `'` `"` `$` バッククォート `\` を含む名前はユーザーに別名を依頼する（同名の closed milestone があると 422 になるため reopen か別名をユーザーに確認する）
+  - 決定した milestone の番号（数字のみ）を控える。名前はコマンドへ書き込まない。
+    コードブロックはそれぞれ別のシェルで実行され変数は引き継がれないため、下の各コードブロックの
+    先頭で `MILESTONE_NUMBER=` に控えた番号を置き、名前は API から取得する
+  - 親 Issue 番号が分かっていて親が milestone 未設定の場合は、親にも反映する
+    （子だけ milestone が付き親が未設定のまま残る不整合を防ぐ。冪等）:
 
-**Note:** No repo name prefix needed - GitHub issues are already scoped to the repository.
+    ```bash
+    MILESTONE_NUMBER=   # Step 1.5 で控えた番号（割り当てないなら空のまま）
+    MILESTONE=""
+    case "${MILESTONE_NUMBER}" in
+      '') ;;
+      *[!0-9]*) echo "milestone 番号が数字ではない。中止する" >&2; exit 1 ;;
+      *) MILESTONE=$(gh api "repos/{owner}/{repo}/milestones/${MILESTONE_NUMBER}" --jq .title) \
+           && [[ -n "${MILESTONE}" ]] \
+           || { echo "milestone の取得に失敗。中止する" >&2; exit 1; } ;;
+    esac
+    if [[ -n "${MILESTONE}" ]]; then
+      # 書き込みどうしの間隔（秒）。0〜60 の整数だけを許す（既定 1。0 は待たないのでテスト専用）
+      case "${WRITE_INTERVAL_SEC:-1}" in [0-9]|[0-5][0-9]|60) ;; *) echo "WRITE_INTERVAL_SEC は 0〜60 の整数にする" >&2; exit 1 ;; esac
+      sleep "${WRITE_INTERVAL_SEC:-1}"
+      gh issue edit <親番号> --milestone "${MILESTONE}"
+    fi
+    ```
 
----
+- 割り当てない場合: Step 2・3 の `MILESTONE_NUMBER` は空のまま進む（Issue は milestone なしで作成する）
 
-## Jira Issues
-
-If GitHub issues are disabled, use `jira issue create`.
-
-### Step 2a: Write issue body to `issue-body.md`
-
-Use the appropriate template based on issue type (see Templates section below).
-
-**Note:** This file will be deleted after the command runs.
-
-### Step 2b: Run jira command
+### Step 2: 親 Issue を作成する
 
 ```bash
-jira issue create --no-input \
-  --type "<TYPE>" \
-  --priority "<PRIORITY>" \
-  --label "<LABEL>" \
-  --summary "[<REPO-NAME>] <SUMMARY>" \
-  --template issue-body.md && rm issue-body.md
+MILESTONE_NUMBER=   # Step 1.5 で控えた番号（割り当てないなら空のまま）
+MILESTONE=""
+case "${MILESTONE_NUMBER}" in
+  '') ;;
+  *[!0-9]*) echo "milestone 番号が数字ではない。中止する" >&2; exit 1 ;;
+  *) MILESTONE=$(gh api "repos/{owner}/{repo}/milestones/${MILESTONE_NUMBER}" --jq .title) \
+       && [[ -n "${MILESTONE}" ]] \
+       || { echo "milestone の取得に失敗。中止する" >&2; exit 1; } ;;
+esac
+PARENT_ARGS=(--title "feat: 機能名")
+if [[ -n "${MILESTONE}" ]]; then
+  PARENT_ARGS+=(--milestone "${MILESTONE}")
+fi
+
+# 書き込みどうしの間隔（秒）。0〜60 の整数だけを許す（既定 1。0 は待たないのでテスト専用）
+case "${WRITE_INTERVAL_SEC:-1}" in [0-9]|[0-5][0-9]|60) ;; *) echo "WRITE_INTERVAL_SEC は 0〜60 の整数にする" >&2; exit 1 ;; esac
+sleep "${WRITE_INTERVAL_SEC:-1}"
+gh issue create "${PARENT_ARGS[@]}" \
+  --body "$(cat <<'EOF'
+## 概要
+...
+
+## 背景
+...
+
+## 受け入れ条件
+- [ ] 条件1
+- [ ] 条件2
+
+## 関連
+- Figma: ...
+- 関連 Issue: #...
+EOF
+)"
 ```
 
-Add `--assignee "<username>"` if user specified an assignee.
+タイトルは Conventional Commits 形式: `feat:`, `fix:`, `chore:` 等。
 
----
+### Step 3: 子 Issue を作成する
 
-## Templates
+各個別タスクを子 Issue として 1 件ずつ直列に作成する（子が複数あっても並列にしない）。`MILESTONE_NUMBER` は親と同じ番号を、このコードブロックの先頭にも置く:
 
-Choose the appropriate template based on issue type:
+```bash
+MILESTONE_NUMBER=   # Step 1.5 で控えた番号（割り当てないなら空のまま）
+MILESTONE=""
+case "${MILESTONE_NUMBER}" in
+  '') ;;
+  *[!0-9]*) echo "milestone 番号が数字ではない。中止する" >&2; exit 1 ;;
+  *) MILESTONE=$(gh api "repos/{owner}/{repo}/milestones/${MILESTONE_NUMBER}" --jq .title) \
+       && [[ -n "${MILESTONE}" ]] \
+       || { echo "milestone の取得に失敗。中止する" >&2; exit 1; } ;;
+esac
+CHILD_ARGS=(--title "feat: タスク名")
+if [[ -n "${MILESTONE}" ]]; then
+  CHILD_ARGS+=(--milestone "${MILESTONE}")
+fi
 
-### Template: Task
-
-```markdown
-## What
-
-Provide a clear and concise description of the task.
-
-## In Scope
-
-- Define what is included in this task
-
-## Out of Scope
-
-- Clarify what is not covered
-
-## Security and Compliance
-
-- If no security/compliance impact, write: "No direct security or compliance impact."
-- If there IS impact, be specific about which control/requirement is violated and the actual risk
-
-## Testing Details
-
-- Outline the testing strategy
-
-## Technical Details
-
-Include any remaining details such as code snippets, file locations, or tool suggestions.
+# 書き込みどうしの間隔（秒）。0〜60 の整数だけを許す（既定 1。0 は待たないのでテスト専用）
+case "${WRITE_INTERVAL_SEC:-1}" in [0-9]|[0-5][0-9]|60) ;; *) echo "WRITE_INTERVAL_SEC は 0〜60 の整数にする" >&2; exit 1 ;; esac
+# 子ごとに（題名と本文を差し替えて）繰り返す。各作成の直前に待つ
+sleep "${WRITE_INTERVAL_SEC:-1}"
+gh issue create "${CHILD_ARGS[@]}" --body "..."
 ```
 
----
+### Step 4: Sub-issues として紐付ける
 
-### Template: Bug
+`gh api` を使用して子 Issue を親の sub-issues に追加する。GitHub sub-issues API は **issue 番号ではなく database id** を要求するため、先に `gh api` で database id を取得してから渡す:
 
-```markdown
-## Description
+```bash
+# 書き込みどうしの間隔（秒）。0〜60 の整数だけを許す（既定 1。0 は待たないのでテスト専用）
+case "${WRITE_INTERVAL_SEC:-1}" in [0-9]|[0-5][0-9]|60) ;; *) echo "WRITE_INTERVAL_SEC は 0〜60 の整数にする" >&2; exit 1 ;; esac
+# 子 Issue の database id を取得する（issue 番号 {child_number} から変換）
+child_id=$(gh api "repos/{owner}/{repo}/issues/{child_number}" --jq '.id')
 
-A concise description of the bug.
-
-## Environment
-
-- **Environment:** (e.g., Test, Production)
-- **App Version:**
-- **Browser/OS:**
-- **Affected Component:**
-
-## Actual Behaviour
-
-Detailed description of what actually happened. Include any error messages, logs, or screenshots.
-
-## Expected Behaviour
-
-Detailed explanation of what should have happened.
-
-## Steps to Reproduce
-
-1. Step one
-2. Step two
-3. Step three
-
-**Reproducibility:** (Always, Sometimes, Rarely)
-
-## Impact & Severity
-
-- **Impact:** Describe the impact on users or business operations
-- **Severity:** (Critical, Major, Minor)
-
-## Troubleshooting & Workaround
-
-- Steps already taken to diagnose or fix the issue
-- Temporary workaround available (if any)
-
-## Additional Information
-
-- Screenshots, videos, or additional logs
-- Related bugs or tickets
-- Potential fixes or areas to investigate (optional)
+# database id を sub_issue_id に渡して紐付ける。子が複数あれば 1 件ずつ直列に、各 POST の直前に待つ
+sleep "${WRITE_INTERVAL_SEC:-1}"
+gh api \
+  --method POST \
+  "repos/{owner}/{repo}/issues/{parent_number}/sub_issues" \
+  -F "sub_issue_id=${child_id}"
 ```
 
----
+### Step 5: Issue URL を返す
 
-### Template: Story
+作成した親 Issue と子 Issue の URL を一覧表示する。
 
-```markdown
-## Who
+## 検証
 
-- **User Group:** Who will use or benefit from this feature (end-users, admins, editors, etc.)
-- **Stakeholders:** Relevant internal teams or customer segments
+Issue 作成後、以下で確認する。
 
-## What
+```bash
+# 親 Issue の内容と sub-issues の紐付けを確認
+gh issue view <親Issue番号>
 
-- **Intent:** Describe the goal of the story; focus on what needs to be achieved, not on technical implementation
-- **Scope:** Outline the high-level functionality without UI specifics or library details
-
-## Why
-
-- **Business Value:** Explain how this feature improves UX, increases retention, or shortens the journey to issue resolution
-- **Metrics/KPIs:** Connect the story to relevant performance indicators
-- **Non-Functional Requirements:** Include performance, security, compliance, and any other quality requirements
-
-## High-Level Description & Design
-
-- **Overview:** Provide a brief narrative of the feature
-- **Figma/Design Link:** [Insert link] with all relevant design notes
-- **Design Requirements:** UI/UX must cater to all screen sizes, including very small devices. Include designs for buttons with text on two rows to support multiple languages
-
-## Backend API & Contract Changes
-
-- **API Changes:** Describe any required changes or new endpoints
-- **Integration:** Specify the method for frontend integration
-- **Performance & Security:** Highlight any potential performance issues or security considerations
-
-## Frontend Considerations
-
-- **Platform-Specific Notes:** List any particular requirements for different platforms
-- **Error & Success Paths:** Clearly define both success and error flows
-
-## Infrastructure & Compliance
-
-- **Impact Assessment:** Evaluate any effects on infrastructure or security compliance standards
-- **Performance & Cost:** Highlight any potential performance or cost implications
-
-## Dashboard & Asset Management
-
-- **Dashboard Impact:** Assess any configuration changes or new dashboard requirements
-- **Asset Requirements:** Ensure all assets (images, text, translations) are available
-
-## Dependencies & Risks
-
-- **Dependencies:** List any related stories, external dependencies, or systems
-- **Blockers:** Identify potential blockers that might impact progress
-- **Risks:** Outline possible risks affecting feature delivery
-- **Mitigation Strategies:** Describe actions to minimize or manage these risks
-
-## Technical Documentation
-
-- **Documentation Links:** Include links to relevant technical documentation or architecture diagrams
-- **Additional Context:** Provide any extra technical notes that could aid implementation
-
-## Environment & Release Notes
-
-- **Environment Considerations:** Note any environment-specific details
-- **Release Planning:** Detail feature flags, rollback plans, or special deployment instructions
-
-## Testing Strategy
-
-- **Testing Requirements:** Define testing requirements beyond acceptance criteria
-- **Test Scenarios:** Outline key test cases and scenarios
-
-## Acceptance Criteria
-
-- Draft detailed acceptance criteria covering all success scenarios and all error paths
-- Variations due to dynamic factors
-- Ensure the criteria are measurable and leave no room for ambiguity
-
-## Post-Release Monitoring
-
-- **Monitoring Metrics:** Specify metrics or logs to monitor after release
-- **Feedback Mechanism:** Outline how to gather user feedback and performance data post-deployment
+# sub-issues が正しく紐付いているか確認
+gh api "repos/{owner}/{repo}/issues/<親Issue番号>/sub_issues" --jq '.[].number'
 ```
 
----
+- 親 Issue に全子 Issue が列挙されていること
+- 各 Issue のタイトルが Conventional Commits 形式になっていること
 
-## Priority Mapping (Jira only)
+## よくある失敗
 
-| Severity | Jira Priority |
-| -------- | ------------- |
-| Critical | Blocker |
-| High | Critical |
-| Medium | Major |
-| Low | Minor |
-| Info | Minor |
+| 問題 | 回避策 |
+|------|--------|
+| `sub_issue_id` に issue 番号を渡す | `gh api .../issues/<number>` の `.id`（database id）を取得して渡す |
+| 子 Issue が独立して完了できない粒度になっている | 受け入れ条件を見直し、単一の関心事に絞って再分解する |
+| 認証エラーで `gh api` が失敗する | `gh auth status` で認証状態を確認し、`gh auth login` で再認証する |
 
-## Important Rules
+## 注意事項
 
-- **GitHub Issues:**
-  - Use `gh issue create` with `--body-file`
-  - No repo name prefix needed (issues are scoped to repo)
-  - Labels are simple strings (e.g., `bug`, `enhancement`, `documentation`)
-- **Jira Issues:**
-  - Always prefix summary with repo name: `[repo-name] Brief description`
-  - Always use `--no-input` flag to prevent interactive prompts
-  - Do NOT specify a project (`-p` or `--project`) - use default from user's config
-  - Set 15 second timeout - if it hangs, the command is malformed
-- **Both:**
-  - Use Markdown format
-  - Use `##` for main headings, `-` for bullet points
-  - Use backticks for inline code
-  - For sections not applicable, write "N/A" or "Nothing to mention"
-  - Delete the temp file (`issue-body.md`) after creating the issue
+- Issue タイトルは Conventional Commits 形式を推奨
+- 子 Issue は独立して完了できる粒度にする
+- 書き込みは直列にし、各書き込みの直前に 1 秒以上空ける（「書き込みの間隔」節）。二次制限に当たったら止めて待ち、実物を確かめて未完了の分だけ再開する
+- milestone の要否は Step 1.5 の扱いに従って確認する（milestone が 1 件も存在しないリポジトリは Step 1.5 のガードによりスキップする）。ラベルが必要な場合も別途確認する（確認の扱いは Step 1.5 と同じ）
+
+## sandbox 環境での実行
+
+このスキルはネットワーク越しの GitHub 操作（`gh issue create` / `gh api .../sub_issues`）を必須とする。該当コマンドはコマンド単位で sandbox 無効にして実行する。ネットワーク遮断を解除できない環境では実行できない。`.git`・`.agents`・`.codex` へ書く手順は無い。`codex exec` では昇格要求が出ないため、ネットワークを使えずコマンドを実行できなかったときは、書き込みをせず、できなかった旨を報告して止める。
