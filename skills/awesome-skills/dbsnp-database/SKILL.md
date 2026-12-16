@@ -1,643 +1,347 @@
 ---
-name: "dbsnp-database"
-description: "Query NCBI dbSNP for SNP records by rsID, gene, or region via E-utilities and Variation Services REST API. Retrieve alleles, MAF, variant class (SNV/indel/MNV), clinical links, cross-DB IDs (ClinVar, dbVar, 1000G). Free; 3 req/sec (10 with key). For clinical pathogenicity use clinvar-database; for population frequencies use gnomad-database."
-license: "CC0-1.0"
+name: dbsnp-database
+description: "Use when you want to look up, map, and search for short genetic variants (SNPs, indels) in NCBI's dbSNP database. Resolves between rsIDs, genomic coordinates in VCF format, and HGVS strings. For an rsID, returns variant type, gene associations, clinical significance, allele frequencies, and genomic coordinates (GRCh38)."
+metadata:
+  publisher: google
 ---
 
-# dbSNP Database
-
-## Overview
-
-NCBI dbSNP is the primary public repository for short human genetic variants, cataloguing over 1 billion SNPs, indels, and MNVs with allele frequencies, functional annotations, and cross-references to ClinVar, gnomAD, and 1000 Genomes. Variants are identified by stable rsIDs (reference SNP cluster IDs). Access is free via two APIs: the legacy NCBI E-utilities and the newer NCBI Variation Services REST API, which returns structured JSON.
-
-## When to Use
-
-- Looking up allele frequencies and variant class for a known rsID
-- Searching all dbSNP variants in a gene or chromosomal region by name or coordinates
-- Resolving rsIDs to genomic coordinates (GRCh38/GRCh37) and HGVS notation
-- Checking whether a variant of interest has clinical significance links to ClinVar entries
-- Batch-fetching hundreds of rsIDs efficiently using epost+efetch history server
-- Cross-referencing a list of variant positions to dbSNP rsIDs for downstream annotation
-- For clinical pathogenicity classifications use `clinvar-database`; dbSNP provides IDs and frequency but not curated clinical significance
-- For population frequency stratified by ancestry use `gnomad-database`; dbSNP MAF is a single aggregate frequency
+# dbSNP Database Integration
 
 ## Prerequisites
 
-- **Python packages**: `requests`, `pandas`, `matplotlib`, `xml.etree.ElementTree` (stdlib)
-- **Data requirements**: rsIDs (`rs80357906`), gene symbols, or chromosomal coordinates
-- **Environment**: internet connection; NCBI Entrez email required for E-utilities (set `email` parameter)
-- **Rate limits**: 3 requests/second without API key; 10 requests/second with free NCBI API key. Register at https://www.ncbi.nlm.nih.gov/account/ — add `&api_key=YOUR_KEY` to all requests
+1.  **`uv`**: Read the `uv` skill and follow its Setup instructions to ensure
+    `uv` is installed and on PATH.
+2.  **User Notification**: If .licenses/dbsnp_database_LICENSE.txt does not
+    already exist in the workspace root directory then (1) prominently notify
+    the user to check the terms at https://www.ncbi.nlm.nih.gov/snp/, then (2)
+    create the file recording the notification text and timestamp.
+3.  **`.env` file**: Make sure the `.env` file exists in your home directory.
+    Create one if it does not exist.
+4.  **`NCBI_API_KEY`** (optional): Raises the NCBI rate limit from 3 to 10
+    requests/second. The skill works without it, but a key is recommended if the
+    user plans many queries or encounters a 429 error. You can register for a
+    key for free at https://www.ncbi.nlm.nih.gov/account/settings/. You **MUST**
+    use the safe credentials protocol in the `credentials` skill to check for
+    and request this key if this skill looks relevant to the user's request.
 
-```bash
-pip install requests pandas matplotlib
-# xml.etree.ElementTree is part of Python stdlib — no additional install needed
-```
+## Core Rules
+
+-   **Use the Wrapper**: ALWAYS execute the provided wrapper script
+    `scripts/dbsnp_cli.py` to query the database rather than constructing custom
+    HTTP or curl requests. The script automatically handles rate limiting,
+    retries, and JSON parsing.
+-   **Command Choice**: Do NOT use `search-region` to find the rsID of a
+    specific variant; use `resolve-variant` instead.
+-   **Output Size**: Avoid using `--full` on `get-variant` unless specifically
+    needed, as raw payloads can exceed 1 MB.
+-   **Shell Safety**: Always wrap HGVS strings in single quotes to prevent shell
+    expansion errors.
+-   **Notification**: If this skill is used, ensure this is mentioned in the
+    output.
+
+## When to Use
+
+**Use this skill when you need to:**
+
+-   Map a genomic variant to its canonical rsID (from VCF coordinates or HGVS
+    notation).
+-   Retrieve summary data for an rsID: variant type, gene associations, clinical
+    significance, and population allele frequencies.
+-   Convert an rsID back to genomic coordinates on a specific assembly.
+-   Find all known variants within a chromosomal region.
+
+**Do NOT use when you need to:**
+
+-   Obtain clinical pathogenicity classifications with submitter rationales (use
+    **clinvar-database**).
+-   Get precise population-level allele frequencies stratified by ancestry (use
+    **gnomad-database**).
+-   Predict the functional effect of a novel mutation (use
+    **alphagenome-single-variant-analysis**).
+-   View 3D protein structures affected by a variant (use
+    **alphafold-database-fetch-and-analyze / pdb-database**).
+
+## Command Selection Guide
+
+**Pick the right command on the first try.** Match the user's input to the
+correct subcommand below — one command call is almost always sufficient.
+
+-   User gives you…: Run this command
+-   An rsID (e.g. `rs7412`, `rs268`): `get-variant`
+-   Genomic coordinates: chrom pos ref alt (e.g. `8 19962213 C T`):
+    `resolve-variant`
+-   An HGVS string (e.g. `NC_000008.11:g.19962213del`): `resolve-hgvs`
+-   An rsID and they want coordinates back: `resolve-rsid`
+-   A chromosomal region (chrom start end): `search-region`
+
+> [!CAUTION] **Do NOT use `search-region` to find the rsID of a specific
+> variant.** If the user provides a chromosome, position, reference allele, and
+> alternate allele (four values), use `resolve-variant` — it is a direct,
+> single-API-call lookup. `search-region` is only for surveying all variants
+> within a positional range and returns hundreds/thousands of results.
 
 ## Quick Start
 
-```python
-import requests
-import json
+```bash
+# Look up variant rs7412: type, gene, clinical significance, MAF
+uv run scripts/dbsnp_cli.py get-variant rs7412 --output /tmp/rs7412.json
 
-EMAIL = "your@email.com"      # required by NCBI policy
-BASE_EUTILS = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils"
-BASE_VARIATION = "https://api.ncbi.nlm.nih.gov/variation/v0"
-
-def fetch_snp_by_rsid(rsid: str) -> dict:
-    """Fetch a dbSNP record by rsID using the NCBI Variation Services API (structured JSON)."""
-    rs_num = str(rsid).lstrip("rs")
-    r = requests.get(f"{BASE_VARIATION}/refsnp/{rs_num}", timeout=15)
-    r.raise_for_status()
-    return r.json()
-
-record = fetch_snp_by_rsid("rs1800497")  # DRD2 Taq1A
-print(f"rsID: rs{record['refsnp_id']}")
-print(f"Variant type: {record['primary_snapshot_data'].get('variant_type')}")
-# Top-level keys: citations, create_date, dbsnp1_merges, last_update_build_id,
-# last_update_date, lost_obs_movements, mane_select_ids, present_obs_movements,
-# primary_snapshot_data, refsnp_id. (No top-level `organism` field.)
-# rsID: rs1800497
-# Variant type: snv
+# Find the rsID for a variant at chr8:19962213 C>T
+uv run scripts/dbsnp_cli.py resolve-variant 8 19962213 C T \
+  --output /tmp/resolve.json
 ```
 
-## Core API
+All subcommands write JSON to disk. Always save output in the `/tmp/` directory.
+The `--output` flag is required.
 
-### Query 1: rsID Lookup via E-utilities
+## Commands
 
-Fetch the full SNP record for a single rsID using efetch with `db=snp`. Returns an XML document with alleles, placements, and frequency data.
+### 1. `get-variant` — Fetch Variant Record
 
-```python
-import requests
-import xml.etree.ElementTree as ET
+Retrieve the RefSNP record for one rsID. By default the output is abbreviated to
+the most useful fields. Both `rs268` and `268` are accepted.
 
-EMAIL = "your@email.com"
-BASE = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils"
-
-def efetch_snp_xml(rsid: str) -> ET.Element:
-    """Fetch dbSNP XML record for a single rsID via the docsum rettype.
-    Note: rettype="xml" returns a namespaced ExchangeSet; rettype="docsum"
-    returns the simpler eSummaryResult/DocumentSummary tree without namespaces."""
-    rs_num = str(rsid).lstrip("rs")
-    r = requests.get(f"{BASE}/efetch.fcgi",
-                     params={"db": "snp", "id": rs_num,
-                             "rettype": "docsum", "retmode": "xml",
-                             "email": EMAIL},
-                     timeout=20)
-    r.raise_for_status()
-    return ET.fromstring(r.text)
-
-root = efetch_snp_xml("rs80357906")
-
-# Parse the DocumentSummary record (MAF/MAFALLELE were removed in 2024;
-# GLOBAL_MAFS is a sub-tree — use ESummary JSON below for easier access)
-for docsum in root.iter("DocumentSummary"):
-    rs_id = docsum.get("uid")
-    snp_class = docsum.findtext("SNP_CLASS", "Unknown")
-    chr_pos = docsum.findtext("CHRPOS", "N/A")
-    clin_sig = docsum.findtext("CLINICAL_SIGNIFICANCE", "N/A")
-    print(f"rs{rs_id} | Class: {snp_class} | Position: {chr_pos}")
-    print(f"  ClinSig: {clin_sig}")
-# rs80357906 | Class: delins | Position: 17:43057062
-#   ClinSig: pathogenic,risk-factor,uncertain-significance
+```bash
+uv run scripts/dbsnp_cli.py get-variant rs268 --output /tmp/rs268.json
+uv run scripts/dbsnp_cli.py get-variant 268 --assembly GCF_000001405.40 \
+  --output /tmp/rs268.json
 ```
 
-```python
-# Fetch using ESummary for structured JSON (preferred for batch)
-def esummary_snp(rsid: str) -> dict:
-    rs_num = str(rsid).lstrip("rs")
-    r = requests.get(f"{BASE}/esummary.fcgi",
-                     params={"db": "snp", "id": rs_num,
-                             "retmode": "json", "email": EMAIL},
-                     timeout=15)
-    r.raise_for_status()
-    result = r.json()["result"]
-    return result.get(rs_num, {})
+*Arguments:*
 
-rec = esummary_snp("rs80357906")
-print(f"rs{rec.get('snp_id')}:")
-print(f"  Class       : {rec.get('snp_class')}")            # e.g., 'delins'
-# `maf`/`mafallele` were removed from ESummary in 2024 — use `global_mafs`
-# (list of {study, freq}) and pick a study (e.g., 'GnomAD_genomes') or the
-# global aggregate ('TOPMED'/'1000Genomes').
-for m in rec.get('global_mafs', [])[:4]:
-    print(f"  MAF[{m['study']:18s}]: {m['freq']}")
-print(f"  ChrPos      : {rec.get('chrpos')}")               # 17:43057062
-print(f"  ClinSig     : {rec.get('clinical_significance')}")
-print(f"  FxnClass    : {rec.get('fxn_class')}")
+-   `rsid` (positional, required): The RefSNP identifier.
+-   `--assembly`: RefSeq assembly accession (default: `GCF_000001405.40` =
+    GRCh38).
+-   `--full`: Return the complete raw JSON payload — see warning below.
+-   `--output`: Output file path (default: `/tmp/dbsnp_output.json`).
+
+*Abbreviated output fields:*
+
+-   `refsnp_id`: Numeric rsID
+-   `variant_type`: e.g. `snv`, `ins`, `del`, `delins`
+-   `genes`: Sorted list of gene symbols (locus names)
+-   `clinical_significances`: List of clinical significance labels
+-   `minor_allele_frequencies`: Study name, allele count, total count
+-   `placements`: Genomic placements for the requested assembly
+
+> [!WARNING] **About `--full`:** The raw RefSNP payload is typically 50–500 KB
+> and can exceed 1 MB for clinically significant variants with many submissions.
+> Only use `--full` when you specifically need data absent from the abbreviated
+> output — for example:
+>
+> -   The complete HGVS nomenclature across every transcript and protein
+>     isoform.
+> -   Full submission history with individual submitter details and timestamps.
+> -   Population-level allele frequency breakdowns by sub-population within a
+>     study (e.g. per-population gnomAD counts).
+> -   The full set of genomic placements across multiple assemblies (GRCh37 and
+>     GRCh38 simultaneously).
+> -   Merge history showing which older rsIDs were merged into this one.
+
+### 2. `resolve-variant` — Genomic Coordinates → rsID
+
+Determine the rsID(s) for a variant given its genomic coordinates (chromosome,
+position, reference allele, alternate allele). **This is the command to use when
+the user provides a variant as space-separated coordinates** like `8 19962213 C
+T`.
+
+```bash
+uv run scripts/dbsnp_cli.py resolve-variant 8 19962213 C T \
+  --output /tmp/resolve.json
 ```
 
-### Query 2: Gene Variant Search
+*Arguments:*
 
-Search dbSNP for all variants in a gene using esearch. Returns a list of rsIDs matching the gene.
+-   `chrom` (positional): Chromosome number (e.g. `8`) or RefSeq sequence
+    accession (e.g. `NC_000008.11`). **Chromosomes X and Y must be passed as
+    their numeric equivalents: `23` for X and `24` for Y.**
+-   `pos` (positional): 1-based genomic position.
+-   `ref` (positional): Reference allele (e.g. `C`).
+-   `alts` (positional): Alternate allele(s), comma-separated (e.g. `T`).
+-   `--assembly`: RefSeq assembly accession (default: `GCF_000001405.40`).
+-   `--output`: Output file path (default: `/tmp/dbsnp_output.json`).
 
-```python
-import requests
+*Output:* `{"rsids": ["12345", "67890"]}`
 
-EMAIL = "your@email.com"
-BASE = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils"
+### 3. `resolve-rsid` — rsID → Genomic Coordinates
 
-def esearch_snp(query: str, retmax: int = 100) -> tuple[list, int]:
-    """Search dbSNP using a query string. Returns (id_list, total_count)."""
-    r = requests.get(f"{BASE}/esearch.fcgi",
-                     params={"db": "snp", "term": query,
-                             "retmax": retmax, "retmode": "json",
-                             "email": EMAIL},
-                     timeout=15)
-    r.raise_for_status()
-    result = r.json()["esearchresult"]
-    return result["idlist"], int(result["count"])
+Get the genomic placement (sequence ID and allele details) for a known rsID on a
+specific assembly.
 
-# All variants in BRCA1
-ids, total = esearch_snp("BRCA1[gene] AND human[orgn]", retmax=20)
-print(f"BRCA1 variants in dbSNP: {total:,} total")
-print(f"First 5 rsIDs: {['rs' + i for i in ids[:5]]}")
-
-# Only clinical variants (linked to ClinVar)
-ids_clin, total_clin = esearch_snp(
-    "BRCA1[gene] AND human[orgn] AND clinsig[filter]", retmax=50)
-print(f"BRCA1 variants with clinical significance: {total_clin:,}")
+```bash
+uv run scripts/dbsnp_cli.py resolve-rsid rs7412 --output /tmp/coords.json
 ```
 
-### Query 3: Chromosomal Region Search
+*Arguments:*
 
-Search for all variants in a genomic region using chromosome coordinates.
+-   `rsid` (positional): The RefSNP identifier.
+-   `--assembly`: RefSeq assembly accession (default: `GCF_000001405.40`).
+-   `--output`: Output file path (default: `/tmp/dbsnp_output.json`).
 
-```python
-import requests
+*Output:* `{"rsid": "7412", "assembly": "...", "placements": [...]}`
 
-EMAIL = "your@email.com"
-BASE = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils"
+### 4. `resolve-hgvs` — HGVS → rsID
 
-def search_region(chrom: str, start: int, stop: int,
-                  assembly: str = "GRCh38", retmax: int = 200) -> tuple[list, int]:
-    """Find all dbSNP variants in a chromosomal region."""
-    query = f"{chrom}[CHR] AND {start}:{stop}[CHRPOS37]" if assembly == "GRCh37" else \
-            f"{chrom}[CHR] AND {start}:{stop}[CHRPOS]"
-    r = requests.get(f"{BASE}/esearch.fcgi",
-                     params={"db": "snp", "term": query,
-                             "retmax": retmax, "retmode": "json",
-                             "email": EMAIL},
-                     timeout=20)
-    r.raise_for_status()
-    result = r.json()["esearchresult"]
-    return result["idlist"], int(result["count"])
+Find the rsID(s) corresponding to an HGVS expression.
 
-# PCSK9 exon 4 region (GRCh38)
-ids, total = search_region("1", 55039700, 55040200)
-print(f"Variants in chr1:55039700-55040200: {total:,} total")
-print(f"Retrieved {len(ids)} rsIDs: {['rs' + i for i in ids[:5]]}")
+```bash
+uv run scripts/dbsnp_cli.py resolve-hgvs 'NC_000008.11:g.19962213del' \
+  --output /tmp/hgvs.json
 ```
 
-### Query 4: Variant Summary — MAF, Alleles, Clinical Significance
+*Arguments:*
 
-Retrieve structured summary data for variant records using ESummary, extracting MAF, alleles, and database cross-links.
+-   `hgvs` (positional): The HGVS string.
+-   `--assembly`: RefSeq assembly accession (default: `GCF_000001405.40`).
+-   `--output`: Output file path (default: `/tmp/dbsnp_output.json`).
 
-```python
-import requests, json
+*Output:* `{"rsids": ["12345"]}`
 
-EMAIL = "your@email.com"
-BASE = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils"
+> [!TIP] HGVS strings often contain characters that shells interpret (colons,
+> greater-than signs). Always wrap them in **single quotes** to prevent shell
+> expansion.
 
-def fetch_snp_summaries(rsids: list) -> dict:
-    """Fetch ESummary records for a list of rsIDs. Returns dict keyed by rs number."""
-    ids_str = ",".join(str(r).lstrip("rs") for r in rsids)
-    r = requests.post(f"{BASE}/esummary.fcgi",
-                      data={"db": "snp", "id": ids_str,
-                            "retmode": "json", "email": EMAIL},
-                      timeout=20)
-    r.raise_for_status()
-    return r.json()["result"]
+### 5. `search-region` — Regional Variant Search
 
-rsids = ["rs80357906", "rs80357220", "rs28897672", "rs1801133"]
-result = fetch_snp_summaries(rsids)
+Find all rsIDs within a bounded chromosomal region.
 
-for rs_num in rsids:
-    uid = str(rs_num).lstrip("rs")
-    rec = result.get(uid, {})
-    # `global_mafs` is a list of {study, freq}; pick the first or filter by study
-    gmafs = rec.get("global_mafs", [])
-    maf_str = gmafs[0]["freq"] if gmafs else "N/A"
-    maf_study = gmafs[0]["study"] if gmafs else ""
-    print(f"\n{rs_num}:")
-    print(f"  Class        : {rec.get('snp_class', 'N/A')}")
-    print(f"  MAF          : {maf_str} (from {maf_study})")
-    print(f"  Location     : {rec.get('chrpos', 'N/A')}")
-    print(f"  ClinSig      : {rec.get('clinical_significance', 'N/A')}")
-    print(f"  Function     : {rec.get('fxn_class', 'N/A')}")
+```bash
+uv run scripts/dbsnp_cli.py search-region 7 117100000 117300000 \
+  --output /tmp/region.json
 ```
 
-### Query 5: Batch rsID Query with EPost+EFetch
+*Arguments:*
 
-Efficiently upload hundreds of rsIDs to the NCBI history server using EPost, then retrieve them in batches with EFetch.
+-   `chrom` (positional): Chromosome (e.g. `7`). **Use `23` for chromosome X and
+    `24` for chromosome Y.**
+-   `start` (positional): Start position.
+-   `end` (positional): End position.
+-   `--retmax`: Maximum rsIDs to return (default: 500, ceiling: 5 000).
+-   `--output`: Output file path (default: `/tmp/dbsnp_output.json`).
 
-```python
-import requests, time, pandas as pd
+*Output:*
 
-EMAIL = "your@email.com"
-BASE = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils"
-
-def epost_ids(id_list: list) -> tuple[str, str]:
-    """Upload rsIDs to NCBI history server. Returns (WebEnv, query_key)."""
-    ids_str = ",".join(str(i).lstrip("rs") for i in id_list)
-    r = requests.post(f"{BASE}/epost.fcgi",
-                      data={"db": "snp", "id": ids_str, "email": EMAIL},
-                      timeout=30)
-    r.raise_for_status()
-    import xml.etree.ElementTree as ET
-    root = ET.fromstring(r.text)
-    webenv = root.findtext("WebEnv")
-    query_key = root.findtext("QueryKey")
-    return webenv, query_key
-
-def efetch_history(webenv: str, query_key: str,
-                   retstart: int = 0, retmax: int = 100) -> dict:
-    """Retrieve records from NCBI history server using ESummary."""
-    r = requests.get(f"{BASE}/esummary.fcgi",
-                     params={"db": "snp", "WebEnv": webenv,
-                             "query_key": query_key, "retstart": retstart,
-                             "retmax": retmax, "retmode": "json",
-                             "email": EMAIL},
-                     timeout=30)
-    r.raise_for_status()
-    return r.json()["result"]
-
-rsid_batch = ["rs80357906", "rs80357220", "rs28897672", "rs1801133",
-              "rs429358", "rs7412", "rs1800497"]
-
-webenv, query_key = epost_ids(rsid_batch)
-print(f"Posted {len(rsid_batch)} IDs | WebEnv: {webenv[:40]}...")
-
-records = []
-for start in range(0, len(rsid_batch), 100):
-    result = efetch_history(webenv, query_key, retstart=start, retmax=100)
-    for uid in result.get("uids", []):
-        rec = result[uid]
-        # global_mafs replaced maf/mafallele in 2024 — flatten the first entry
-        gmafs = rec.get("global_mafs", [])
-        records.append({
-            "rsid": f"rs{uid}",
-            "snp_class": rec.get("snp_class"),
-            "maf": gmafs[0]["freq"] if gmafs else None,
-            "maf_study": gmafs[0]["study"] if gmafs else None,
-            "chrpos": rec.get("chrpos"),
-            "clinical_sig": rec.get("clinical_significance"),
-        })
-    time.sleep(0.5)
-
-df = pd.DataFrame(records)
-print(f"\nRetrieved {len(df)} records:")
-print(df.to_string(index=False))
+```json
+{
+  "rsids": ["12345", "67890", "..."],
+  "returned": 500,
+  "total_available": 1423,
+  "truncated": true,
+  "note": "Only 500 of 1423 variants returned.  Increase --retmax ..."
+}
 ```
 
-### Query 6: NCBI Variation Services API
+When `total_available` exceeds the returned count, the output includes a
+`truncated` flag and a `note`. Increase `--retmax` to retrieve more (up to 5
+000).
 
-The newer REST API returns structured JSON with detailed allele placements, frequencies, and variant type annotations. Preferred for programmatic rsID resolution.
+## Typical Workflows
 
-```python
-import requests
-import pandas as pd
+### Identify a known variant from coordinates
 
-BASE_VARIATION = "https://api.ncbi.nlm.nih.gov/variation/v0"
+```bash
+# Step 1: Map VCF coordinates to rsID
+uv run scripts/dbsnp_cli.py resolve-variant 19 44908684 T C \
+  --output /tmp/step1.json
 
-def fetch_refsnp(rsid: str) -> dict:
-    """Fetch structured JSON from NCBI Variation Services API."""
-    rs_num = str(rsid).lstrip("rs")
-    r = requests.get(f"{BASE_VARIATION}/refsnp/{rs_num}", timeout=15)
-    r.raise_for_status()
-    return r.json()
-
-def parse_allele_frequencies(record: dict) -> list:
-    """Extract allele frequencies from a Variation Services record.
-    freq[i] keys: study_name, study_version, local_row_id, observation, allele_count, total_count.
-    The asserted allele identifier lives in freq.observation.inserted_sequence (NOT at ann.allele)."""
-    freqs = []
-    snapshot = record.get("primary_snapshot_data", {})
-    for ann in snapshot.get("allele_annotations", []):
-        for f in ann.get("frequency", []):
-            obs = f.get("observation", {})
-            freqs.append({
-                "allele": obs.get("inserted_sequence"),
-                "study": f.get("study_name"),
-                "allele_count": f.get("allele_count"),
-                "total_count": f.get("total_count"),
-                "freq": (f["allele_count"] / f["total_count"]
-                         if f.get("total_count") else None),
-            })
-    return freqs
-
-record = fetch_refsnp("rs1800497")   # DRD2 Taq1A variant
-print(f"rsID: rs{record['refsnp_id']}")
-print(f"Variant type: {record['primary_snapshot_data'].get('variant_type')}")  # 'snv'
-
-placements = record["primary_snapshot_data"].get("placements_with_allele", [])
-for placement in placements[:2]:
-    seq_id = placement.get("seq_id")
-    for allele in placement.get("alleles", []):
-        spdi = allele.get("allele", {}).get("spdi", {})
-        print(f"  Placement: {seq_id} | SPDI: {spdi.get('inserted_sequence')}")
-
-freqs = parse_allele_frequencies(record)
-if freqs:
-    df_freq = pd.DataFrame(freqs[:5])
-    print(f"\nAllele frequencies ({len(freqs)} entries):")
-    print(df_freq.to_string(index=False))
+# Step 2: Get the full details for the resolved rsID
+uv run scripts/dbsnp_cli.py get-variant <rsid_from_step1> \
+  --output /tmp/step2.json
 ```
 
-## Key Concepts
+### Survey variants in a gene region
 
-### rsID vs. ss ID (Submitted SNP)
+```bash
+# Step 1: Find all variants in a region spanning the CFTR gene
+uv run scripts/dbsnp_cli.py search-region 7 117100000 117300000 \
+  --retmax 1000 --output /tmp/region.json
 
-dbSNP uses two IDs: **rs IDs** (Reference SNP cluster IDs) are stable public identifiers assigned after clustering submitted variants. **ss IDs** (Submitted SNP IDs) are assigned to individual laboratory submissions before clustering. Use rs IDs for all queries — ss IDs are internal and submission-specific. A single rs ID may cluster multiple ss IDs from different submissions.
-
-### MAF vs. Clinical Significance
-
-- **MAF (Minor Allele Frequency)**: The aggregate frequency of the minor allele across all dbSNP submissions. This is a population-level statistic aggregated from 1000 Genomes, gnomAD, TOPMED, and other studies. It does not indicate whether the variant is pathogenic.
-- **Clinical significance**: A link field pointing to ClinVar classifications (Pathogenic, VUS, Benign, etc.). A variant can have a very low MAF (rare) yet be classified as Benign, or a moderate MAF yet be Pathogenic in a specific context (e.g., founder variants). Use `clinvar-database` for the full pathogenicity record.
-
-### Variant Classes in dbSNP
-
-| Class | Description | Example |
-|-------|-------------|---------|
-| `snv` | Single nucleotide variant (A>T) | rs80357906 |
-| `indel` | Insertion or deletion | rs786201005 |
-| `mnv` | Multi-nucleotide variant | rs1057519737 |
-| `ins` | Pure insertion | rs113993960 |
-| `del` | Pure deletion | rs66767301 |
-| `microsatellite` | STR (short tandem repeat) | rs5030655 |
-
-## Common Workflows
-
-### Workflow 1: Batch rsID Annotation from a Variant List
-
-**Goal**: Given a list of rsIDs from a variant call pipeline, retrieve MAF, position, and clinical significance for all variants in one run.
-
-```python
-import requests, time, pandas as pd
-
-EMAIL = "your@email.com"
-BASE = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils"
-
-def epost_snp(rsids):
-    ids = ",".join(str(r).lstrip("rs") for r in rsids)
-    r = requests.post(f"{BASE}/epost.fcgi",
-                      data={"db": "snp", "id": ids, "email": EMAIL}, timeout=30)
-    r.raise_for_status()
-    import xml.etree.ElementTree as ET
-    root = ET.fromstring(r.text)
-    return root.findtext("WebEnv"), root.findtext("QueryKey")
-
-def esummary_history(webenv, query_key, start, retmax=100):
-    r = requests.get(f"{BASE}/esummary.fcgi",
-                     params={"db": "snp", "WebEnv": webenv,
-                             "query_key": query_key, "retstart": start,
-                             "retmax": retmax, "retmode": "json", "email": EMAIL},
-                     timeout=30)
-    r.raise_for_status()
-    return r.json()["result"]
-
-# Example: VCF post-processing — annotate a list of called variants
-variant_rsids = [
-    "rs80357906", "rs80357220", "rs28897672", "rs1801133",
-    "rs429358", "rs7412", "rs1800497", "rs2230199",
-]
-
-print(f"Posting {len(variant_rsids)} rsIDs to NCBI history server...")
-webenv, query_key = epost_snp(variant_rsids)
-
-records = []
-for start in range(0, len(variant_rsids), 100):
-    result = esummary_history(webenv, query_key, start=start, retmax=100)
-    for uid in result.get("uids", []):
-        rec = result[uid]
-        gmafs = rec.get("global_mafs", [])  # 2024 schema (replaced maf/mafallele)
-        records.append({
-            "rsid": f"rs{uid}",
-            "snp_class": rec.get("snp_class"),
-            "maf": gmafs[0]["freq"] if gmafs else None,
-            "maf_study": gmafs[0]["study"] if gmafs else None,
-            "chrpos_grch38": rec.get("chrpos"),
-            "gene": rec.get("genes", [{}])[0].get("name") if rec.get("genes") else None,
-            "clinical_significance": rec.get("clinical_significance"),
-            "fxn_class": rec.get("fxn_class"),
-        })
-    time.sleep(0.5)
-
-df = pd.DataFrame(records)
-df.to_csv("variant_annotations.csv", index=False)
-print(f"Annotated {len(df)} variants → variant_annotations.csv")
-print(df[["rsid", "snp_class", "maf", "chrpos_grch38", "clinical_significance"]].to_string(index=False))
+# Step 2: Retrieve details on individual rsIDs of interest
+uv run scripts/dbsnp_cli.py get-variant <rsid> --output /tmp/detail.json
 ```
 
-### Workflow 2: Gene Variant Class Distribution Visualization
+### Translate HGVS notation to genomic coordinates
 
-**Goal**: Search all dbSNP variants in a gene and plot their variant class distribution.
+```bash
+# Step 1: Get the rsID for an HGVS expression
+uv run scripts/dbsnp_cli.py resolve-hgvs 'NC_000019.10:g.44908684T>C' \
+  --output /tmp/hgvs.json
 
-```python
-import requests, time
-import pandas as pd
-import matplotlib.pyplot as plt
-
-EMAIL = "your@email.com"
-BASE = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils"
-
-def search_gene_variants(gene: str, retmax: int = 500) -> list:
-    r = requests.get(f"{BASE}/esearch.fcgi",
-                     params={"db": "snp", "term": f"{gene}[gene] AND human[orgn]",
-                             "retmax": retmax, "retmode": "json", "email": EMAIL},
-                     timeout=20)
-    r.raise_for_status()
-    return r.json()["esearchresult"]["idlist"]
-
-def fetch_summaries_batch(ids: list, batch_size: int = 100) -> list:
-    records = []
-    for i in range(0, len(ids), batch_size):
-        batch = ids[i:i+batch_size]
-        ids_str = ",".join(batch)
-        r = requests.post(f"{BASE}/esummary.fcgi",
-                          data={"db": "snp", "id": ids_str,
-                                "retmode": "json", "email": EMAIL},
-                          timeout=30)
-        r.raise_for_status()
-        result = r.json()["result"]
-        for uid in result.get("uids", []):
-            rec = result[uid]
-            records.append({"rsid": f"rs{uid}", "snp_class": rec.get("snp_class", "unknown")})
-        time.sleep(0.5)
-    return records
-
-gene = "CFTR"
-print(f"Searching dbSNP for {gene} variants...")
-ids = search_gene_variants(gene, retmax=300)
-print(f"Found {len(ids)} IDs; fetching summaries...")
-
-records = fetch_summaries_batch(ids)
-df = pd.DataFrame(records)
-class_counts = df["snp_class"].value_counts()
-
-# Plot variant class distribution
-fig, ax = plt.subplots(figsize=(8, 5))
-colors = ["#4472C4", "#ED7D31", "#A9D18E", "#FF0000", "#FFC000", "#7030A0"]
-bars = ax.bar(class_counts.index, class_counts.values,
-              color=colors[:len(class_counts)], edgecolor="white")
-ax.bar_label(bars, padding=3, fontsize=9)
-ax.set_xlabel("Variant Class")
-ax.set_ylabel("Count")
-ax.set_title(f"dbSNP Variant Classes in {gene} (n={len(df)})")
-plt.tight_layout()
-plt.savefig(f"{gene}_variant_classes.png", dpi=150, bbox_inches="tight")
-print(f"Saved {gene}_variant_classes.png")
-print(class_counts.to_string())
-# snv                 241
-# indel                38
-# mnv                  12
-# del                   7
-# ins                   2
+# Step 2: Resolve that rsID to VCF-style coordinates
+uv run scripts/dbsnp_cli.py resolve-rsid <rsid> --output /tmp/coords.json
 ```
 
-## Key Parameters
+## Assembly Defaults and Automatic Fallback
 
-| Parameter | Function/Endpoint | Default | Range / Options | Effect |
-|-----------|-------------------|---------|-----------------|--------|
-| `db` | All E-utilities | required | `"snp"` | Database selector; must be `"snp"` for dbSNP queries |
-| `id` | efetch, esummary, epost | required | rsID number(s) without `rs` prefix | Variant identifier(s) to fetch |
-| `term` | esearch | required | dbSNP query string | Search expression with field tags: `[gene]`, `[CHR]`, `[CHRPOS]`, `[rs]`, `clinsig[filter]` |
-| `retmax` | esearch | `20` | `1`–`10000` | Maximum records returned per search |
-| `retmode` | esearch, esummary | `"xml"` | `"json"`, `"xml"` | Response format; use `"json"` for easy parsing |
-| `rettype` | efetch | `"docsum"` | `"docsum"`, `"xml"` | Record type for efetch responses |
-| `WebEnv` + `query_key` | esummary, efetch | — | from epost response | History server tokens for batch retrieval |
-| `email` | All E-utilities | required | valid email string | NCBI policy; used for rate attribution |
-| `api_key` | All E-utilities | optional | NCBI API key string | Raises rate limit from 3 to 10 req/sec |
+The Variation Services endpoints (used by `get-variant`, `resolve-variant`,
+`resolve-rsid`, `resolve-hgvs`) expect a **RefSeq assembly accession**. The
+RefSeq accession for GRCh38 is `GCF_000001405.40`, and for GRCh37 it is
+`GCF_000001405.25`.
 
-## Best Practices
+The `search-region` subcommand always searches GRCh38 positions.
 
-1. **Register for a free NCBI API key**: Adds `api_key=YOUR_KEY` to requests and triples your rate limit (3 → 10 req/sec) with no other changes. Register at https://www.ncbi.nlm.nih.gov/account/.
+> [!IMPORTANT] **Automatic assembly fallback:** The `resolve-variant` and
+> `resolve-hgvs` commands automatically try GRCh38 first. If no rsIDs are found,
+> they retry with GRCh37 before reporting failure. When a fallback occurs the
+> output JSON includes a `"note"` field explaining which assembly succeeded.
+> **You do NOT need to manually retry with a different assembly** — the script
+> handles this transparently.
 
-2. **Use epost+esummary for batches of more than 10 rsIDs**: Avoid looping individual efetch calls. EPost uploads all IDs in one request to the history server; subsequent ESummary calls retrieve them in configurable batches of up to 500.
+You only need to override `--assembly` when you specifically want to
+**restrict** the lookup to one assembly (e.g. because the user's coordinates are
+known to be GRCh37).
 
-3. **Prefer NCBI Variation Services API for structured JSON**: The `/variation/v0/refsnp/{rs_num}` endpoint returns a fully structured JSON with SPDI allele representations, placements, and frequency tables. Easier to parse than E-utilities XML for modern applications.
+## NCBI API Key and Rate Limiting
 
-4. **Check `snp_class` before interpreting MAF**: Indels and MNVs use different allele counting conventions than SNVs. Treat multi-allelic sites carefully — the reported MAF may refer to one allele among several.
+Without an API key the script is limited to **3 requests per second**. With a
+key this increases to **10 requests per second**.
 
-5. **Combine dbSNP with ClinVar lookups**: dbSNP records the `clinical_significance` field as a string (e.g., `"pathogenic"`) but does not contain submitter details, review status, or HGVS details. Use `clinvar-database` for the full pathogenicity record when clinical interpretation is required.
+You can register for a key for free at
+https://www.ncbi.nlm.nih.gov/account/settings/. You **MUST** use the safe
+credentials protocol in the `credentials` skill to check for and request this
+key if this skill looks relevant to the user's request.
 
-## Common Recipes
+## Troubleshooting HTTP 500 Errors
 
-### Recipe: Quick rsID Existence and Class Check
+### Reference Allele Mismatch
 
-When to use: Check whether a variant is registered in dbSNP before downstream annotation.
+If you receive an HTTP 500 error with a message detailing that the asserted
+reference allele is not equal to the reference sequence:
 
-```python
-import requests
+**What it means:** The coordinate position is likely valid, but the reference
+allele (`ref`) you provided does not match the base at that position in the
+requested assembly.
 
-EMAIL = "your@email.com"
+**Action:** 1. **DO NOT RETRY** the exact same query mechanically. 2. **Check
+the assembly**: Coordinates are assembly-specific. 3. **Switch assembly**: If
+you were querying GRCh37, try GRCh38 (using `--assembly GCF_000001405.40`), or
+if querying GRCh38, try GRCh37 (using `--assembly GCF_000001405.25`).
 
-def check_rsid(rsid: str) -> dict:
-    """Check if an rsID exists in dbSNP and return basic info."""
-    rs_num = str(rsid).lstrip("rs")
-    r = requests.get(
-        "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi",
-        params={"db": "snp", "id": rs_num, "retmode": "json", "email": EMAIL},
-        timeout=10
-    )
-    result = r.json().get("result", {})
-    rec = result.get(rs_num, {})
-    if not rec or "error" in rec:
-        return {"rsid": rsid, "found": False}
-    gmafs = rec.get("global_mafs", [])
-    return {
-        "rsid": rsid,
-        "found": True,
-        "snp_class": rec.get("snp_class"),
-        "chrpos": rec.get("chrpos"),
-        "maf": gmafs[0]["freq"] if gmafs else None,
-        "maf_study": gmafs[0]["study"] if gmafs else None,
-        "clinical_significance": rec.get("clinical_significance"),
-    }
+## Common Mistakes
 
-for rsid in ["rs80357906", "rs9999999999", "rs1800497"]:
-    info = check_rsid(rsid)
-    if info["found"]:
-        print(f"{rsid}: {info['snp_class']} | pos={info['chrpos']} | MAF={info['maf']} ({info['maf_study']})")
-    else:
-        print(f"{rsid}: NOT FOUND in dbSNP")
-# rs80357906: delins | pos=17:43057062 | MAF=G=0.0008929/4 (Estonian)
-# rs9999999999: NOT FOUND in dbSNP
-# rs1800497: snv | pos=11:113400106 | MAF=G=0.42... (study varies)
-```
+-   **Mistake:** Forgetting to quote HGVS strings **Fix:** Wrap in single
+    quotes: `'NC_000008.11:g.19962213del'`
 
-### Recipe: Resolve Gene Variants to rsIDs and Coordinates
+-   **Mistake:** Passing a chromosome name to `resolve-variant` instead of a
+    sequence accession **Fix:** Use the numeric chromosome ID (e.g. `8`) or a
+    RefSeq accession like `NC_000008.11`
 
-When to use: Convert a gene name to a list of rsIDs for use in downstream tools (PLINK, ANNOVAR, etc.).
+-   **Mistake:** Using `--full` on `get-variant` without needing it **Fix:** The
+    abbreviated output covers most use cases; `--full` returns 50–500 KB+ of
+    JSON
 
-```python
-import requests, time, pandas as pd
+-   **Mistake:** Expecting `search-region` to return all results by default
+    **Fix:** The default `--retmax` is 500; check `total_available` in the
+    output to see if results were truncated
 
-EMAIL = "your@email.com"
-BASE = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils"
+-   **Mistake:** Using GRCh37 coordinates with `search-region` **Fix:**
+    `search-region` always uses GRCh38 positions; lift over coordinates first if
+    starting from GRCh37
 
-def gene_to_rsids(gene: str, max_variants: int = 200) -> pd.DataFrame:
-    """Search dbSNP for a gene and return rsIDs with GRCh38 coordinates."""
-    # Step 1: search
-    r = requests.get(f"{BASE}/esearch.fcgi",
-                     params={"db": "snp", "term": f"{gene}[gene] AND human[orgn]",
-                             "retmax": max_variants, "retmode": "json", "email": EMAIL},
-                     timeout=15)
-    r.raise_for_status()
-    ids = r.json()["esearchresult"]["idlist"]
-    if not ids:
-        return pd.DataFrame()
-    time.sleep(0.4)
+-   **Mistake:** Manually retrying `resolve-variant` or `resolve-hgvs` with a
+    different `--assembly` when the first call fails **Fix:** The script
+    automatically tries GRCh38 then GRCh37; a single call is sufficient
 
-    # Step 2: fetch summaries
-    r2 = requests.post(f"{BASE}/esummary.fcgi",
-                       data={"db": "snp", "id": ",".join(ids),
-                             "retmode": "json", "email": EMAIL},
-                       timeout=30)
-    r2.raise_for_status()
-    result = r2.json()["result"]
-    rows = []
-    for uid in result.get("uids", []):
-        rec = result[uid]
-        gmafs = rec.get("global_mafs", [])
-        rows.append({
-            "rsid": f"rs{uid}",
-            "chrpos_grch38": rec.get("chrpos"),
-            "snp_class": rec.get("snp_class"),
-            "maf": gmafs[0]["freq"] if gmafs else None,
-        })
-    return pd.DataFrame(rows)
-
-df = gene_to_rsids("APOE", max_variants=50)
-print(f"APOE variants retrieved: {len(df)}")
-print(df.head(8).to_string(index=False))
-df.to_csv("APOE_rsids.csv", index=False)
-```
-
-## Troubleshooting
-
-| Problem | Cause | Solution |
-|---------|-------|----------|
-| `HTTP 429` or connection refused | Rate limit exceeded (3 req/sec) | Add `time.sleep(0.35)` between requests; register for API key to get 10 req/sec |
-| ESummary returns `{"error": "Invalid uid"}` | rsID does not exist in dbSNP | Check rsID spelling; verify with NCBI browser; variant may be a novel call not yet in dbSNP |
-| `esearch` returns 0 results for a gene | Gene symbol mismatch or missing `human[orgn]` filter | Try adding `AND human[orgn]`; check NCBI gene symbol at https://www.ncbi.nlm.nih.gov/gene |
-| `KeyError: 'maf'` / `'mafallele'` in ESummary parsing | Fields removed in the 2024 dbSNP ESummary schema | Use `rec["global_mafs"]` — list of `{"study": ..., "freq": "<allele>=<value>/<count>"}`; pick a study (`GnomAD_genomes`, `TOPMED`, `ALFA`) and parse the `freq` string |
-| `global_mafs` empty | Variant has no aggregated population frequency in dbSNP | Use gnomAD via `gnomad-database` directly for population frequencies |
-| `root.iter("DocumentSummary")` returns 0 with `rettype="xml"` | EFetch XML root is namespaced (`{https://www.ncbi.nlm.nih.gov/SNP/docsum}ExchangeSet`) | Use `rettype="docsum"` (no namespace) or pass the full namespaced tag to `iter()` |
-| Variation Services API returns 404 | rsID not found or wrong URL format | Confirm integer rs number (no `rs` prefix) in `/refsnp/{rs_num}` endpoint |
-| EPost XML parsing fails | Non-XML response (rate limit HTML error page) | Check response status code first; add retry logic with `time.sleep(1)` |
-| Batch efetch returns fewer records than posted | Some rsIDs were merged or retired | Cross-check against NCBI merge history; retired rsIDs redirect to current active rs |
-
-## Related Skills
-
-- `clinvar-database` — ClinVar pathogenicity classifications for variants identified by rsID (complement to dbSNP)
-- `gnomad-database` — Population allele frequencies by ancestry group (more detailed than dbSNP MAF)
-- `gwas-database` — GWAS Catalog for SNP-trait associations from published GWAS studies
-- `ensembl-database` — Ensembl REST API for variant consequences and gene annotations
-- `snpeff-variant-annotation` — Annotate VCF files with SnpEff and SnpSift, which adds dbSNP rsIDs and functional predictions
-
-## References
-
-- [NCBI E-utilities for dbSNP](https://www.ncbi.nlm.nih.gov/snp/docs/entrez_help/) — E-utilities field tags and query syntax specific to dbSNP
-- [NCBI Variation Services API](https://api.ncbi.nlm.nih.gov/variation/v0/) — REST API documentation and interactive Swagger UI
-- [Sherry et al., Nucleic Acids Research 2001](https://doi.org/10.1093/nar/29.1.308) — dbSNP original description paper
-- [NCBI E-utilities Reference](https://www.ncbi.nlm.nih.gov/books/NBK25499/) — Full E-utilities API reference (applies to all NCBI databases)
+-   **Mistake:** Passing `X` or `Y` as the chromosome value **Fix:** Use the
+    numeric equivalents: `23` for chromosome X and `24` for chromosome Y. The
+    CLI treats chromosomes numerically by default.

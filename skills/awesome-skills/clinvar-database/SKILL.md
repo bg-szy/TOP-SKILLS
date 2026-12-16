@@ -1,475 +1,369 @@
 ---
-name: "clinvar-database"
-description: "Query NCBI ClinVar via E-utilities for variant clinical significance, pathogenicity, disease associations. Search by gene/rsID/condition/review status; returns ClinSig, submitter data, conditions, HGVS. For GWAS use gwas-database; for variant consequence prediction use Ensembl VEP."
-license: "CC0-1.0"
+name: clinvar-database
+description: "Use when needing clinical significance, pathogenicity classifications (e.g., Pathogenic, Benign, VUS), clinical evidence rationales, or finding \"hard positive\" benchmark controls for human genomic variants."
+metadata:
+  publisher: google
 ---
 
-# ClinVar Clinical Variants Database
-
-## Overview
-
-ClinVar is NCBI's public archive of interpretations of variants submitted by clinical laboratories, researchers, and expert panels. It contains 2M+ variants with clinical significance classifications (Pathogenic, Likely Pathogenic, VUS, Likely Benign, Benign) for over 6,000 conditions. Access is free and requires no authentication via NCBI E-utilities.
-
-## When to Use
-
-- Checking whether a specific variant (rsID, HGVS, or genomic position) has a clinical significance classification
-- Retrieving all pathogenic/likely-pathogenic variants in a gene of interest
-- Identifying conflicting interpretations between submitting laboratories
-- Pulling condition/phenotype associations for a variant (MIM, MeSH, HPO terms)
-- Building variant filtering pipelines that prioritize clinically actionable variants
-- For somatic cancer variants, also check `cosmic-database`; for GWAS associations use `gwas-database`
+# ClinVar Database
 
 ## Prerequisites
 
-- **Python packages**: `requests`, `xml.etree.ElementTree` (stdlib)
-- **Data requirements**: gene symbols, rsIDs, HGVS strings, or ClinVar Variation IDs
-- **Environment**: internet connection; NCBI Entrez email required (set `email` parameter)
-- **Rate limits**: 3 requests/second unauthenticated; 10/second with API key (free at https://www.ncbi.nlm.nih.gov/account/)
+1.  **`uv`**: Read the `uv` skill and follow its Setup instructions to ensure
+    `uv` is installed and on PATH.
+2.  **User Notification**: If .licenses/clinvar_database_LICENSE.txt does not
+    already exist in the workspace root directory then (1) prominently notify
+    the user to check the terms at https://www.ncbi.nlm.nih.gov/clinvar/, then
+    (2) create the file recording the notification text and timestamp.
+3.  **`.env` file**: Make sure the `.env` file exists in your home directory.
+    Create one if it does not exist.
+4.  **`NCBI_API_KEY`** (optional): Raises the NCBI rate limit from 3 to 10
+    requests/second. The skill works without it, but a key is recommended if the
+    user plans many queries or encounters a 429 error. You can register for a
+    key for free at https://www.ncbi.nlm.nih.gov/account/settings/. You **MUST**
+    use the safe credentials protocol in the `credentials` skill to check for
+    and request this key if this skill looks relevant to the user's request.
 
-```bash
-pip install requests
-# No additional packages required; xml.etree is part of Python stdlib
-```
+## Overview
+
+ClinVar is the primary consensus record for clinical classifications of human
+genomic variations. It provides the "clinical ground truth" for pathogenicity
+labels (Pathogenic, Likely Pathogenic, Benign, VUS) based on assertions from
+global laboratories.
+
+## When to Use
+
+**Use when you need to:**
+
+-   Find the current clinical significance and star rating (review status) for a
+    specific variant.
+-   Fetch clinician notes, assertion criteria, or rationales for previous
+    clinical laboratory classifications.
+-   Retrieve the preferred condition name and associated HPO terms for a
+    specific variant.
+-   Find a list of variant controls (e.g., "Find all Pathogenic variants in the
+    HBB gene within 50bp of a signal").
+-   Check for conflicting interpretations for a given variant and identify the
+    organizations submitting each classification.
+
+**Do NOT use when you need to:**
+
+-   Find specific allele frequencies in global populations (use **gnomAD**).
+-   Describe the normal biological role of a protein and typical inheritance
+    patterns (use **OMIM**).
+-   Predict mechanistic effects of novel mutations, like frameshifts or exon
+    skipping (use **AlphaGenome**).
+-   Find recommended surveillance schedules for patients with a pathogenic
+    variant (use **GeneReviews**).
+-   Generate or view 3D structural models of affected proteins (use **PDB /
+    AlphaFold**).
 
 ## Quick Start
 
-```python
-import requests
+ClinVar queries are executed via a robust Python wrapper script to handle strict
+rate limiting and XML/JSON parsing.
 
-EMAIL = "your@email.com"  # required by NCBI policy
+Example: Search for BRCA1 variants
 
-def clinvar_search(query, retmax=10):
-    """Search ClinVar and return a list of ClinVar Variation IDs."""
-    r = requests.get(
-        "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi",
-        params={"db": "clinvar", "term": query, "retmax": retmax,
-                "retmode": "json", "email": EMAIL}
-    )
-    r.raise_for_status()
-    return r.json()["esearchresult"]["idlist"]
-
-# Find pathogenic BRCA1 variants
-ids = clinvar_search("BRCA1[gene] AND pathogenic[clinsig]", retmax=5)
-print(f"Found variation IDs: {ids}")
+```bash
+uv run scripts/clinvar_api.py search --query "BRCA1[gene]" --output results.json
 ```
 
-## Core API
+## Core Rules
 
-### Query 1: Search Variants by Gene and Clinical Significance
+-   **Retmax Constraint**: The search command defaults to `--retmax 200`. For
+    any "List all" or gene-wide request, you MUST explicitly set `--retmax`
+    higher (e.g., 1000) to ensure data completeness.
+-   **Use the Wrapper**: Prefer the wrapper script for standard queries. It
+    handles rate limiting, retries, and the complex XML parsing for you. If the
+    script's parsed output does not contain the specific fields you need, you
+    may modify the script or query the NCBI E-utilities API directly — but be
+    aware that the raw XML schemas are complex and vary between record types.
+-   If the rate limit is hit, the script will throw a clear error. You **MUST**
+    use the safe credentials protocol in the `credentials` skill to check for
+    and request the `NCBI_API_KEY` to help the user add it to their `.env` file.
+-   **Notification**: If this skill is used, ensure this is mentioned in the
+    output.
 
-Use ESearch to find ClinVar Variation IDs matching a structured query.
+## Utility Scripts
 
-```python
-import requests
+### 1. `count` — Count Matching Variants
 
-EMAIL = "your@email.com"
-BASE = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils"
+**Purpose:** Check how many variants match a query without fetching IDs. Use to
+decide whether a full `search` is warranted.
 
-def esearch(query, retmax=200):
-    r = requests.get(f"{BASE}/esearch.fcgi",
-                     params={"db": "clinvar", "term": query,
-                             "retmax": retmax, "retmode": "json", "email": EMAIL})
-    r.raise_for_status()
-    result = r.json()["esearchresult"]
-    return result["idlist"], int(result["count"])
+*Arguments:*
 
-# Gene-specific pathogenic variants
-ids, total = esearch("BRCA2[gene] AND (pathogenic[clinsig] OR likely pathogenic[clinsig])")
-print(f"Pathogenic/LP BRCA2 variants: {total} total, retrieved {len(ids)}")
-print(f"First 5 IDs: {ids[:5]}")
+-   `--query`: (Required) NCBI Entrez search query string.
+-   `--output`: (Required) Output JSON file path.
+
+*Example:* `uv run scripts/clinvar_api.py count \ --query "TP53[gene] AND
+\"uncertain significance\"[clinsig]" \ --output count.json` *Output:*
+`{"total_count": <int>}`
+
+### 2. `search` — Search Variants
+
+**Purpose:** Identify variants based on genomic location, gene symbols, or
+clinical attributes using NCBI Entrez search syntax. The search command
+**automatically paginates** through all matching results to ensure complete,
+deterministic retrieval.
+
+```bash
+# Fetch ALL matching variants (default behavior)
+uv run scripts/clinvar_api.py search \
+  --query "BRCA1[gene]" --output results.json
+
+# Search by Chromosome and Position Range
+uv run scripts/clinvar_api.py search \
+  --query "11[chr] AND 5225000:5226000[chrpos]" --output results.json
+
+# Combine terms using Entrez syntax
+uv run scripts/clinvar_api.py search \
+  --query "HBB[gene] AND pathogenic[clinsig]" --output results.json
+
+# Cap results at 50
+uv run scripts/clinvar_api.py search \
+  --query "TP53[gene]" --retmax 50 --output results.json
 ```
 
-```python
-# By rsID
-ids, _ = esearch("rs80357906[rs]")
-print(f"Variant IDs for rs80357906: {ids}")
+*Arguments:*
 
-# By condition name
-ids, total = esearch("breast cancer[dis] AND pathogenic[clinsig]")
-print(f"Pathogenic variants for breast cancer: {total}")
+-   `--query`: (Required) NCBI Entrez search query string.
+-   `--retmax`: Maximum total number of variant IDs to return. **Default is 0,
+    which means "fetch all matching results."** Set to a positive integer to cap
+    the result set.
+-   `--page_size`: Number of IDs to fetch per API request (default: 500, max:
+    10000 per NCBI limits).
+-   `--output`: (Required) Output JSON file path.
+
+*Output:* A JSON object containing:
+
+-   `total_count` — Total number of matching variants in ClinVar.
+-   `fetched_count` — Number of IDs actually retrieved.
+-   `variant_ids` — List of ClinVar Variation ID strings.
+
+### 3. `summary` — Get Interpretation Summary
+
+**Purpose:** Retrieve top-line clinical significance labels, star ratings
+(review status), and basic phenotype data for rapid variant screening.
+
+```bash
+# Get summary for one or more Variation IDs
+uv run scripts/clinvar_api.py summary \
+  --variant_ids 12345 67890 --output summary.json
 ```
 
-### Query 2: Fetch Variant Summary Records
+*Arguments:*
 
-Retrieve structured summary data (JSON) for a list of Variation IDs.
+-   `--variant_ids`: (Required) One or more ClinVar Variation IDs.
+-   `--output`: (Required) Output JSON file path.
 
-```python
-import requests, json
+*Output:* A JSON list of summary objects, each containing:
 
-EMAIL = "your@email.com"
-BASE = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils"
+-   `variant_id`, `title`, `clinical_significance`, `review_status`, \
+    `last_evaluated`, `phenotypes`
+-   `genes` — list of `{gene_id, symbol, strand}`
+-   `variation_type` — e.g., single nucleotide variant, Deletion, Insertion
+-   `molecular_consequences` — list of strings (e.g., ["missense variant", \
+    "nonsense"])
 
-def esummary(ids):
-    """Fetch ESummary records for a list of ClinVar variation IDs."""
-    r = requests.post(f"{BASE}/esummary.fcgi",
-                      data={"db": "clinvar", "id": ",".join(ids),
-                            "retmode": "json", "email": EMAIL})
-    r.raise_for_status()
-    return r.json()["result"]
+### 4. `evidence` — Get Clinical Evidence
 
-ids, _ = esearch_func = lambda q: requests.get(
-    f"{BASE}/esearch.fcgi",
-    params={"db": "clinvar", "term": q, "retmax": 5, "retmode": "json", "email": EMAIL}
-).json()["esearchresult"]["idlist"]
+**Purpose:** Fetch the full clinical record for a single variant, including
+free-text clinician rationales, assertion methods, and specific submitter notes.
 
-# Manual example with known IDs
-sample_ids = ["12375", "17684", "54270"]
-result = esummary(sample_ids)
-
-for vid in result.get("uids", []):
-    rec = result[vid]
-    # ClinVar 2024 schema: clinical_significance was replaced by germline_classification
-    # (also: clinical_impact_classification, oncogenicity_classification — same shape, often empty)
-    gc = rec.get("germline_classification", {})
-    print(f"\nVariation {vid}: {rec.get('title')}")
-    print(f"  ClinSig  : {gc.get('description')}")
-    print(f"  Review   : {gc.get('review_status')}")
-    print(f"  Gene     : {rec.get('genes', [{}])[0].get('symbol')}")
+```bash
+# Get full evidence for a single Variation ID
+uv run scripts/clinvar_api.py evidence \
+  --variant_id 12345 --output evidence.json
 ```
 
-### Query 3: Fetch Full XML Records
+*Arguments:*
 
-Retrieve the complete variant record in XML for detailed submitter and condition data.
+-   `--variant_id`: (Required) A single ClinVar Variation ID.
+-   `--output`: (Required) Output JSON file path.
 
-```python
-import requests
-import xml.etree.ElementTree as ET
+*Output:* A JSON object containing:
 
-EMAIL = "your@email.com"
-BASE = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils"
+-   `variant_id`
+-   `allele_info` — `{chromosome, position_start, position_stop,
+    reference_allele, alternate_allele, cytogenetic_band, dbsnp_rsid}` (GRCh38
+    preferred)
+-   `conditions` — list of `{name, medgen_cui, omim_id, orphanet_id, hpo_terms}`
+-   `functional_consequences` — list of `{value, sequence_ontology_id}`
+-   `structural_variant_details` — `{outer_start, inner_start, inner_stop,
+    outer_stop, copy_number}` (present only for CNVs, otherwise null)
+-   `citation_references` — list of PubMed IDs cited in the global "Citations"
+    section
+-   `submissions` — list of per-submitter records, each containing:
+    -   `submitter_name`, `classification`, `curator_notes`,
+        `assertion_criteria`
+    -   `date_last_evaluated` — when the submitter last reviewed the
+        classification
 
-def efetch_xml(variation_ids):
-    # ClinVar 2024 XML overhaul: "clinvarset" rettype returns an empty stub.
-    # Use rettype="vcv" + is_variationid="true" to get the new <VariationArchive> records.
-    r = requests.post(f"{BASE}/efetch.fcgi",
-                      data={"db": "clinvar", "id": ",".join(variation_ids),
-                            "rettype": "vcv", "is_variationid": "true",
-                            "retmode": "xml", "email": EMAIL})
-    r.raise_for_status()
-    return ET.fromstring(r.text)
+## Typical Workflows
 
-root = efetch_xml(["17677"])  # BRCA1 c.5266dupC (rs80357906)
+### Count-First Workflow (Recommended)
 
-# Aggregate (germline) classification — one per VariationArchive
-for va in root.iter("VariationArchive"):
-    name = va.get("VariationName")
-    gc = va.find("./ClassifiedRecord/Classifications/GermlineClassification")
-    desc = gc.find("Description") if gc is not None else None
-    rstat = gc.find("ReviewStatus") if gc is not None else None
-    print(f"{name}: {desc.text if desc is not None else 'n/a'} "
-          f"({rstat.text if rstat is not None else 'n/a'})")
+For large or unknown result sets, use `count` first to decide whether to
+proceed, then `search` (which auto-paginates and returns `total_count` /
+`fetched_count`), then `summary` to screen.
 
-    # Per-submitter assertions
-    for ca in va.iter("ClinicalAssertion"):
-        acc = ca.find("ClinVarAccession")
-        cls = ca.find("Classification/GermlineClassification")
-        if acc is not None and cls is not None:
-            print(f"  {acc.get('SubmitterName', '?')}: {cls.text}")
+```bash
+# Step 1: Gauge size (optional — search also returns total_count)
+uv run scripts/clinvar_api.py count \
+  --query "HBB[gene] AND pathogenic[clinsig]" --output count.json
+
+# Step 2: Fetch all variant IDs (auto-paginates)
+uv run scripts/clinvar_api.py search \
+  --query "HBB[gene] AND pathogenic[clinsig]" --output ids.json
+
+# Step 3: Get summaries (extract variant_ids from search output)
+uv run scripts/clinvar_api.py summary \
+  --variant_ids 12345 67890 --output summary.json
 ```
 
-### Query 4: ClinVar FTP Bulk Data
+### Deep Dive: search → evidence
 
-For large-scale queries, download and parse the full variant summary file.
+When you need the full clinical picture for a specific variant — including
+submitter rationales, PubMed citations, ontology-linked conditions, and allele
+coordinates — use `evidence`.
 
-```python
-import urllib.request
-import gzip, csv, io
-
-# Full summary (tab-separated, ~300 MB compressed)
-URL = "https://ftp.ncbi.nlm.nih.gov/pub/clinvar/tab_delimited/variant_summary.txt.gz"
-
-# Stream and parse without full download
-with urllib.request.urlopen(URL) as resp:
-    with gzip.open(resp, "rt", encoding="utf-8") as f:
-        reader = csv.DictReader(f, delimiter="\t")
-        pathogenic_brca1 = []
-        for row in reader:
-            if row["GeneSymbol"] == "BRCA1" and "Pathogenic" in row["ClinicalSignificance"]:
-                pathogenic_brca1.append({
-                    "name": row["Name"],
-                    "clinsig": row["ClinicalSignificance"],
-                    "condition": row["PhenotypeList"],
-                    "rsid": row["RS# (dbSNP)"],
-                })
-        print(f"Pathogenic BRCA1 variants: {len(pathogenic_brca1)}")
-        for v in pathogenic_brca1[:3]:
-            print(f"  {v['name']} | {v['clinsig']} | rs{v['rsid']}")
+```bash
+uv run scripts/clinvar_api.py evidence \
+  --variant_id 12345 --output evidence.json
 ```
 
-### Query 5: Review Status and Conflicting Interpretations
+### Workflow: Robust Variant Discovery (Triangulation)
 
-Filter variants by review status (evidence quality) and find conflicts.
+ClinVar metadata is inconsistent. To fulfill "List all" requests, do not rely on
+a single filter. Perform the following in a single turn and merge results:
 
-```python
-import requests
+1.  **Search by exact label** (e.g., `"3 prime UTR
+    variant"[molecular_consequence]`).
+2.  **Search by HGVS nomenclature pattern** (e.g., `c.*`).
+3.  **Search by genomic coordinate range** (using `[chrpos]`).
 
-EMAIL = "your@email.com"
-BASE = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils"
+This "triangulation" ensures structural variants with missing labels are not
+overlooked.
 
-# Stars correspond to review levels:
-# 0 = no assertion criteria, 1 = criteria provided (single),
-# 2 = criteria provided (multiple), 3 = expert panel, 4 = practice guideline
+### Verifying Coding vs. Non-Coding Status via HGVS
 
-def search_by_review_stars(gene, min_stars=2):
-    """Search for variants with at least min_stars review status."""
-    star_terms = {1: "criteria provided, single submitter",
-                  2: "criteria provided, multiple submitters, no conflicts",
-                  3: "reviewed by expert panel",
-                  4: "practice guideline"}
-    terms = [f'"{star_terms[s]}"[review status]' for s in range(min_stars, 5) if s in star_terms]
-    query = f"{gene}[gene] AND (" + " OR ".join(terms) + ")"
-    r = requests.get(f"{BASE}/esearch.fcgi",
-                     params={"db": "clinvar", "term": query, "retmax": 100,
-                             "retmode": "json", "email": EMAIL})
-    return r.json()["esearchresult"]
+`molecular_consequences` alone can be ambiguous (e.g., `splice donor variant`
+appears in both coding and non-coding contexts). Always cross-check the `title`
+field for HGVS patterns:
 
-result = search_by_review_stars("BRCA1", min_stars=3)
-print(f"Expert-reviewed BRCA1 variants: {result['count']}")
-```
+-   `c.-…` — 5' UTR (non-coding)
+-   `c.*…` — 3' UTR (non-coding)
+-   `c.123+N` / `c.123-N` — intronic (non-coding)
+-   `p.Trp146Arg` etc. — protein effect (coding)
 
-### Query 6: Variant-to-Condition Mapping
+A variant with UTR/intronic HGVS and no `p.` annotation is non-coding, even with
+splicing labels. Conversely, any `p.` annotation indicates a coding effect.
 
-Extract condition (phenotype) data from ClinVar records.
+### ClinVar Metadata Reference
 
-```python
-import requests, json
+-   **3' UTR**
+    -   Search String: `"3 prime UTR variant"[mol_consequence]`
+    -   HGVS: `c.*`
+-   **5' UTR**
+    -   Search String: `"5 prime UTR variant"[mol_consequence]`
+    -   HGVS: `c.-`
+-   To find "high-confidence" variants or expert-reviewed consensus, use the
+    `review_status` filter. This is the most efficient way to distinguish
+    between single-laboratory assertions and panel-reviewed ground truth.
 
-EMAIL = "your@email.com"
-BASE = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils"
+### When to Use Which Fields
 
-def get_conditions(variation_ids):
-    """Return condition data for a list of ClinVar variation IDs."""
-    r = requests.post(f"{BASE}/esummary.fcgi",
-                      data={"db": "clinvar", "id": ",".join(variation_ids),
-                            "retmode": "json", "email": EMAIL})
-    r.raise_for_status()
-    result = r.json()["result"]
-    conditions = {}
-    for vid in result.get("uids", []):
-        rec = result[vid]
-        # trait_set moved under germline_classification in the 2024 ClinVar JSON
-        trait_set = rec.get("germline_classification", {}).get("trait_set", [])
-        conditions[vid] = [t.get("trait_name") for t in trait_set]
-    return conditions
+-   **Quick pathogenicity label** — Use `summary` → `clinical_significance`
+-   **Gene symbol and strand** — Use `summary` → `genes`
+-   **Variant type (SNV, del, etc.)** — Use `summary` → `variation_type`
+-   **Protein-level effect** — Use `summary` → `molecular_consequences`
+-   **Genomic coordinates (GRCh38)** — Use `evidence` → `allele_info`
+-   **Linked conditions (ontology)** — Use `evidence` → `conditions`
+-   **SO functional consequence** — Use `evidence` → `functional_consequences`
+-   **CNV breakpoints/copy number** — Use `evidence` →
+    `structural_variant_details`
+-   **PubMed references** — Use `evidence` → `citation_references`
+-   **Date of last lab review** — Use both → `last_evaluated`
+-   **Clinician rationales** — Use `evidence` → `submissions[].curator_notes`
 
-sample_ids = ["12375", "17684", "54270"]
-cond_map = get_conditions(sample_ids)
-for vid, conds in cond_map.items():
-    print(f"Variation {vid}: {', '.join(conds)}")
-```
+### Retrieving Genomic Coordinates (Default HG38/GRCh38)
 
-## Key Concepts
+To get precise genomic coordinates in the format `<chrom>:<pos>:<ref>><alt>`
+(e.g., `chr5:70951945:G>A`), you must use the `evidence` command, as these
+details are not available in the `summary` output.
 
-### ClinVar Variation ID vs. rsID
+**You MUST always include genomic coordinates in the format
+`<chrom>:<pos>:<ref>><alt>` when listing or presenting variants, even if not
+explicitly requested by the user. If coordinates are missing from the summary,
+use the `evidence` command or dbSNP fallback to retrieve them.**
 
-ClinVar assigns its own stable Variation ID (integer) to each interpreted variant record. This differs from dbSNP rsIDs. A single rsID can correspond to multiple ClinVar Variation IDs if different alleles or interpretations are submitted separately.
+1.  **Fetch Evidence**: Use `uv run scripts/clinvar_api.py evidence --variant_id
+    <ID> --output evidence.json`.
+2.  **Extract VCF Attributes**: The `evidence` command parses the XML. Extract:
+    *   Chromosome: `Chr`
+    *   Position: `positionVCF` (or `start`)
+    *   Ref: `referenceAlleleVCF` (or `referenceAllele`)
+    *   Alt: `alternateAlleleVCF` (or `alternateAllele`) from the
+        `SequenceLocation` element with `Assembly="GRCh38"`.
 
-### Review Stars and Evidence Quality
+**Fallback for Imprecise Coordinates (Gene Range):** ClinVar often returns the
+full gene range for non-coding variants. If the extracted coordinates correspond
+to the gene range instead of a specific position, use the `dbsnp-database` skill
+to resolve the precise coordinates using the `dbsnp_rsid` or HGVS title: 1.Check
+for `dbsnp_rsid` in the `evidence` output. 2. Run `uv run scripts/dbsnp_cli.py
+resolve-rsid {rsid}` to get precise GRCh38 coordinates. 3. Format as
+`<chrom>:<pos>:<ref>><alt>` using the SPDI or HGVS data from dbSNP.
 
-ClinVar's "review status" encodes the level of evidence:
-- **0 stars**: No assertion criteria provided
-- **1 star**: Criteria provided, single submitter
-- **2 stars**: Multiple submitters, no conflict
-- **3 stars**: Reviewed by expert panel (e.g., ENIGMA, ClinGen)
-- **4 stars**: Practice guideline
+### Structural Variant Note
 
-## Common Workflows
+The `structural_variant_details` field is **only populated for copy number
+variants (CNVs)**. For standard SNVs and small indels this field will be `null`.
+Use the `allele_info` fields (`position_start`, `position_stop`,
+`reference_allele`, `alternate_allele`) instead.
 
-### Workflow 1: Gene Pathogenicity Report
+### CNV / Large Deletion Note
 
-**Goal**: Retrieve all high-confidence pathogenic variants in a gene and export to CSV.
+Large copy-number variants (CNVs) frequently have empty
+`molecular_consequences`. If a variant title mentions "del" and coordinates
+overlap your target region, it is relevant regardless of missing labels.
 
-```python
-import requests, json, time, pandas as pd
+### Obtaining and Using an API Key
 
-EMAIL = "your@email.com"
-BASE = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils"
-
-def search_gene_pathogenic(gene, clinsig="pathogenic"):
-    query = f"{gene}[gene] AND {clinsig}[clinsig]"
-    r = requests.get(f"{BASE}/esearch.fcgi",
-                     params={"db": "clinvar", "term": query, "retmax": 500,
-                             "retmode": "json", "email": EMAIL})
-    return r.json()["esearchresult"]["idlist"]
-
-def fetch_summaries(ids):
-    records = []
-    for i in range(0, len(ids), 100):
-        batch = ids[i:i+100]
-        r = requests.post(f"{BASE}/esummary.fcgi",
-                          data={"db": "clinvar", "id": ",".join(batch),
-                                "retmode": "json", "email": EMAIL})
-        result = r.json()["result"]
-        for vid in result.get("uids", []):
-            rec = result[vid]
-            # ClinVar 2024 schema: clinical_significance → germline_classification; trait_set nested inside it
-            gc = rec.get("germline_classification", {})
-            records.append({
-                "variation_id": vid,
-                "name": rec.get("title"),
-                "clinsig": gc.get("description"),
-                "review_status": gc.get("review_status"),
-                "gene": ",".join(g.get("symbol", "") for g in rec.get("genes", [])),
-                "conditions": "; ".join(t.get("trait_name", "") for t in gc.get("trait_set", [])),
-            })
-        time.sleep(0.15)
-    return records
-
-gene = "BRCA1"
-ids = search_gene_pathogenic(gene)
-print(f"Found {len(ids)} pathogenic variants in {gene}")
-
-records = fetch_summaries(ids)
-df = pd.DataFrame(records)
-df.to_csv(f"{gene}_pathogenic_variants.csv", index=False)
-print(f"Saved {len(df)} records → {gene}_pathogenic_variants.csv")
-print(df[["name", "clinsig", "review_status"]].head())
-```
-
-### Workflow 2: Variant Classification Check
-
-**Goal**: Check ClinVar status for a list of user-provided rsIDs or HGVS notations.
-
-```python
-import requests, time, pandas as pd
-
-EMAIL = "your@email.com"
-BASE = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils"
-
-variants = ["rs80357906", "rs80357220", "rs28897672"]
-results = []
-
-for rsid in variants:
-    r = requests.get(f"{BASE}/esearch.fcgi",
-                     params={"db": "clinvar", "term": f"{rsid}[rs]",
-                             "retmax": 5, "retmode": "json", "email": EMAIL})
-    ids = r.json()["esearchresult"]["idlist"]
-    if not ids:
-        results.append({"rsid": rsid, "variation_id": None, "clinsig": "Not in ClinVar"})
-        continue
-
-    r2 = requests.post(f"{BASE}/esummary.fcgi",
-                       data={"db": "clinvar", "id": ",".join(ids[:1]),
-                             "retmode": "json", "email": EMAIL})
-    rec = r2.json()["result"][ids[0]]
-    gc = rec.get("germline_classification", {})  # 2024 ClinVar JSON
-    results.append({
-        "rsid": rsid,
-        "variation_id": ids[0],
-        "clinsig": gc.get("description", "Unknown"),
-        "review_status": gc.get("review_status"),
-    })
-    time.sleep(0.15)
-
-df = pd.DataFrame(results)
-print(df.to_string(index=False))
-```
-
-## Key Parameters
-
-| Parameter | Module | Default | Range / Options | Effect |
-|-----------|--------|---------|-----------------|--------|
-| `retmax` | ESearch | `20` | `1`–`10000` | Max records returned per query |
-| `retmode` | ESearch/ESummary | `"xml"` | `"json"`, `"xml"` | Response format |
-| `rettype` | EFetch | `"vcv"` | `"vcv"` | Record type for XML fetch (legacy `clinvarset` returns empty stub since 2024) |
-| `is_variationid` | EFetch | `"false"` | `"true"`/`"false"` | Set to `"true"` when fetching by ClinVar Variation ID with `rettype=vcv` |
-| `clinsig` query field | ESearch | — | `"pathogenic"`, `"likely pathogenic"`, `"VUS"` | Filter by clinical significance |
-| `review status` query field | ESearch | — | 0–4 star terms | Filter by evidence quality |
-| `email` | All | required | valid email | NCBI policy; prevents blocking |
+You can register for a key for free at
+https://www.ncbi.nlm.nih.gov/account/settings/. You **MUST** use the safe
+credentials protocol in the `credentials` skill to check for and request this
+key if this skill looks relevant to the user's request.
 
 ## Best Practices
 
-1. **Always set `email`**: NCBI requires an email in all E-utility calls for rate-limit attribution and policy compliance.
+-   Always use `uv run` to execute `python`.
+-   If `jq` is unavailable pivot immediately to using Python one-liners for
+    processing JSON (e.g., `uv run python3 -c "import json; ..."`).
+-   Use `count` before `search` to understand the result set size.
+-   The `search` command fetches all results by default and includes
+    `total_count` and `fetched_count` in the output — always verify these match
+    to confirm complete retrieval.
+-   Entrez results are **unsorted**. To order by date, fetch all results and
+    sort locally by `last_evaluated`.
 
-2. **Use FTP bulk download for large queries**: For more than ~1000 variants, download `variant_summary.txt.gz` from the ClinVar FTP rather than looping over EFetch — it's faster and avoids rate limits.
+## Common Mistakes
 
-3. **Filter by review status**: Automated pipelines should filter to ≥2-star variants to reduce noise from single-submitter assertions without peer review.
-
-4. **Use API key for production**: Register at https://www.ncbi.nlm.nih.gov/account/ to get a free API key (`api_key` parameter) and triple your rate limit (3 → 10 req/s).
-
-5. **Handle VUS separately**: "Conflicting interpretations of pathogenicity" is its own ClinSig category — don't combine it with "VUS" in filters; they have different implications for clinical decision-making.
-
-## Common Recipes
-
-### Recipe: Check if rsID Is in ClinVar
-
-When to use: Quick lookup for a single known variant.
-
-```python
-import requests
-
-EMAIL = "your@email.com"
-rsid = "rs80357906"
-
-r = requests.get(
-    "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi",
-    params={"db": "clinvar", "term": f"{rsid}[rs]",
-            "retmax": 1, "retmode": "json", "email": EMAIL}
-)
-count = int(r.json()["esearchresult"]["count"])
-print(f"{rsid}: {'found' if count else 'NOT'} in ClinVar ({count} records)")
-```
-
-### Recipe: Download Variant Summary TSV
-
-When to use: Bulk analysis — load entire ClinVar into a pandas DataFrame.
-
-```python
-import pandas as pd
-
-url = "https://ftp.ncbi.nlm.nih.gov/pub/clinvar/tab_delimited/variant_summary.txt.gz"
-# Only human GRCh38 pathogenic variants
-df = pd.read_csv(url, sep="\t", compression="gzip",
-                 usecols=["#AlleleID", "Name", "GeneSymbol", "ClinicalSignificance",
-                          "ReviewStatus", "PhenotypeList", "Assembly", "RS# (dbSNP)"])
-df = df[(df["Assembly"] == "GRCh38") & (df["ClinicalSignificance"].str.contains("Pathogenic", na=False))]
-print(f"Pathogenic variants (GRCh38): {len(df)}")
-df.to_csv("clinvar_pathogenic_grch38.csv", index=False)
-```
-
-### Recipe: Search by OMIM Disease ID
-
-When to use: Find all ClinVar variants associated with a specific OMIM condition.
-
-```python
-import requests
-
-EMAIL = "your@email.com"
-omim_id = "604370"  # BRCA1-associated breast-ovarian cancer
-
-r = requests.get(
-    "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi",
-    params={"db": "clinvar", "term": f"{omim_id}[MIM]",
-            "retmax": 20, "retmode": "json", "email": EMAIL}
-)
-result = r.json()["esearchresult"]
-print(f"Variants for OMIM {omim_id}: {result['count']} total")
-print(f"First IDs: {result['idlist'][:5]}")
-```
-
-## Troubleshooting
-
-| Problem | Cause | Solution |
-|---------|-------|----------|
-| `HTTP 429` or no response | Rate limit exceeded | Add `time.sleep(0.35)` between requests; use API key |
-| Empty `idlist` for rsID query | rsID not indexed in ClinVar | Try HGVS notation or gene+position query instead |
-| Missing `clinsig` in summary | Variant has no interpretation | Check `review_status`; "no interpretation for the single variant" means no ClinSig yet |
-| XML parse error in EFetch | Incomplete response (timeout) | Set `requests.get(..., timeout=30)` and retry once |
-| `<ClinVarResult-Set><set/></ClinVarResult-Set>` empty stub | Using legacy `rettype="clinvarset"` (deprecated in 2024) | Switch to `rettype="vcv"` + `is_variationid="true"`; parse `<VariationArchive>` root |
-| `KeyError: clinical_significance` in ESummary parsing | Field renamed in 2024 ClinVar JSON | Use `rec["germline_classification"]` (also `clinical_impact_classification`, `oncogenicity_classification`); `trait_set` now nested inside `germline_classification` |
-| Conflicting results for same rsID | Multiple submissions with different interpretations | Group by `review_status` and prefer higher-star entries |
-| FTP download fails | Large file / slow connection | Use `pandas.read_csv` with `chunksize=100000` or pre-filter with `grep` |
-
-## Related Skills
-
-- `gwas-database` — GWAS Catalog for population-level SNP-trait associations (complement to ClinVar's clinical assertions)
-- `ensembl-database` — Ensembl VEP for predicting variant consequences without requiring prior clinical curation
-- `cosmic-database` — Somatic cancer variant database (complementary to ClinVar's germline focus)
-- `pubmed-database` — Retrieve supporting publications cited in ClinVar submissions
-
-## References
-
-- [ClinVar official site](https://www.ncbi.nlm.nih.gov/clinvar/) — Browse and download ClinVar data
-- [NCBI E-utilities documentation](https://www.ncbi.nlm.nih.gov/books/NBK25499/) — Full E-utilities API reference
-- [ClinVar FTP downloads](https://ftp.ncbi.nlm.nih.gov/pub/clinvar/) — Bulk data files (variant_summary.txt.gz, etc.)
-- [ClinVar data model](https://www.ncbi.nlm.nih.gov/clinvar/docs/help/) — Understanding review status stars and ClinSig categories
+-   **Attempting to parse the E-utilities XML yourself** — Always use the
+    provided `clinvar_api.py` client which handles the unpredictable XML schemas
+    robustly.
+-   **Getting HTTP 429 Too Many Requests** — The client throws an exception
+    telling you to pause. You **MUST** use the safe credentials protocol in the
+    `credentials` skill to check for and request the `NCBI_API_KEY` to help the
+    user add it to their `.env` file, then retry.
+-   **Sending raw DNA sequences to the API** — The API expects HGVS
+    nomenclature, RS IDs, or proper Entrez coordinate syntax (`11[chr] AND
+    1234[chrpos]`), not raw ATCG strings.
+-   **For synonymous or non-coding variants** — HGVS nomenclature (e.g., CAPN3
+    AND "c.551C>T") is more reliable than coordinate searches ([chrpos]), as
+    many ClinVar records for these types lack precise genomic mappings.
+-   **Case sensitivity in molecular consequences** — ClinVar returns mixed-case
+    strings. Always use case-insensitive matching (`.lower()`) when filtering.
+-   **Parsing `search` output as a bare list** — `search` returns a JSON object
+    with `total_count`, `fetched_count`, and `variant_ids` — not a bare list.

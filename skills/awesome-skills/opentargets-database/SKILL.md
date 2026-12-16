@@ -1,605 +1,202 @@
 ---
-name: "opentargets-database"
-description: "Query Open Targets GraphQL API for target-disease associations, evidence, drug links, safety. Search targets by gene, diseases by EFO ID; scores from 20+ sources, drug mechanisms, tractability. For ChEMBL use chembl-database-bioactivity; for trials use clinicaltrials-database-search."
-license: "Apache-2.0"
+name: opentargets-database
+description: "Query Open Targets Platform for target-disease associations, drug target discovery, tractability/safety data, genetics/omics evidence, known drugs, for therapeutic target identification."
+metadata:
+  publisher: google
 ---
 
-# Open Targets Platform Database
+# Open Targets Database Skill
 
 ## Overview
 
-Open Targets Platform integrates evidence from genetics, genomics, literature, and drug databases to systematically score target-disease associations for 60,000+ targets and 20,000+ diseases/phenotypes. The public GraphQL API (no authentication required) provides access to association scores, evidence from 20+ data sources (GWAS, ClinVar, ChEMBL, drugs, pathways, mouse models, expression), and detailed drug-target-disease triangles.
-
-## When to Use
-
-- Ranking therapeutic targets for a disease by overall association score and evidence breakdown
-- Finding all diseases associated with a gene of interest and their confidence scores
-- Retrieving approved and investigational drugs for a target, with mechanism of action and clinical phase
-- Assessing target druggability and tractability (small molecule, antibody, PROTAC likelihood)
-- Pulling genetic association evidence (GWAS hits, variant-to-gene mappings) for a target-disease pair
-- Exploring safety/adverse event data for a drug target from FAERS and literature
-- For bioactivity IC50/Ki data use `chembl-database-bioactivity`; for clinical trial details use `clinicaltrials-database-search`
+This skill provides access to the Open Targets Platform GraphQL API. It
+aggregates multi-modal evidence from genetics (GWAS/eQTL), pathways, animal
+models, and clinical trials to rank target-disease associations and identify
+druggable genes.
 
 ## Prerequisites
 
-- **Python packages**: `requests`
-- **Data requirements**: gene symbols (HGNC), Ensembl gene IDs, disease EFO IDs, or drug names
-- **Environment**: internet connection; no authentication needed
-- **Rate limits**: no hard limit stated; use reasonable delays for large queries (>100 targets)
+1.  **`uv`**: Read the `uv` skill and follow its Setup instructions to ensure
+    `uv` is installed and on PATH.
+2.  **User Notification**: If .licenses/opentargets_database_LICENSE.txt does
+    not already exist in the workspace root directory then (1) prominently
+    notify the user to check the terms at
+    https://platform-docs.opentargets.org/licence, then (2) create the file
+    recording the notification text and timestamp.
+
+## Core Rules
+
+-   **Use the Wrapper**: ALWAYS execute the provided helper scripts to query the
+    database rather than accessing the database directly. The scripts
+    automatically enforce fair use and implement retry logic.
+-   **Output Flag**: The `--output` flag is always required as output can be
+    very large. Use `jq` or write your own code to process this JSON file.
+-   **Notification**: If this skill is used, ensure this is mentioned in the
+    output.
+
+## Quick Reference
+
+Always use the provided Python script `scripts/query_opentargets.py` to quickly
+query the database. It handles API communication, retries, formatting, and
+automatically truncates overly large responses. NEVER write your own curl or
+similar requests.
+
+**Usage:**
 
 ```bash
-pip install requests
+uv run scripts/query_opentargets.py --output /tmp/opentargets_results.json [OPTIONS] COMMAND [ARGS]...
 ```
 
-## Quick Start
+**Common Options:**
 
-```python
-import requests
+-   `--output PATH`: **Required**. Path to write the JSON output file.
+-   `--limit N`: Limit the number of items returned in arrays (default is 50).
+    Use a smaller number like 10 when doing preliminary exploration.
+-   `--page-size N`: Set the API pagination size (default is 200). Increase if
+    you need more results (e.g., a study with many credible sets).
 
-OT_URL = "https://api.platform.opentargets.org/api/v4/graphql"
+**Available Commands:**
 
-def ot_query(gql, variables=None):
-    r = requests.post(OT_URL, json={"query": gql, "variables": variables or {}})
-    r.raise_for_status()
-    return r.json()["data"]
+-   **`get-gwas-studies`** *`disease_id`*: Fetches all GWAS studies associated
+    with a specific disease ID (e.g. `MONDO_0008383` for Rheumatoid Arthritis).
+-   **`get-study-credible-sets`** *`study_id`*: Fetches all credible sets for a
+    given study ID (e.g. `FINNGEN_R12_RX_CROHN_2NDLINE`). Returns confidence,
+    finemapping method, variant, and p-value info.
+-   **`get-qtl-credible-sets`** *`variant_id`*: Retrieves QTL credible sets for
+    a specific variant ID (e.g. `19_44908822_C_T`).
+-   **`get-l2g`** *`variant_id [--study-id ID]`*: Returns Locus-to-Gene (L2G)
+    predictions/scores for a locus to identify the most likely causal gene. Only
+    `variant_id` is required; use `--study-id` to filter to a specific study.
+    Accepts `chr` prefix (e.g. `chr1_113834946_A_G`).
+-   **`get-target-druggability`** *`ensembl_id`*: Provides tractability data
+    (small molecule, antibody, etc.) and clinical trial safety info for a
+    gene/target.
+-   **`get-associated-targets`** *`disease_id`*: Find all target genes
+    associated with a specific disease ID (EFO or MONDO).
+-   **`get-disease-drugs`** *`disease_id [--min-stage STAGE]`*: Find all drugs
+    and clinical candidates associated with a disease. Use `--min-stage` to
+    filter (e.g., `PHASE_3` for Phase III or Approved).
+-   **`get-associated-diseases`** *`ensembl_id`*: Find all diseases associated
+    with a specific target Ensembl ID.
+-   **`search-disease`** *`query_string`*: Search for a disease by name to find
+    its ID and other metadata.
+-   **`get-credible-sets-near-target`** *`ensembl_id [--window N]`*: Fetches
+    credible sets for a target and filters them to those within a genomic window
+    around the target. Useful for finding variants "nearby" a gene.
+-   **`custom-query`** *`query [--variables '{}']`*: Run a raw GraphQL query for
+    any other Open Targets data.
 
-# Top disease associations for BRCA1
-query = """
-query TargetDiseases($ensgId: String!) {
-  target(ensemblId: $ensgId) {
-    id
-    approvedSymbol
-    associatedDiseases(page: {index: 0, size: 5}) {
-      rows {
-        disease { id name }
-        score
-      }
-    }
-  }
-}
-"""
-data = ot_query(query, {"ensgId": "ENSG00000012048"})
-target = data["target"]
-print(f"Target: {target['approvedSymbol']}")
-for row in target["associatedDiseases"]["rows"]:
-    print(f"  {row['disease']['name']}: {row['score']:.3f}")
-```
+## L2G Query Usage
 
-## Core API
+The `get-l2g` command has two modes:
 
-### Query 1: Target Lookup by Gene Symbol
+*   **Variant only** (`get-l2g <variant_id>`): Returns L2G predictions from
+    **all credible sets across all studies** where that variant is the lead
+    variant. This can return a large number of results (e.g., hundreds). Use
+    this when the user wants a broad view of which gene is most likely causal at
+    a locus, or when no specific study is mentioned.
+*   **Variant + study** (`get-l2g <variant_id> --study-id <study_id>`): Returns
+    L2G predictions only for credible sets from that specific study. Use this
+    when the user asks about a specific GWAS study or when you need to narrow
+    down the results.
 
-Search for a target and retrieve basic metadata (Ensembl ID, biotype, description).
+> **Incomplete results warning:** The variant-only mode can return hundreds of
+> credible sets. The default `--page-size` is 200, so if the API reports a
+> `count` higher than the number of `rows` returned, **you are seeing incomplete
+> results**. Always compare `count` to the actual number of rows. If they
+> differ, either increase `--page-size` or inform the user that only a subset
+> was retrieved.
 
-```python
-import requests
+## Querying by Region
 
-OT_URL = "https://api.platform.opentargets.org/api/v4/graphql"
+To find studies with variants "nearby" a gene, use
+`get-credible-sets-near-target`, which improves upon the base API by performing
+a flexible search based on genomic position: `uv run
+scripts/query_opentargets.py --output /tmp/results.json
+get-credible-sets-near-target ENSG00000156515 --window 500000`
 
-def ot_query(gql, variables=None):
-    r = requests.post(OT_URL, json={"query": gql, "variables": variables or {}})
-    r.raise_for_status()
-    return r.json()["data"]
+Note that the Open Targets GraphQL schema includes a `regions` parameter for
+`credibleSets`, however it performs an exact match against pre-computed region
+strings (e.g., `chr10:68769984-69903496`) and there is some missing data. Use
+get-credible-sets-near-target as it allows a genomic range overlap search.
 
-# Search by gene symbol
-query = """
-query SearchTarget($sym: String!) {
-  search(queryString: $sym, entityNames: ["target"]) {
-    hits {
-      id
+This fetches credible sets associated with the target and filters them in Python
+based on the variant's genomic position.
+
+## Advanced GraphQL Queries
+
+If you need to query endpoints or fields not exposed by the built-in
+subcommands, use the `custom-query` subcommand.
+
+**Before writing a custom query:** Read the reference documentation to
+understand the API schema, types, and see example queries. See
+[references/OpenTargets_GraphQL_Guide.md](references/OpenTargets_GraphQL_Guide)
+for full schema details, endpoints, and examples.
+
+**Example: Finding drugs for a disease**
+
+```bash
+uv run scripts/query_opentargets.py custom-query \
+  query drugsForDisease($id: String!) {
+    disease(efoId: $id) {
       name
-      entity
-      object {
-        ... on Target {
-          approvedSymbol
-          approvedName
-          biotype
-          functionDescriptions
-        }
-      }
-    }
-  }
-}
-"""
-data = ot_query(query, {"sym": "BRCA1"})
-for hit in data["search"]["hits"][:3]:
-    obj = hit.get("object", {})
-    print(f"ID: {hit['id']} | {obj.get('approvedSymbol')} | {obj.get('biotype')}")
-    descs = obj.get("functionDescriptions", [])
-    if descs:
-        print(f"  Function: {descs[0][:120]}")
-```
-
-```python
-# Direct lookup by Ensembl ID
-query2 = """
-query Target($ensgId: String!) {
-  target(ensemblId: $ensgId) {
-    id approvedSymbol approvedName biotype
-    tractability { label modality value }
-  }
-}
-"""
-data2 = ot_query(query2, {"ensgId": "ENSG00000141510"})  # TP53
-t = data2["target"]
-print(f"\n{t['approvedSymbol']} ({t['id']}): {t['biotype']}")
-print("Tractability:")
-for tr in t.get("tractability", [])[:5]:
-    print(f"  {tr['modality']} | {tr['label']}: {tr['value']}")
-```
-
-### Query 2: Target-Disease Associations
-
-Retrieve association scores for a target across all associated diseases.
-
-```python
-import requests, pandas as pd
-
-OT_URL = "https://api.platform.opentargets.org/api/v4/graphql"
-
-def ot_query(gql, variables=None):
-    r = requests.post(OT_URL, json={"query": gql, "variables": variables or {}})
-    r.raise_for_status()
-    return r.json()["data"]
-
-query = """
-query Associations($ensgId: String!, $size: Int!) {
-  target(ensemblId: $ensgId) {
-    approvedSymbol
-    associatedDiseases(page: {index: 0, size: $size}, orderByScore: "score") {
-      count
-      rows {
-        disease { id name therapeuticAreas { name } }
-        score
-        datatypeScores { id score }
-      }
-    }
-  }
-}
-"""
-data = ot_query(query, {"ensgId": "ENSG00000012048", "size": 20})
-target = data["target"]
-assoc = target["associatedDiseases"]
-print(f"{target['approvedSymbol']}: {assoc['count']} associated diseases")
-
-rows = []
-for r in assoc["rows"]:
-    scores = {d["id"]: d["score"] for d in r.get("datatypeScores", [])}
-    rows.append({
-        "disease": r["disease"]["name"],
-        "disease_id": r["disease"]["id"],
-        "overall_score": round(r["score"], 4),
-        "genetics": round(scores.get("genetic_association", 0), 3),
-        "drugs": round(scores.get("known_drug", 0), 3),
-        "literature": round(scores.get("literature", 0), 3),
-    })
-
-df = pd.DataFrame(rows)
-print(df.head(10).to_string(index=False))
-```
-
-### Query 3: Disease-Target Associations
-
-Given a disease, retrieve all associated targets ranked by score.
-
-```python
-import requests, pandas as pd
-
-OT_URL = "https://api.platform.opentargets.org/api/v4/graphql"
-
-def ot_query(gql, variables=None):
-    r = requests.post(OT_URL, json={"query": gql, "variables": variables or {}})
-    r.raise_for_status()
-    return r.json()["data"]
-
-query = """
-query DiseaseTargets($efoId: String!, $size: Int!) {
-  disease(efoId: $efoId) {
-    id name
-    associatedTargets(page: {index: 0, size: $size}, orderByScore: "score") {
-      count
-      rows {
-        target { id approvedSymbol biotype }
-        score
-        datatypeScores { id score }
-      }
-    }
-  }
-}
-"""
-# EFO_0000305 = breast carcinoma
-data = ot_query(query, {"efoId": "EFO_0000305", "size": 10})
-disease = data["disease"]
-print(f"Disease: {disease['name']}")
-print(f"Total associated targets: {disease['associatedTargets']['count']}")
-
-for row in disease["associatedTargets"]["rows"][:5]:
-    t = row["target"]
-    print(f"  {t['approvedSymbol']:12s} score={row['score']:.3f} biotype={t['biotype']}")
-```
-
-### Query 4: Known Drugs for a Target
-
-Retrieve approved and investigational drugs, their mechanism, and clinical phase.
-
-```python
-import requests, pandas as pd
-
-OT_URL = "https://api.platform.opentargets.org/api/v4/graphql"
-
-def ot_query(gql, variables=None):
-    r = requests.post(OT_URL, json={"query": gql, "variables": variables or {}})
-    r.raise_for_status()
-    return r.json()["data"]
-
-query = """
-query KnownDrugs($ensgId: String!) {
-  target(ensemblId: $ensgId) {
-    approvedSymbol
-    drugAndClinicalCandidates {
-      count
-      rows {
-        maxClinicalStage
-        drug { id name drugType maximumClinicalStage mechanismsOfAction { rows { mechanismOfAction } } }
-        diseases { disease { id name } }
-      }
-    }
-  }
-}
-"""
-data = ot_query(query, {"ensgId": "ENSG00000146648"})  # EGFR
-target = data["target"]
-drugs_data = target["drugAndClinicalCandidates"]
-print(f"{target['approvedSymbol']}: {drugs_data['count']} drug-indication pairs")
-
-rows = []
-for r in drugs_data["rows"]:
-    drug = r["drug"]
-    moa = drug.get("mechanismsOfAction") or {}
-    moa_first = (moa.get("rows") or [{}])[0].get("mechanismOfAction")
-    first_disease = (r.get("diseases") or [{}])[0].get("disease") or {}
-    rows.append({
-        "drug": drug["name"],
-        "type": drug["drugType"],
-        "maxClinicalStage": r["maxClinicalStage"],
-        "approved": drug["maximumClinicalStage"] == "PHASE_4",
-        "indication": first_disease.get("name", "n/a"),
-        "mechanism": moa_first,
-    })
-
-df = pd.DataFrame(rows).drop_duplicates(subset=["drug", "indication"])
-print(df.head(10).to_string(index=False))
-```
-
-### Query 5: Evidence for a Specific Target-Disease Pair
-
-Retrieve detailed evidence records (GWAS, ClinVar, literature) for a target-disease pair.
-
-```python
-import requests
-
-OT_URL = "https://api.platform.opentargets.org/api/v4/graphql"
-
-def ot_query(gql, variables=None):
-    r = requests.post(OT_URL, json={"query": gql, "variables": variables or {}})
-    r.raise_for_status()
-    return r.json()["data"]
-
-query = """
-query Evidence($ensgId: String!, $efoId: String!) {
-  disease(efoId: $efoId) {
-    evidences(
-      ensemblIds: [$ensgId]
-      enableIndirect: true
-      size: 10
-      datasourceIds: ["gwas_catalog", "clinvar", "chembl"]
-    ) {
-      count
-      rows {
-        datasourceId
-        score
-        variantRsId
-        studyId
-        publicationYear
-        clinicalSignificances
-      }
-    }
-  }
-}
-"""
-data = ot_query(query, {"ensgId": "ENSG00000012048", "efoId": "EFO_0000305"})
-evidences = data["disease"]["evidences"]
-print(f"Evidence records: {evidences['count']}")
-for ev in evidences["rows"][:5]:
-    print(f"  Source: {ev['datasourceId']:20s} | Score: {ev['score']:.3f}")
-```
-
-### Query 6: Safety and Adverse Events
-
-Retrieve known adverse events and safety data for a target.
-
-```python
-import requests
-
-OT_URL = "https://api.platform.opentargets.org/api/v4/graphql"
-
-def ot_query(gql, variables=None):
-    r = requests.post(OT_URL, json={"query": gql, "variables": variables or {}})
-    r.raise_for_status()
-    return r.json()["data"]
-
-query = """
-query Safety($ensgId: String!) {
-  target(ensemblId: $ensgId) {
-    approvedSymbol
-    safetyLiabilities {
-      event
-      effects { direction dosing }
-      biosamples { tissueLabel cellLabel }
-      datasource
-    }
-  }
-}
-"""
-data = ot_query(query, {"ensgId": "ENSG00000146648"})  # EGFR
-target = data["target"]
-print(f"Safety liabilities for {target['approvedSymbol']}:")
-for s in target.get("safetyLiabilities", [])[:5]:
-    print(f"  Event: {s['event']}")
-    # 2025 schema: `datasource` is a scalar literature-citation string,
-    # not the legacy `datasources[{name, pmid}]` list of objects
-    print(f"    Source: {s.get('datasource', 'n/a')}")
-    for eff in s.get("effects", []) or []:
-        print(f"    Effect: direction={eff.get('direction')} dosing={eff.get('dosing')}")
-```
-
-## Key Concepts
-
-### Association Scores
-
-Open Targets uses harmonic sum aggregation to combine evidence from multiple data sources into a 0–1 association score. Subscores include: genetic_association, somatic_mutation, known_drug, affected_pathway, literature, RNA_expression, animal_model, and others. Higher scores indicate more and stronger evidence.
-
-### EFO IDs for Diseases
-
-Open Targets uses Experimental Factor Ontology (EFO) identifiers for diseases (e.g., `EFO_0000305` for breast carcinoma). Search by disease name using the `search` query to find EFO IDs before querying associations.
-
-## Common Workflows
-
-### Workflow 1: Target Prioritization for a Disease
-
-**Goal**: Given a disease, rank all associated targets by overall score and export with evidence breakdown.
-
-```python
-import requests, pandas as pd, time
-
-OT_URL = "https://api.platform.opentargets.org/api/v4/graphql"
-
-def ot_query(gql, variables=None):
-    r = requests.post(OT_URL, json={"query": gql, "variables": variables or {}})
-    r.raise_for_status()
-    return r.json()["data"]
-
-def disease_search(name):
-    q = 'query S($q:String!){search(queryString:$q,entityNames:["disease"]){hits{id name}}}'
-    data = ot_query(q, {"q": name})
-    return [(h["id"], h["name"]) for h in data["search"]["hits"][:3]]
-
-def get_top_targets(efo_id, n=50):
-    q = """
-    query($efoId:String!,$size:Int!){
-      disease(efoId:$efoId){
-        name
-        associatedTargets(page:{index:0,size:$size},orderByScore:"score"){
-          count
-          rows{
-            target{id approvedSymbol biotype}
-            score
-            datatypeScores { id score }
+      drugAndClinicalCandidates {
+        count
+        rows {
+          maxClinicalStage
+          drug {
+            id
+            name
           }
         }
       }
-    }"""
-    data = ot_query(q, {"efoId": efo_id, "size": n})
-    disease = data["disease"]
-    rows = []
-    for row in disease["associatedTargets"]["rows"]:
-        t = row["target"]
-        scores = {d["id"]: round(d["score"], 3) for d in row.get("datatypeScores", [])}
-        rows.append({
-            "target": t["approvedSymbol"],
-            "ensembl_id": t["id"],
-            "biotype": t["biotype"],
-            "overall_score": round(row["score"], 4),
-            **scores
-        })
-    return disease["name"], pd.DataFrame(rows)
-
-# Step 1: Find EFO ID for disease
-candidates = disease_search("non-small cell lung carcinoma")
-print("Disease candidates:", candidates)
-
-# Step 2: Get top targets
-disease_name, df = get_top_targets("EFO_0003060", n=50)
-df.to_csv("target_prioritization.csv", index=False)
-print(f"\nTop targets for {disease_name}:")
-cols = [c for c in ["target", "overall_score", "genetic_association", "known_drug", "literature", "rna_expression", "somatic_mutation"] if c in df.columns]
-print(df[cols].head(10).to_string(index=False))
-```
-
-### Workflow 2: Drug-Target-Disease Triangle
-
-**Goal**: For a target, retrieve all drugs and their associated indications and phases.
-
-```python
-import requests, pandas as pd
-
-OT_URL = "https://api.platform.opentargets.org/api/v4/graphql"
-
-def ot_query(gql, variables=None):
-    r = requests.post(OT_URL, json={"query": gql, "variables": variables or {}})
-    r.raise_for_status()
-    return r.json()["data"]
-
-query = """
-query($ensgId:String!){
-  target(ensemblId:$ensgId){
-    approvedSymbol
-    drugAndClinicalCandidates{
-      count
-      rows{
-        maxClinicalStage
-        drug{id name drugType maximumClinicalStage mechanismsOfAction { rows { mechanismOfAction } } }
-        diseases { disease { id name } }
-      }
     }
-  }
-}"""
-
-targets = {
-    "EGFR": "ENSG00000146648",
-    "ERBB2": "ENSG00000141736",
-}
-
-all_rows = []
-for sym, ensg in targets.items():
-    data = ot_query(query, {"ensgId": ensg})
-    for row in data["target"]["drugAndClinicalCandidates"]["rows"]:
-        drug = row["drug"]
-        moa = drug.get("mechanismsOfAction") or {}
-        moa_first = (moa.get("rows") or [{}])[0].get("mechanismOfAction")
-        first_disease = (row.get("diseases") or [{}])[0].get("disease") or {}
-        all_rows.append({
-            "target": sym,
-            "drug": drug["name"],
-            "drug_type": drug["drugType"],
-            "maxClinicalStage": row["maxClinicalStage"],
-            "approved": drug["maximumClinicalStage"] == "PHASE_4",
-            "indication": first_disease.get("name", "n/a"),
-            "mechanism": moa_first,
-        })
-
-df = pd.DataFrame(all_rows)
-df.to_csv("drug_target_matrix.csv", index=False)
-print(df.head(10).to_string(index=False))
+  }' \
+--variables '{"id": "EFO_1001006"}'
+--output '/tmp/opentargets_result.json'
 ```
 
-## Key Parameters
+## Confidence Star Ratings
 
-| Parameter | Module | Default | Range / Options | Effect |
-|-----------|--------|---------|-----------------|--------|
-| `page.size` | Associations | `10` | `1`–`10000` | Records per page |
-| `page.index` | Associations | `0` | `0`–N | Page index for pagination |
-| `orderByScore` | Associations | `"score"` | `"score"`, component IDs | Sort associations by score |
-| `datasourceIds` | Evidence | all sources | list of datasource IDs | Filter evidence by source |
-| `enableIndirect` | Evidence | `false` | `true`/`false` | Include child disease evidence |
-| `entityNames` | Search | all | `["target"]`, `["disease"]` | Filter search entity type |
+The Open Targets Platform assigns a **confidence level** to each credible set
+based on the fine-mapping method and quality checks. These correspond to star
+ratings displayed in the platform UI:
 
-## Best Practices
+| Stars          | Confidence String (API value)                             |
+| -------------- | --------------------------------------------------------- |
+| ★★★★ (4 stars) | `SuSiE fine-mapped credible set with in-sample LD`        |
+| ★★★ (3 stars)  | `SuSiE fine-mapped credible set with out-of-sample LD`    |
+| ★★ (2 stars)   | `PICS fine-mapped credible set extracted from summary     |
+:                : statistics`                                               :
+| ★ (1 star)     | `PICS fine-mapped credible set based on reported top hit` |
+| None           | `Unknown confidence`                                      |
 
-1. **Use EFO IDs for diseases**: Disease names vary; always use the `search` query to get the canonical EFO ID before running association queries to avoid name-matching issues.
+When users ask about "N-star confidence", match their request to the
+corresponding string in the `confidence` field of the API response.
 
-2. **Paginate for full result sets**: Default page size is 10; use `page.size: 10000` for complete results, but be aware this can return large payloads.
+## Tips and Common Mistakes
 
-3. **Filter by `datatypeScores`**: For genetic target validation, filter on `genetic_association` subscore > 0.1; for drug repurposing, prioritize `known_drug` subscore.
-
-4. **Use `enableIndirect: true`** in evidence queries to include evidence for disease subtypes (child terms in EFO hierarchy).
-
-5. **Cache GraphQL responses**: Open Targets data updates quarterly; cache responses during analysis to avoid redundant API calls.
-
-## Common Recipes
-
-### Recipe: Disease Name to EFO ID
-
-When to use: Resolve a disease name to the EFO ID needed for association queries.
-
-```python
-import requests
-
-OT_URL = "https://api.platform.opentargets.org/api/v4/graphql"
-
-query = """
-query($q: String!) {
-  search(queryString: $q, entityNames: ["disease"]) {
-    hits { id name score }
-  }
-}"""
-r = requests.post(OT_URL, json={"query": query, "variables": {"q": "breast cancer"}})
-for hit in r.json()["data"]["search"]["hits"][:5]:
-    print(f"{hit['id']}: {hit['name']} (score={hit['score']:.3f})")
-```
-
-### Recipe: Target Tractability Assessment
-
-When to use: Assess whether a target is tractable for small molecules, antibodies, or PROTACs.
-
-```python
-import requests
-
-OT_URL = "https://api.platform.opentargets.org/api/v4/graphql"
-
-query = """
-query($ensgId: String!) {
-  target(ensemblId: $ensgId) {
-    approvedSymbol
-    tractability { label modality value }
-  }
-}"""
-r = requests.post(OT_URL, json={"query": query, "variables": {"ensgId": "ENSG00000141510"}})
-t = r.json()["data"]["target"]
-print(f"Tractability for {t['approvedSymbol']}:")
-for tr in t.get("tractability", []):
-    if tr["value"]:
-        print(f"  [{tr['modality']}] {tr['label']}")
-```
-
-### Recipe: Approved Drugs for a Disease
-
-When to use: Find all approved drugs for a disease with phase 4 evidence.
-
-```python
-import requests, pandas as pd
-
-OT_URL = "https://api.platform.opentargets.org/api/v4/graphql"
-
-query = """
-query($efoId: String!) {
-  disease(efoId: $efoId) {
-    name
-    drugAndClinicalCandidates { count rows {
-      maxClinicalStage
-      drug { name maximumClinicalStage drugType }
-    }}
-  }
-}"""
-r = requests.post(OT_URL, json={"query": query, "variables": {"efoId": "EFO_0000305"}})
-data = r.json()["data"]["disease"]
-approved = [row for row in data["drugAndClinicalCandidates"]["rows"] if row["drug"]["maximumClinicalStage"] == "PHASE_4"]
-print(f"Approved drugs for {data['name']}: {len(approved)}")
-for row in approved[:5]:
-    print(f"  {row['drug']['name']} ({row['drug']['drugType']})  maxStage={row['maxClinicalStage']}")
-```
-
-## Troubleshooting
-
-| Problem | Cause | Solution |
-|---------|-------|----------|
-| `HTTP 400` with GraphQL error | Malformed query or invalid field name | Check query against GraphQL schema at https://api.platform.opentargets.org/api/v4/graphql |
-| Empty `rows` in associations | EFO ID not recognized | Use `search` query to find correct EFO ID |
-| Target not found | Gene symbol vs Ensembl ID mismatch | Use `search` query first to resolve Ensembl ID |
-| Slow query for large result set | `page.size` too large | Cap at 500 rows; paginate with multiple requests |
-| Missing tractability data | Target not assessed | Not all targets have tractability; check `tractability` field is non-null |
-| `drugAndClinicalCandidates` empty | No drug-target evidence in ChEMBL | Use `chembl-database-bioactivity` for preclinical compound activity |
-
-## Related Skills
-
-- `chembl-database-bioactivity` — Bioactivity IC50/Ki data for compounds against targets
-- `clinicaltrials-database-search` — Detailed clinical trial information for drugs found via Open Targets
-- `ensembl-database` — Ensembl IDs and variant annotations needed as input to Open Targets queries
-- `string-database-ppi` — Protein-protein interaction networks to contextualize target biology
-
-## References
-
-- [Open Targets Platform](https://platform.opentargets.org/) — Interactive target-disease browser
-- [Open Targets GraphQL API documentation](https://platform-docs.opentargets.org/data-access/graphql-api) — Query reference and schema
-- [GraphQL playground](https://api.platform.opentargets.org/api/v4/graphql) — Interactive query builder
-- [Open Targets data sources](https://platform-docs.opentargets.org/evidence) — Evidence types and scoring methodology
+-   **ID Formats**:
+    -   Disease IDs are typically MONDO IDs (e.g. `MONDO_0008383` for Rheumatoid
+        Arthritis) or EFO IDs (e.g. `EFO_0009460`). Use the `search-disease`
+        command to find the correct ID.
+    -   Target IDs must be Ensembl IDs (e.g. `ENSG00000169083`), not HGNC
+        symbols. If you only have a gene symbol, you may need to map it first
+        using a custom GraphQL `search` query.
+    -   Variant IDs are formatted as `chromosome_position_ref_alt` (e.g.,
+        `1_154426264_C_T`). A `chr` prefix (e.g. `chr1_154426264_C_T`) is
+        automatically stripped by the tool.
+    -   Study IDs can be GWAS Catalog IDs (e.g. `GCST90204201`) or
+        project-specific IDs (e.g. `FINNGEN_R12_RX_CROHN_2NDLINE`).
+-   **Truncation**: The tool truncates arrays longer than `--limit` to protect
+    the context window. If you see `"_truncated"`, you can run the query again
+    with a higher limit if you specifically need more data, but be cautious with
+    large limit values. Always use the `--output` flag to save the result to a
+    file and avoid terminal output truncation.
+-   **Pagination and incomplete results**: The `--page-size` option
+    (default: 200) controls how many items are fetched from the API. **Always
+    check the `count` field in the response and compare it to the number of
+    `rows` actually returned.** If `count` > number of rows, you have incomplete
+    data — either increase `--page-size` to fetch more, or inform the user that
+    only a partial result set was returned. This is especially important for
+    `get-l2g` without `--study-id`, which can return hundreds of credible sets.
