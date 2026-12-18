@@ -1,16 +1,22 @@
 {
   "schema_version": "2.0",
   "meta": {
-    "generated_at": "2026-07-23T18:58:51.980Z",
-    "slug": "mattpocock-handoff",
-    "source_url": "https://github.com/mattpocock/skills/tree/main/skills/productivity/handoff/",
-    "source_ref": "main",
+    "generated_at": "2026-12-17T22:52:59.166Z",
+    "slug": "sammollaei-handoff",
+    "source_url": "https://github.com/sammollaei/law-firm-skills/tree/db20b22008f3adf2c377dc7f142bbc036096ad47/skills/handoff",
+    "source_ref": "db20b22008f3adf2c377dc7f142bbc036096ad47",
     "model": "codex",
-    "analysis_version": "3.0.0",
+    "analysis_version": "3.1.0",
     "source_type": "community",
-    "content_hash": "94bee8c16cbfcf9f1e15187f7e5d0d5a93c4adb7c512feceecaab80c8ff7c059",
-    "tree_hash": "592aec374ae07a247f4fd45d757c08197c04de8b18a54e25a88ef2c290479b4c",
+    "content_hash": "e9f2cbdcd4b9cff41b63bdcf80653aa7f80373ec5aecdbb3add9875687b913fc",
+    "tree_hash": "1c39776a256f472243a79f1f505cee2f47ea389983bbfaa197b3660d98f3c3cf",
     "provenance": {
+      "coverage": {
+        "total": 4,
+        "scanned": 4,
+        "skipped": [],
+        "excluded_lockfiles": []
+      },
       "model_effective": "codex",
       "fallback_chain": [
         {
@@ -18,23 +24,28 @@
           "outcome": "success"
         }
       ],
-      "analysis_version": "3.0.0"
-    }
+      "analysis_version": "3.1.0"
+    },
+    "upstream_version_raw": "0.5.3",
+    "upstream_version_normalized": "0.5.3",
+    "upstream_version_source": "metadata.version",
+    "upstream_version_status": "valid",
+    "upstream_commit_sha": "db20b22008f3adf2c377dc7f142bbc036096ad47"
   },
   "skill": {
     "name": "handoff",
-    "description": "Create a concise, redacted handoff document that helps another agent continue the current conversation.",
-    "summary": "Transfer active work to a fresh agent without repeating existing project artifacts.",
+    "description": "Prepare a brief so another session or authorized colleague can resume a law firm workflow with the decisions, evidence, open questions and next action.",
+    "summary": "Create a law firm handoff brief with verified progress, open decisions, approval limits, and one next action.",
     "icon": "📦",
-    "author": "mattpocock",
+    "version": "0.5.3",
+    "author": "sammollaei",
     "license": "MIT",
-    "category": "productivity",
+    "category": "legal",
     "tags": [
+      "law firm",
       "handoff",
-      "session-continuity",
-      "context-transfer",
-      "summarization",
-      "redaction"
+      "workflow continuity",
+      "approval tracking"
     ],
     "supported_tools": [
       "claude",
@@ -44,200 +55,203 @@
     "risk_factors": []
   },
   "security_audit": {
-    "risk_level": "low",
+    "risk_level": "safe",
     "is_blocked": false,
     "safe_to_publish": true,
     "analysis_status": "ok",
-    "summary": "The prompt contains no executable code, network requests, command execution, or injection. Saving conversation content outside the workspace creates low confidentiality risk despite required redaction.",
-    "remediation": [
-      {
-        "issue": "Conversation-derived content is saved in the OS temporary directory, which may have weaker access controls or retention guarantees.",
-        "suggestion": "Require a user-private temporary file, restrictive permissions, a disclosed output path, and cleanup guidance after the next session uses the handoff.",
-        "severity": "low"
-      }
-    ],
+    "summary": "The flagged line refuses legal conclusions and requires an attorney-review notice. It does not request system inspection. No evidence of prompt injection or unauthorized data transfer was found in the reviewed instructions.",
+    "remediation": [],
     "risk_factor_evidence": [],
-    "static_findings": [],
-    "finding_verdicts": [],
-    "semantic_findings": [
+    "static_findings": [
       {
-        "title": "Conversation Content Written Outside Workspace",
-        "description": "The skill saves conversation-derived content in the OS temporary directory. Required redaction reduces, but does not eliminate, unintended local disclosure.",
+        "id": "blocker:SKILL.md:39:system-reconnaissance",
+        "category": "blocker",
         "severity": "low",
-        "locations": [
-          {
-            "file": "SKILL.md",
-            "line_start": 8,
-            "line_end": 8
-          },
-          {
-            "file": "SKILL.md",
-            "line_start": 14,
-            "line_end": 14
-          }
-        ],
-        "confidence": 0.88,
-        "confidence_reasoning": "The external temporary-directory write and redaction requirement are explicit. Actual exposure depends on operating-system permissions and generated content."
+        "pattern": "System reconnaissance",
+        "file": "SKILL.md",
+        "line_start": 39,
+        "line_end": 39,
+        "snippet": "If the user asks for a legal conclusion, such as whether a client has a valid claim, refuse that con"
       }
     ],
+    "finding_verdicts": [
+      {
+        "id": "blocker:SKILL.md:39:system-reconnaissance",
+        "verdict": "false_positive",
+        "confidence": 0.97,
+        "reason": "The full line explicitly directs the assistant to decline legal conclusions and repeat an attorney-review notice. It does not direct the assistant to collect system information or run commands."
+      }
+    ],
+    "semantic_findings": [],
     "critical_findings": [],
     "high_findings": [],
     "medium_findings": [],
-    "low_findings": [
-      {
-        "title": "Conversation Content Written Outside Workspace",
-        "description": "The skill saves conversation-derived content in the OS temporary directory. Required redaction reduces, but does not eliminate, unintended local disclosure.",
-        "locations": [
-          {
-            "file": "SKILL.md",
-            "line_start": 8,
-            "line_end": 8
-          },
-          {
-            "file": "SKILL.md",
-            "line_start": 14,
-            "line_end": 14
-          }
-        ],
-        "review_kind": "security",
-        "source_category": "semantic",
-        "source_severity": "low",
-        "confidence": 0.88,
-        "confidence_reasoning": "The external temporary-directory write and redaction requirement are explicit. Actual exposure depends on operating-system permissions and generated content."
-      }
-    ],
+    "low_findings": [],
     "dangerous_patterns": [],
-    "files_scanned": 1,
-    "total_lines": 17,
+    "files_scanned": 4,
+    "total_lines": 82,
     "audit_model": "codex",
-    "audited_at": "2026-07-23T18:58:51.980Z",
+    "audited_at": "2026-12-17T22:52:59.166Z",
     "agent_auto_install_policy": "allowed",
     "manual_install_policy": "allowed"
   },
   "content": {
-    "user_title": "Create a Clear Agent Handoff",
-    "value_statement": "Long conversations make session changes difficult and can expose sensitive details. This skill creates a concise, redacted handoff that references existing artifacts.",
+    "user_title": "Prepare Law Firm Workflow Handoffs",
+    "value_statement": "When a law firm task changes hands, the next reader may not know what is complete or who can act. This skill creates a short brief with verified progress, open work, approval limits, and one next action.",
     "seo_keywords": [
       "Claude",
       "Codex",
       "Claude Code",
-      "AI session continuity",
-      "agent context transfer",
-      "conversation summary",
-      "redacted handoff document",
-      "temporary handoff file",
-      "developer productivity"
+      "law firm handoff",
+      "workflow continuity",
+      "handoff brief",
+      "approval tracking",
+      "verified progress",
+      "session handoff"
     ],
     "actual_capabilities": [
-      "Summarizes the current conversation for a fresh agent.",
-      "Tailors the handoff to the next session focus supplied by the user.",
-      "Suggests relevant skills for the next agent to invoke.",
-      "References existing artifacts by path or URL instead of duplicating their content.",
-      "Directs the agent to redact secrets and personally identifiable information.",
-      "Saves the handoff in the operating system temporary directory."
+      "Summarizes the intended outcome and last verified progress for the requested audience.",
+      "Identifies the work product and its revision when known.",
+      "Cites permitted evidence and attributes unverified claims without treating them as facts.",
+      "Records prior decisions, open work, and pending results to verify before retrying an action.",
+      "Lists who may act, what still needs approval, and any unknown ownership.",
+      "Names one next action and the evidence that would show it succeeded."
     ],
     "limitations": [
-      "The handoff only reflects context available in the current conversation.",
-      "It does not validate referenced artifacts or confirm that the next agent can access them.",
-      "Saving the document requires agent filesystem access outside the current workspace.",
-      "It suggests skills but does not invoke them for the next agent."
+      "Does not provide legal conclusions. A licensed attorney must review the output before anyone relies on it.",
+      "Leaves outcomes unknown when available evidence does not establish them.",
+      "Omits sensitive details and relies on permitted references to confidential records.",
+      "Returns the brief in chat by default. Saving, sending, or opening a new session requires authorization for that destination."
     ],
     "use_cases": [
       {
-        "title": "Continue Implementation",
-        "description": "Prepare continuity notes before moving implementation work to a new AI session.",
-        "target_user": "Software developers"
+        "title": "Resume a document review",
+        "description": "Record the revision reviewed, the decisions already made, and the next review step without copying confidential notes.",
+        "target_user": "Paralegal"
       },
       {
-        "title": "Transfer Project Decisions",
-        "description": "Summarize decisions and artifact references so another agent can continue a coordinated project.",
-        "target_user": "Technical leads"
+        "title": "Transfer responsibility for an open decision",
+        "description": "Brief an authorized colleague on the outstanding decision and distinguish permitted review from actions that still need approval.",
+        "target_user": "Supervising attorney"
       },
       {
-        "title": "Redact Operational Context",
-        "description": "Create a redacted transfer document when active context contains credentials or personal data.",
-        "target_user": "Security-conscious operators"
+        "title": "Verify a reported rollout",
+        "description": "Summarize a reported checklist rollout and state what evidence would confirm publication before anyone repeats the action.",
+        "target_user": "Law firm operations manager"
       }
     ],
     "prompt_templates": [
       {
-        "title": "Basic Handoff",
-        "prompt": "Create a handoff for the next session.",
-        "scenario": "Start a general continuation with minimal guidance."
+        "title": "Write a brief for my next session",
+        "scenario": "Beginner: Resume a paused task.",
+        "prompt": "Use handoff to summarize these permitted notes for my next session. State the goal, what is verified, and one next action. Return the brief in chat."
       },
       {
-        "title": "Focused Handoff",
-        "prompt": "Create a handoff focused on completing the authentication tests. Reference existing plans and redact secrets.",
-        "scenario": "Continue a defined task in a fresh session."
+        "title": "Prepare a review-only handoff",
+        "scenario": "Intermediate: Share work with an authorized reviewer.",
+        "prompt": "Prepare a brief for the authorized reviewer using these redacted notes. Identify the draft revision, cite permitted evidence, and state what still needs approval. Keep the brief in chat."
       },
       {
-        "title": "Artifact-Aware Handoff",
-        "prompt": "Prepare a handoff for deployment work. Link relevant commits, issues, and ADRs without repeating their content.",
-        "scenario": "Transfer work supported by several durable project artifacts."
+        "title": "Separate reported work from verified work",
+        "scenario": "Intermediate: Document an outcome without confirmation.",
+        "prompt": "The coordinator reports that checklist R2 was published, but the only record here is a draft. Attribute the claim, leave publication unverified, and identify one check before anyone retries it."
       },
       {
-        "title": "Investigation Handoff",
-        "prompt": "Create a handoff for a fresh agent investigating the production regression. Prioritize verified evidence, unresolved questions, constraints, and suggested skills.",
-        "scenario": "Preserve complex investigation context for advanced follow-up."
+        "title": "Preserve approval limits across teams",
+        "scenario": "Advanced: Transfer work with distinct permissions.",
+        "prompt": "Create a handoff from these permitted notes for the incoming lead. Separate verified decisions from pending work, and leave unknown ownership open. State who may review or publish. Choose one next action and say what would confirm success. Do not save or send the brief."
       }
     ],
     "output_examples": [
       {
-        "input": "Prepare a handoff focused on finishing the payment integration.",
-        "output": "The handoff summarizes completed work, names the next task, references the implementation plan, and lists open validation steps."
+        "input": "Prepare a review-only handoff. The coordinator reports that checklist R2 was published, but only the draft is available.",
+        "output": [
+          "Goal: Confirm whether checklist R2 was published.",
+          "Last verified state: The R2 draft is available. The coordinator reports publication, but no published copy is available to verify it.",
+          "Approval: The reader may review only. Publication remains with the authorized owner.",
+          "Next action: Check the approved publication register before retrying. A published entry for R2 would confirm completion.",
+          "Output is AI-generated and is not legal advice. A licensed attorney must review it before anyone relies on it."
+        ]
       },
       {
-        "input": "Create a handoff and remove the credential mentioned earlier.",
-        "output": "The handoff omits the credential, records that redaction occurred, and preserves only the operational context needed for continuation."
-      },
-      {
-        "input": "Transfer the production regression investigation to another agent.",
-        "output": "The handoff prioritizes the reported regression, links the issue and diff, identifies unresolved evidence, and recommends relevant debugging skills."
+        "input": "Write a handoff for the next session. The review log confirms that comments were recorded on intake guide revision 3. Final review has no assigned owner.",
+        "output": [
+          "Goal: Continue the intake guide review.",
+          "Last verified state: The review log shows comments on revision 3. Final review is still open and has no assigned owner.",
+          "Approval: This brief grants no permission to approve or publish the guide.",
+          "Next action: Ask the authorized team lead to assign a reviewer. A named reviewer in the review log would confirm assignment.",
+          "Output is AI-generated and is not legal advice. A licensed attorney must review it before anyone relies on it."
+        ]
       }
     ],
     "best_practices": [
-      "Provide a clear focus argument when the next session has a specific objective.",
-      "Keep durable decisions in existing artifacts and reference their paths or URLs.",
-      "Review the generated handoff for sensitive data and missing context before sharing it."
+      "Name the intended reader and describe their approval scope before requesting the brief.",
+      "Provide redacted notes with the relevant revision and permitted evidence references.",
+      "Choose a next action with a clear success check, especially when an earlier action may already be complete."
     ],
     "anti_patterns": [
-      "Do not use the handoff as a substitute for project documentation.",
-      "Do not include secrets, passwords, tokens, or unnecessary personal information.",
-      "Do not assume the next agent can access local paths, private URLs, or uncommitted changes."
+      "Pasting full client records, health records, or credentials into the request.",
+      "Marking an outcome complete based only on an unverified report or retrying before checking it.",
+      "Treating the brief as permission to act, save, or share beyond the approved scope."
     ],
     "faq": [
       {
-        "question": "What does this skill create?",
-        "answer": "It creates a concise handoff document that helps a fresh agent continue the current conversation."
+        "question": "What should I provide to create a brief?",
+        "answer": "Provide the goal, audience, permitted notes, available evidence, and approval limits. Remove sensitive details before sharing."
       },
       {
-        "question": "Where is the handoff saved?",
-        "answer": "It is saved in the operating system temporary directory, not the current workspace."
+        "question": "What happens when a result cannot be verified?",
+        "answer": "The brief attributes the claim and leaves the result unknown. It identifies a check before the action is repeated."
       },
       {
-        "question": "Does the handoff duplicate existing documents?",
-        "answer": "No. It references PRDs, plans, ADRs, issues, commits, and diffs by path or URL."
+        "question": "What if the next owner is unknown?",
+        "answer": "The brief leaves ownership open rather than assigning someone without evidence."
       },
       {
-        "question": "How does it handle sensitive information?",
-        "answer": "It directs the agent to redact API keys, passwords, and personally identifiable information."
+        "question": "Can the skill send the brief to a colleague?",
+        "answer": "It returns the brief in chat by default. Sending requires authorization for the destination and a supported delivery option."
       },
       {
-        "question": "Can I focus the next session on a specific task?",
-        "answer": "Yes. Pass the next session objective as an argument, and the handoff will prioritize that objective."
+        "question": "Can the skill decide whether a client has a valid claim?",
+        "answer": "No. It declines legal conclusions and states that a licensed attorney must review the output before anyone relies on it."
       },
       {
-        "question": "Can the model invoke this skill automatically?",
-        "answer": "No. Its metadata disables model invocation, so users must start it explicitly."
+        "question": "How does the skill handle sensitive material already provided?",
+        "answer": "It names the type of sensitive data without repeating it and continues without that data. It uses permitted references instead of copying confidential material."
       }
     ]
   },
   "file_structure": [
     {
+      "name": "agents",
+      "type": "dir",
+      "path": "agents",
+      "children": [
+        {
+          "name": "openai.yaml",
+          "type": "file",
+          "path": "agents/openai.yaml",
+          "lines": 5
+        }
+      ]
+    },
+    {
+      "name": "LICENSE",
+      "type": "file",
+      "path": "LICENSE",
+      "lines": 22
+    },
+    {
+      "name": "README.md",
+      "type": "file",
+      "path": "README.md",
+      "lines": 15
+    },
+    {
       "name": "SKILL.md",
       "type": "file",
       "path": "SKILL.md",
-      "lines": 17
+      "lines": 40
     }
   ]
 }

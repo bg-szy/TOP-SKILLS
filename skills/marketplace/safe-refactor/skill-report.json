@@ -1,16 +1,22 @@
 {
   "schema_version": "2.0",
   "meta": {
-    "generated_at": "2026-10-22T19:27:59.207Z",
-    "slug": "agentkitco-safe-refactor",
-    "source_url": "https://github.com/agentkitco/agentkit-dev-skills/tree/a5058856442fcb89bd538b1c01f94558488bfac3/skills/safe-refactor",
-    "source_ref": "a5058856442fcb89bd538b1c01f94558488bfac3",
+    "generated_at": "2026-12-17T21:49:06.015Z",
+    "slug": "copymom-safe-refactor",
+    "source_url": "https://github.com/copymom/agent-prompts/tree/6ac6cf59ef05a19d4dae7bdfe04e92f79bc8b51c/skills/safe-refactor",
+    "source_ref": "6ac6cf59ef05a19d4dae7bdfe04e92f79bc8b51c",
     "model": "codex",
-    "analysis_version": "3.0.0",
+    "analysis_version": "3.1.0",
     "source_type": "community",
-    "content_hash": "27d94e586faa8e2d21e9d487b98aa131f22a8f58e27e3aa6d1bbb1e60598157f",
-    "tree_hash": "2ac924be1ad8453ab10bcdd2226cc3c437f70dd7e7cca9a3fbc83fb0d88f3e3b",
+    "content_hash": "04f42095a10a3a9a964e858c1da08a881c801d69ddf22f6934188ad32f97620b",
+    "tree_hash": "e9a625cc26dddab0f78546fd8b872b8072f3808ab1656fda871815563c1caa0d",
     "provenance": {
+      "coverage": {
+        "total": 1,
+        "scanned": 1,
+        "skipped": [],
+        "excluded_lockfiles": []
+      },
       "model_effective": "codex",
       "fallback_chain": [
         {
@@ -18,117 +24,44 @@
           "outcome": "success"
         }
       ],
-      "analysis_version": "3.0.0"
+      "analysis_version": "3.1.0"
     },
-    "upstream_version_raw": "1.0",
+    "upstream_version_raw": null,
     "upstream_version_normalized": null,
-    "upstream_version_source": "metadata.version",
-    "upstream_version_status": "invalid",
-    "upstream_commit_sha": "a5058856442fcb89bd538b1c01f94558488bfac3",
-    "previous_tree_hash": "2ac924be1ad8453ab10bcdd2226cc3c437f70dd7e7cca9a3fbc83fb0d88f3e3b",
-    "previous_source_ref": "3de707c7875147b65ddff504d86b0d0dbf713fa7"
+    "upstream_version_source": "none",
+    "upstream_version_status": "missing",
+    "upstream_commit_sha": "6ac6cf59ef05a19d4dae7bdfe04e92f79bc8b51c"
   },
   "skill": {
     "name": "safe-refactor",
-    "description": "Refactor in small, verified steps, with behavior locked by tests before any change. Use when asked to refactor, clean up, rename, extract or restructure code without changing behavior.",
-    "summary": "Guide behavior-preserving refactors with baseline tests, small changes, dependency checks, and explicit verification.",
+    "description": "Refactor one module in small, reversible steps without changing its behavior or public function signatures. Run the supplied test command after each step and stop on failure.",
+    "summary": "Refactor a module in small steps, test each change, and review a summary of what changed.",
     "icon": "📦",
-    "version": "1.0",
-    "author": "agentkitco",
-    "license": "MIT",
+    "author": "copymom",
     "category": "coding",
     "tags": [
       "refactoring",
-      "characterization-tests",
-      "code-quality",
-      "behavior-preservation",
-      "incremental-changes"
+      "regression-tests",
+      "code-maintenance",
+      "behavior-preservation"
     ],
     "supported_tools": [
       "claude",
       "codex",
       "claude-code"
     ],
-    "risk_factors": [
-      "external_commands"
-    ]
+    "risk_factors": []
   },
   "security_audit": {
     "risk_level": "safe",
     "is_blocked": false,
     "safe_to_publish": true,
     "analysis_status": "ok",
-    "summary": "All three static findings are false positives: Markdown command references are not Ruby execution, and the completion report is not system reconnaissance. No evidence found of prompt injection, data exfiltration, or malicious intent in SKILL.md.",
+    "summary": "Static analysis reported no findings, so no verdicts were required. No evidence of prompt injection or unauthorized data transfer was found in the skill instructions.",
     "remediation": [],
-    "risk_factor_evidence": [
-      {
-        "factor": "external_commands",
-        "evidence": [
-          {
-            "file": "SKILL.md",
-            "line_start": 19,
-            "line_end": 19
-          },
-          {
-            "file": "SKILL.md",
-            "line_start": 24,
-            "line_end": 24
-          }
-        ]
-      }
-    ],
-    "static_findings": [
-      {
-        "id": "external_commands:SKILL.md:19:ruby-shell-backtick-execution",
-        "category": "external_commands",
-        "severity": "medium",
-        "pattern": "Ruby/shell backtick execution",
-        "file": "SKILL.md",
-        "line_start": 19,
-        "line_end": 19,
-        "snippet": "4. **Check the blast radius.** Search for callers and dependents (`rg`), including tests, scripts, d"
-      },
-      {
-        "id": "external_commands:SKILL.md:24:ruby-shell-backtick-execution",
-        "category": "external_commands",
-        "severity": "medium",
-        "pattern": "Ruby/shell backtick execution",
-        "file": "SKILL.md",
-        "line_start": 24,
-        "line_end": 24,
-        "snippet": "- **After every step** run the relevant tests plus type check or lint. If red, undo the step (`git r"
-      },
-      {
-        "id": "blocker:SKILL.md:31:system-reconnaissance",
-        "category": "blocker",
-        "severity": "low",
-        "pattern": "System reconnaissance",
-        "file": "SKILL.md",
-        "line_start": 31,
-        "line_end": 31,
-        "snippet": "Report: the steps taken, tests run and results, what you deliberately did not change, bugs or smells"
-      }
-    ],
-    "finding_verdicts": [
-      {
-        "id": "external_commands:SKILL.md:19:ruby-shell-backtick-execution",
-        "verdict": "false_positive",
-        "confidence": 0.99,
-        "reason": "Line 19 uses Markdown backticks around rg to recommend searching project callers and dependents. This is ordinary refactoring preparation, not Ruby execution or command injection."
-      },
-      {
-        "id": "external_commands:SKILL.md:24:ruby-shell-backtick-execution",
-        "verdict": "false_positive",
-        "confidence": 0.97,
-        "reason": "Line 24 uses Markdown backticks around git restore while directing the agent to undo only the failed refactoring step. No Ruby code, shell interpolation, or instruction to discard unrelated changes appears."
-      },
-      {
-        "id": "blocker:SKILL.md:31:system-reconnaissance",
-        "verdict": "false_positive",
-        "confidence": 0.99,
-        "reason": "Line 31 requests a summary of refactoring steps, test results, unchanged scope, and remaining uncertainty. It does not request host enumeration, credential collection, or system reconnaissance."
-      }
-    ],
+    "risk_factor_evidence": [],
+    "static_findings": [],
+    "finding_verdicts": [],
     "semantic_findings": [],
     "critical_findings": [],
     "high_findings": [],
@@ -136,135 +69,128 @@
     "low_findings": [],
     "dangerous_patterns": [],
     "files_scanned": 1,
-    "total_lines": 38,
+    "total_lines": 13,
     "audit_model": "codex",
-    "audited_at": "2026-10-22T19:27:59.207Z",
+    "audited_at": "2026-12-17T21:49:06.015Z",
     "agent_auto_install_policy": "allowed",
     "manual_install_policy": "allowed"
   },
   "content": {
-    "user_title": "Refactor Code with Tests and Small Changes",
-    "value_statement": "Code cleanup can introduce behavior changes that are difficult to detect. This skill guides small refactoring steps with baseline tests, dependency checks, and repeated verification.",
+    "user_title": "Refactor Code in Small, Tested Steps",
+    "value_statement": "Large refactors make it hard to tell which change caused a regression. This skill breaks a refactor into small steps and checks each one with your test command.",
     "seo_keywords": [
       "Claude",
       "Codex",
       "Claude Code",
-      "safe refactoring",
-      "behavior preservation",
-      "characterization tests",
-      "code cleanup",
+      "code refactoring",
       "incremental refactoring",
-      "regression testing"
+      "regression testing",
+      "code cleanup",
+      "behavior preservation",
+      "public API compatibility"
     ],
     "actual_capabilities": [
-      "Defines the refactoring goal and boundaries before editing code.",
-      "Directs baseline test runs and records pre-existing failures.",
-      "Guides characterization tests for behavior that lacks coverage.",
-      "Checks callers, dependents, documentation, and configuration before renaming symbols.",
-      "Separates changes into small steps with tests and type checks or lint after each step.",
-      "Reports completed work, verification results, excluded changes, and remaining uncertainty."
+      "Asks for the module, goal, or test command if any are missing.",
+      "Breaks the refactor into small, reversible changes.",
+      "Keeps public function signatures and behavior unchanged as refactor constraints.",
+      "Runs the supplied test command after each step.",
+      "Stops when a test run fails.",
+      "Lists each step and explains what changed."
     ],
     "limitations": [
-      "Provides workflow instructions rather than a bundled refactoring engine or test runner.",
-      "Depends on the host assistant and project tools to inspect, edit, and test code.",
-      "Tests cannot prove preservation of behavior they do not exercise.",
-      "Requires user input for unclear failures, public API breaks, or discovered bugs."
+      "This prompt-only skill relies on the host agent for file edits and test execution.",
+      "Passing tests do not prove that behavior is unchanged in untested cases.",
+      "The workflow does not specify automatic rollback after a failure."
     ],
     "use_cases": [
       {
-        "title": "Clean Up a Working Module",
-        "description": "Extract duplicated logic while preserving outputs, error messages, logging, and edge cases through small, verified edits.",
+        "title": "Clean Up Generated Code",
+        "description": "Simplify an agent-generated module while keeping its behavior unchanged and testing each edit.",
         "target_user": "Application developers"
       },
       {
-        "title": "Protect Legacy Behavior",
-        "description": "Add characterization tests before restructuring code that lacks coverage, and document behavior that remains unverified.",
-        "target_user": "Legacy system maintainers"
+        "title": "Improve Internal Library Structure",
+        "description": "Remove duplication in a shared library without changing the public functions that downstream callers use.",
+        "target_user": "Library maintainers"
       },
       {
-        "title": "Review a Shared API Rename",
-        "description": "Identify callers and dependents before renaming exported symbols, and request approval when compatibility requires a breaking change.",
-        "target_user": "Library maintainers"
+        "title": "Review a Refactor with Test Checkpoints",
+        "description": "Use the step summary to review what changed between test runs.",
+        "target_user": "Code reviewers"
       }
     ],
     "prompt_templates": [
       {
-        "title": "Assess a Refactoring Task",
-        "prompt": "Use safe-refactor to assess [module]. State the goal, behavior boundaries, existing tests, and baseline results before proposing any edits.",
-        "scenario": "Beginner: establish scope and verification before changing code."
+        "title": "Improve Local Names",
+        "prompt": "Refactor [module] to clarify local variable names. Run [test command] after each step and stop on failure.",
+        "scenario": "Beginner: Make a small readability improvement."
       },
       {
-        "title": "Extract Repeated Logic",
-        "prompt": "Use safe-refactor to extract repeated logic in [file]. Preserve behavior, make one change per step, and run relevant tests after each step.",
-        "scenario": "Intermediate: reduce duplication in code with existing tests."
+        "title": "Extract a Private Helper",
+        "prompt": "Refactor [module] to extract duplicated logic into a private helper. Run [test command] after each small change. Keep public signatures and behavior unchanged.",
+        "scenario": "Intermediate: Remove duplication in one module."
       },
       {
-        "title": "Characterize Untested Code",
-        "prompt": "Use safe-refactor on [legacy module]. Add characterization tests for realistic inputs before restructuring. Preserve current errors and ordering, and report coverage gaps.",
-        "scenario": "Intermediate: establish a safety net for legacy code."
+        "title": "Simplify Branching",
+        "prompt": "Refactor [module] to simplify nested conditions without changing branch outcomes. Run [test command] after each step and stop on failure. Summarize each change.",
+        "scenario": "Intermediate: Clarify control flow while preserving outcomes."
       },
       {
-        "title": "Plan a Shared Symbol Rename",
-        "prompt": "Use safe-refactor to rename [exported symbol]. Check all callers and dependents, propose a deprecation path, and request approval before any API break.",
-        "scenario": "Advanced: coordinate a compatibility-sensitive change across dependent code."
+        "title": "Separate Parsing from Validation",
+        "prompt": "Refactor [module] to separate parsing from validation in small, reversible steps. Preserve public signatures, return values, and error behavior. Run [test command] after each step and stop on failure. List what changed in each step.",
+        "scenario": "Advanced: Restructure internals while preserving a public contract."
       }
     ],
     "output_examples": [
       {
-        "input": "Extract duplicated validation from two functions without changing their behavior.",
+        "input": "Simplify repeated normalization in the formatting module and run the supplied formatting tests after each edit.",
         "output": [
-          "Boundary: preserve validation order, error messages, and return values.",
-          "Baseline: relevant tests passed before editing.",
-          "Change: extracted the shared validation logic in one reviewable step.",
-          "Verification: relevant tests and lint passed after extraction.",
-          "Left unchanged: an unrelated naming inconsistency."
+          "Step 1: Extracted normalization into a private helper and updated the first caller. The formatting tests passed.",
+          "Step 2: Updated the second caller to use the helper. The formatting tests passed again."
         ]
       },
       {
-        "input": "Restructure a legacy parser that has no tests.",
+        "input": "Simplify the parser without changing its public behavior. Stop if the supplied parser tests fail.",
         "output": [
-          "Characterization tests added for representative valid and invalid inputs.",
-          "Baseline behavior recorded, including existing error messages.",
-          "Restructuring completed in separate, verified steps.",
-          "Uncertainty: large input performance was not exercised.",
-          "Observed bug reported separately and left unchanged."
+          "Step 1: Renamed internal variables for clarity. The parser tests passed.",
+          "Step 2: Consolidated two error branches. The empty-input test failed, so the refactor stopped. No further steps were applied."
         ]
       }
     ],
     "best_practices": [
-      "Define behavior boundaries and record baseline failures before editing.",
-      "Add characterization tests before restructuring untested behavior.",
-      "Review each small diff and verify that rollback preserves pre-existing user edits."
+      "Name one module and state a specific refactoring goal.",
+      "Supply a trusted test command that covers the behavior you need to preserve.",
+      "Review the step summary and diff before accepting the changes."
     ],
     "anti_patterns": [
-      "Mixing refactoring with bug fixes, features, or dependency upgrades.",
-      "Continuing through failing tests instead of undoing the last step and reducing its scope.",
-      "Changing public APIs without approval or a deprecation path."
+      "Combining unrelated changes into one step.",
+      "Changing public signatures or adding features during the refactor.",
+      "Continuing after a test failure or waiting until the end to run tests."
     ],
     "faq": [
       {
-        "question": "What does this skill provide?",
-        "answer": "It provides a structured workflow for behavior-preserving refactoring, including test baselines, dependency checks, incremental edits, and a final report."
+        "question": "What do I need to provide?",
+        "answer": "Provide the module, the refactoring goal, and a test command. The skill asks for any missing details before starting."
       },
       {
-        "question": "What happens when the code has no tests?",
-        "answer": "The workflow calls for characterization tests that record current behavior before refactoring begins."
+        "question": "Does the skill provide its own tests?",
+        "answer": "No. It uses the test command you provide."
       },
       {
-        "question": "Does it guarantee identical behavior?",
-        "answer": "No. Verification depends on test coverage and available checks, and the final report must identify behavior that remains uncertain."
+        "question": "What happens if a test fails?",
+        "answer": "The refactor stops. The workflow does not specify that the failed change is automatically reverted."
       },
       {
-        "question": "Can it fix bugs during a refactor?",
-        "answer": "It directs the assistant to report discovered bugs and handle fixes as separate changes."
+        "question": "Can I use it to change a public function signature?",
+        "answer": "No. The workflow requires public signatures and behavior to stay the same."
       },
       {
-        "question": "When does it ask for user input?",
-        "answer": "It asks when tests cannot run, baseline failures are unexplained, a public API break is needed, or a real bug is found."
+        "question": "What does the skill report at the end?",
+        "answer": "It lists the refactoring steps and explains what each step changed."
       },
       {
-        "question": "Does it require a specific programming language?",
-        "answer": "No specific language is required. The host assistant must use the existing project tests, type checker, or linter."
+        "question": "Do passing tests guarantee unchanged behavior?",
+        "answer": "No. Passing tests only check the cases they cover."
       }
     ]
   },
@@ -273,7 +199,7 @@
       "name": "SKILL.md",
       "type": "file",
       "path": "SKILL.md",
-      "lines": 38
+      "lines": 13
     }
   ]
 }
