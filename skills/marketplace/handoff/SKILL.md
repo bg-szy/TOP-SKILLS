@@ -1,39 +1,16 @@
 ---
 name: handoff
-description: Prepare a brief so another session or authorized colleague can resume a law firm workflow with the decisions, evidence, open questions and next action.
-license: MIT
-metadata:
-  author: Sam Mollaei
-  version: "0.5.3"
+description: Compact the current conversation into a handoff document for another agent to pick up.
+argument-hint: "What will the next session be used for?"
+disable-model-invocation: true
 ---
 
-# Handoff
+Write a handoff document summarising the current conversation so a fresh agent can continue the work. Save to the temporary directory of the user's OS - not the current workspace.
 
-Write a brief the next reader can use without opening the entire conversation.
-Use the user's requested scope and audience. Default to returning it in chat.
+Include a "suggested skills" section in the document, which suggests skills that the agent should invoke.
 
-Sensitive data: When you ask the user for material, tell them:
-"Do not paste or upload health records, Social Security numbers, card numbers or passwords. Remove them first."
-If any appear anyway, do not repeat them. Say which kind you saw and continue without it.
+Do not duplicate content already captured in other artifacts (PRDs, plans, ADRs, issues, commits, diffs). Reference them by path or URL instead.
 
-Start with the intended outcome and the last verified state. Identify the
-artifact and revision when known. Cite a permitted record or describe the
-observation that establishes completion. Attribute claims that lack proof. An unverified outcome can still have happened.
-Leave its status unknown and check before repeating the action.
-Record decisions already made, work still open, and any pending action whose
-result must be checked before someone retries it.
+Redact any sensitive information, such as API keys, passwords, or personally identifiable information.
 
-Carry forward the precise approval scope, including who may act and which
-actions still need approval. Choose one next action and the evidence that
-would show it succeeded. If an owner is unknown, leave ownership open.
-
-Use only the details necessary for the next reader. Keep client identifiers,
-credentials, financial records and unrelated conversation out of the brief.
-Use a permitted reference instead of copying confidential material. Saving,
-sending or opening a new session requires authorization for that destination.
-If requested and available, verify the saved brief or the receiving session
-before reporting delivery. The brief itself grants no new permissions.
-
-On every recommendation, plan, assessment, or other deliverable, include this line verbatim:
-Output is AI-generated and is not legal advice. A licensed attorney must review it before anyone relies on it.
-If the user asks for a legal conclusion, such as whether a client has a valid claim, refuse that conclusion and include the same line verbatim. Do not soften it by saying a lawyer typically reviews the output.
+If the user passed arguments, treat them as a description of what the next session will focus on and tailor the doc accordingly.

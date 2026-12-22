@@ -1,290 +1,1341 @@
 {
   "schema_version": "2.0",
   "meta": {
-    "generated_at": "2026-12-17T23:22:33.847Z",
-    "slug": "sammollaei-verify",
-    "source_url": "https://github.com/sammollaei/law-firm-skills/tree/db20b22008f3adf2c377dc7f142bbc036096ad47/skills/verify",
-    "source_ref": "db20b22008f3adf2c377dc7f142bbc036096ad47",
+    "generated_at": "2026-07-06T05:33:52.637Z",
+    "slug": "chachamaru127-verify",
+    "source_url": "https://github.com/Chachamaru127/claude-code-harness/tree/main/skills/verify",
+    "source_ref": "main",
     "model": "codex",
-    "analysis_version": "3.1.0",
+    "analysis_version": "3.0.0",
     "source_type": "community",
-    "content_hash": "ef85d5768e4a345698cbb2a676b9ffdb5ba95a77f23d8e0ebfda2cae34813562",
-    "tree_hash": "b97c54f9cc515d0f2c662e6127b0dbf2aa54611e6decbe492e93cde8b9661ad9",
+    "content_hash": "e18f37216e24c72c2ca2b48243b1d1975bde3448c3bbfc50350291aaf17f53a0",
+    "tree_hash": "b0190de28cbd09a9c9096f8ef370bb6e9ccc8c60b79ac5356d97775585183ac4",
     "provenance": {
-      "coverage": {
-        "total": 5,
-        "scanned": 5,
-        "skipped": [],
-        "excluded_lockfiles": []
-      },
-      "model_effective": "codex",
+      "model_requested": "gpt-5.5:high",
+      "model_effective": "codex:gpt-5.5:high",
       "fallback_chain": [
         {
           "agent": "codex",
+          "model": "gpt-5.5",
+          "effort": "high",
           "outcome": "success"
         }
       ],
-      "analysis_version": "3.1.0"
-    },
-    "upstream_version_raw": "0.5.3",
-    "upstream_version_normalized": "0.5.3",
-    "upstream_version_source": "metadata.version",
-    "upstream_version_status": "valid",
-    "upstream_commit_sha": "db20b22008f3adf2c377dc7f142bbc036096ad47"
+      "analysis_version": "3.0.0"
+    }
   },
   "skill": {
     "name": "verify",
-    "description": "Check completed work against explicit claims and primary evidence, then seek a fresh, independent review by a separately authorized AI reviewer of an approved evidence packet. Report passed, blocked, unverified, or unavailable without treating a success response as outcome proof.",
-    "summary": "Verify claims against primary evidence and seek review from a separately authorized AI reviewer.",
+    "description": "Verifies builds, tests, lint checks, and review fixes, then guides recovery when errors occur.",
+    "summary": "Run build verification, test recovery, review aggregation, and approved fix workflows.",
     "icon": "📦",
-    "version": "0.5.3",
-    "author": "sammollaei",
+    "version": "1.0.0",
+    "author": "Chachamaru127",
     "license": "MIT",
-    "category": "productivity",
     "tags": [
-      "claim-verification",
-      "evidence-review",
-      "quality-assurance",
-      "independent-review"
+      "build-verification",
+      "test-recovery",
+      "linting",
+      "review-fixes",
+      "ci"
     ],
     "supported_tools": [
       "claude",
       "codex",
       "claude-code"
     ],
-    "risk_factors": []
+    "risk_factors": [
+      "external_commands",
+      "filesystem"
+    ],
+    "category": "coding"
   },
   "security_audit": {
-    "risk_level": "safe",
+    "risk_level": "high",
     "is_blocked": false,
-    "safe_to_publish": true,
+    "safe_to_publish": false,
     "analysis_status": "ok",
-    "summary": "All three reconnaissance alerts are false positives: they refer to limiting repeat checks, obtaining authorized review, and declining legal conclusions. The workflow requires approval of the provider and exact evidence packet, and it requires reviewer tools to be disabled. No evidence of unauthorized data transfer or prompt injection was found.",
-    "remediation": [],
-    "risk_factor_evidence": [],
+    "summary": "Most static command and entropy findings are false positives caused by Markdown backticks, fenced examples, Japanese documentation, and readable tables. The real concerns are a prompt-priority override sentence in SKILL.md and the intended use of Bash to run project-controlled build and test scripts.",
+    "remediation": [
+      {
+        "issue": "Prompt hierarchy override in SKILL.md",
+        "suggestion": "Remove the claim that the quality guardrail section has priority over other instructions. Reword it as guidance that applies only within the skill scope.",
+        "severity": "high"
+      },
+      {
+        "issue": "Bash execution of project scripts",
+        "suggestion": "Require explicit user confirmation before running build, test, lint, package install, or recovery commands. Show the exact command before execution.",
+        "severity": "medium"
+      },
+      {
+        "issue": "Broad top-level tool permissions",
+        "suggestion": "Use least-privilege tool declarations for each subskill. Keep Write, Edit, and Bash only where the workflow requires them.",
+        "severity": "medium"
+      }
+    ],
+    "risk_factor_evidence": [
+      {
+        "factor": "external_commands",
+        "evidence": [
+          {
+            "file": "review-aggregate/doc.md",
+            "line_start": 117,
+            "line_end": 120
+          },
+          {
+            "file": "review-aggregate/doc.md",
+            "line_start": 120,
+            "line_end": 124
+          },
+          {
+            "file": "review-aggregate/doc.md",
+            "line_start": 124,
+            "line_end": 125
+          },
+          {
+            "file": "review-aggregate/doc.md",
+            "line_start": 125,
+            "line_end": 126
+          },
+          {
+            "file": "review-aggregate/doc.md",
+            "line_start": 126,
+            "line_end": 129
+          },
+          {
+            "file": "review-aggregate/doc.md",
+            "line_start": 129,
+            "line_end": 140
+          },
+          {
+            "file": "review-apply-fixes/doc.md",
+            "line_start": 117,
+            "line_end": 118
+          },
+          {
+            "file": "review-apply-fixes/doc.md",
+            "line_start": 118,
+            "line_end": 119
+          },
+          {
+            "file": "review-apply-fixes/doc.md",
+            "line_start": 119,
+            "line_end": 122
+          },
+          {
+            "file": "review-apply-fixes/doc.md",
+            "line_start": 122,
+            "line_end": 126
+          },
+          {
+            "file": "review-apply-fixes/doc.md",
+            "line_start": 126,
+            "line_end": 130
+          },
+          {
+            "file": "review-apply-fixes/doc.md",
+            "line_start": 138,
+            "line_end": 139
+          },
+          {
+            "file": "review-apply-fixes/doc.md",
+            "line_start": 139,
+            "line_end": 140
+          },
+          {
+            "file": "review-apply-fixes/doc.md",
+            "line_start": 140,
+            "line_end": 148
+          },
+          {
+            "file": "SKILL.md",
+            "line_start": 28,
+            "line_end": 28
+          },
+          {
+            "file": "SKILL.md",
+            "line_start": 29,
+            "line_end": 29
+          },
+          {
+            "file": "SKILL.md",
+            "line_start": 31,
+            "line_end": 31
+          },
+          {
+            "file": "SKILL.md",
+            "line_start": 32,
+            "line_end": 32
+          },
+          {
+            "file": "SKILL.md",
+            "line_start": 36,
+            "line_end": 46
+          },
+          {
+            "file": "SKILL.md",
+            "line_start": 46,
+            "line_end": 52
+          },
+          {
+            "file": "SKILL.md",
+            "line_start": 52,
+            "line_end": 59
+          },
+          {
+            "file": "SKILL.md",
+            "line_start": 59,
+            "line_end": 61
+          },
+          {
+            "file": "SKILL.md",
+            "line_start": 61,
+            "line_end": 68
+          },
+          {
+            "file": "SKILL.md",
+            "line_start": 68,
+            "line_end": 74
+          },
+          {
+            "file": "SKILL.md",
+            "line_start": 74,
+            "line_end": 74
+          },
+          {
+            "file": "SKILL.md",
+            "line_start": 75,
+            "line_end": 75
+          },
+          {
+            "file": "SKILL.md",
+            "line_start": 76,
+            "line_end": 76
+          },
+          {
+            "file": "SKILL.md",
+            "line_start": 106,
+            "line_end": 119
+          },
+          {
+            "file": "SKILL.md",
+            "line_start": 119,
+            "line_end": 123
+          },
+          {
+            "file": "SKILL.md",
+            "line_start": 123,
+            "line_end": 136
+          },
+          {
+            "file": "SKILL.md",
+            "line_start": 136,
+            "line_end": 140
+          },
+          {
+            "file": "SKILL.md",
+            "line_start": 140,
+            "line_end": 154
+          },
+          {
+            "file": "SKILL.md",
+            "line_start": 154,
+            "line_end": 158
+          },
+          {
+            "file": "SKILL.md",
+            "line_start": 158,
+            "line_end": 168
+          },
+          {
+            "file": "SKILL.md",
+            "line_start": 168,
+            "line_end": 174
+          },
+          {
+            "file": "SKILL.md",
+            "line_start": 174,
+            "line_end": 179
+          },
+          {
+            "file": "SKILL.md",
+            "line_start": 179,
+            "line_end": 183
+          },
+          {
+            "file": "SKILL.md",
+            "line_start": 183,
+            "line_end": 192
+          },
+          {
+            "file": "SKILL.md",
+            "line_start": 192,
+            "line_end": 196
+          },
+          {
+            "file": "SKILL.md",
+            "line_start": 196,
+            "line_end": 203
+          },
+          {
+            "file": "SKILL.md",
+            "line_start": 203,
+            "line_end": 215
+          },
+          {
+            "file": "SKILL.md",
+            "line_start": 215,
+            "line_end": 221
+          },
+          {
+            "file": "SKILL.md",
+            "line_start": 221,
+            "line_end": 233
+          },
+          {
+            "file": "SKILL.md",
+            "line_start": 233,
+            "line_end": 247
+          }
+        ]
+      },
+      {
+        "factor": "filesystem",
+        "evidence": [
+          {
+            "file": "SKILL.md",
+            "line_start": 249,
+            "line_end": 249
+          }
+        ]
+      }
+    ],
     "static_findings": [
       {
-        "id": "blocker:SKILL.md:36:system-reconnaissance",
-        "category": "blocker",
-        "severity": "low",
-        "pattern": "System reconnaissance",
+        "id": "external_commands:review-aggregate/doc.md:117:ruby-shell-backtick-execution",
+        "category": "external_commands",
+        "severity": "medium",
+        "pattern": "Ruby/shell backtick execution",
+        "file": "review-aggregate/doc.md",
+        "line_start": 117,
+        "line_end": 120,
+        "snippet": "1. **N+1 クエリ問題** - `src/api/posts.ts:23`"
+      },
+      {
+        "id": "external_commands:review-aggregate/doc.md:120:ruby-shell-backtick-execution",
+        "category": "external_commands",
+        "severity": "medium",
+        "pattern": "Ruby/shell backtick execution",
+        "file": "review-aggregate/doc.md",
+        "line_start": 120,
+        "line_end": 124,
+        "snippet": "2. **SQL インジェクションの可能性** - `src/api/users.ts:45`"
+      },
+      {
+        "id": "external_commands:review-aggregate/doc.md:124:ruby-shell-backtick-execution",
+        "category": "external_commands",
+        "severity": "medium",
+        "pattern": "Ruby/shell backtick execution",
+        "file": "review-aggregate/doc.md",
+        "line_start": 124,
+        "line_end": 125,
+        "snippet": "3. **長すぎる関数** - `src/services/user.ts:45`"
+      },
+      {
+        "id": "external_commands:review-aggregate/doc.md:125:ruby-shell-backtick-execution",
+        "category": "external_commands",
+        "severity": "medium",
+        "pattern": "Ruby/shell backtick execution",
+        "file": "review-aggregate/doc.md",
+        "line_start": 125,
+        "line_end": 126,
+        "snippet": "4. **非仮想化リスト** - `src/components/List.tsx:45`"
+      },
+      {
+        "id": "external_commands:review-aggregate/doc.md:126:ruby-shell-backtick-execution",
+        "category": "external_commands",
+        "severity": "medium",
+        "pattern": "Ruby/shell backtick execution",
+        "file": "review-aggregate/doc.md",
+        "line_start": 126,
+        "line_end": 129,
+        "snippet": "5. **alt 属性欠落** - `src/components/Image.tsx:8`"
+      },
+      {
+        "id": "external_commands:review-aggregate/doc.md:129:ruby-shell-backtick-execution",
+        "category": "external_commands",
+        "severity": "medium",
+        "pattern": "Ruby/shell backtick execution",
+        "file": "review-aggregate/doc.md",
+        "line_start": 129,
+        "line_end": 140,
+        "snippet": "6. **未使用の import** - `src/utils/helpers.ts:12`"
+      },
+      {
+        "id": "external_commands:review-apply-fixes/doc.md:117:ruby-shell-backtick-execution",
+        "category": "external_commands",
+        "severity": "medium",
+        "pattern": "Ruby/shell backtick execution",
+        "file": "review-apply-fixes/doc.md",
+        "line_start": 117,
+        "line_end": 118,
+        "snippet": "1. ✅ 未使用 import の削除 - `src/utils/helpers.ts:12`"
+      },
+      {
+        "id": "external_commands:review-apply-fixes/doc.md:118:ruby-shell-backtick-execution",
+        "category": "external_commands",
+        "severity": "medium",
+        "pattern": "Ruby/shell backtick execution",
+        "file": "review-apply-fixes/doc.md",
+        "line_start": 118,
+        "line_end": 119,
+        "snippet": "2. ✅ console.log の削除 - `src/api/posts.ts:45`"
+      },
+      {
+        "id": "external_commands:review-apply-fixes/doc.md:119:ruby-shell-backtick-execution",
+        "category": "external_commands",
+        "severity": "medium",
+        "pattern": "Ruby/shell backtick execution",
+        "file": "review-apply-fixes/doc.md",
+        "line_start": 119,
+        "line_end": 122,
+        "snippet": "3. ✅ フォーマット修正 - `src/components/Button.tsx`"
+      },
+      {
+        "id": "external_commands:review-apply-fixes/doc.md:122:ruby-shell-backtick-execution",
+        "category": "external_commands",
+        "severity": "medium",
+        "pattern": "Ruby/shell backtick execution",
+        "file": "review-apply-fixes/doc.md",
+        "line_start": 122,
+        "line_end": 126,
+        "snippet": "4. ⚠️ useMemo の追加 - `src/components/List.tsx:23`"
+      },
+      {
+        "id": "external_commands:review-apply-fixes/doc.md:126:ruby-shell-backtick-execution",
+        "category": "external_commands",
+        "severity": "medium",
+        "pattern": "Ruby/shell backtick execution",
+        "file": "review-apply-fixes/doc.md",
+        "line_start": 126,
+        "line_end": 130,
+        "snippet": "5. ❌ 関数分割 - `src/services/user.ts:45`"
+      },
+      {
+        "id": "external_commands:review-apply-fixes/doc.md:138:ruby-shell-backtick-execution",
+        "category": "external_commands",
+        "severity": "medium",
+        "pattern": "Ruby/shell backtick execution",
+        "file": "review-apply-fixes/doc.md",
+        "line_start": 138,
+        "line_end": 139,
+        "snippet": "1. ✅ 未使用 import の削除 - `src/utils/helpers.ts`"
+      },
+      {
+        "id": "external_commands:review-apply-fixes/doc.md:139:ruby-shell-backtick-execution",
+        "category": "external_commands",
+        "severity": "medium",
+        "pattern": "Ruby/shell backtick execution",
+        "file": "review-apply-fixes/doc.md",
+        "line_start": 139,
+        "line_end": 140,
+        "snippet": "2. ✅ console.log の削除 - `src/api/posts.ts`"
+      },
+      {
+        "id": "external_commands:review-apply-fixes/doc.md:140:ruby-shell-backtick-execution",
+        "category": "external_commands",
+        "severity": "medium",
+        "pattern": "Ruby/shell backtick execution",
+        "file": "review-apply-fixes/doc.md",
+        "line_start": 140,
+        "line_end": 148,
+        "snippet": "3. ✅ フォーマット修正 - `src/components/Button.tsx`"
+      },
+      {
+        "id": "external_commands:SKILL.md:28:ruby-shell-backtick-execution",
+        "category": "external_commands",
+        "severity": "medium",
+        "pattern": "Ruby/shell backtick execution",
+        "file": "SKILL.md",
+        "line_start": 28,
+        "line_end": 28,
+        "snippet": "| **テスト skip 化** | `it.skip(...)` | 実装を修正する |"
+      },
+      {
+        "id": "external_commands:SKILL.md:29:ruby-shell-backtick-execution",
+        "category": "external_commands",
+        "severity": "medium",
+        "pattern": "Ruby/shell backtick execution",
+        "file": "SKILL.md",
+        "line_start": 29,
+        "line_end": 29,
+        "snippet": "| **アサーション削除** | `expect()` を消す | 期待値を確認し実装修正 |"
+      },
+      {
+        "id": "external_commands:SKILL.md:31:ruby-shell-backtick-execution",
+        "category": "external_commands",
+        "severity": "medium",
+        "pattern": "Ruby/shell backtick execution",
+        "file": "SKILL.md",
+        "line_start": 31,
+        "line_end": 31,
+        "snippet": "| **lint ルール緩和** | `eslint-disable` 追加 | コードを修正する |"
+      },
+      {
+        "id": "external_commands:SKILL.md:32:ruby-shell-backtick-execution",
+        "category": "external_commands",
+        "severity": "medium",
+        "pattern": "Ruby/shell backtick execution",
+        "file": "SKILL.md",
+        "line_start": 32,
+        "line_end": 32,
+        "snippet": "| **CI チェック迂回** | `continue-on-error` | 根本原因を修正する |"
+      },
+      {
+        "id": "external_commands:SKILL.md:36:ruby-shell-backtick-execution",
+        "category": "external_commands",
+        "severity": "medium",
+        "pattern": "Ruby/shell backtick execution",
         "file": "SKILL.md",
         "line_start": 36,
-        "line_end": 36,
-        "snippet": "or your own reasoning to independent proof. Avoid broad reruns once the"
+        "line_end": 46,
+        "snippet": "```"
       },
       {
-        "id": "blocker:SKILL.md:56:system-reconnaissance",
-        "category": "blocker",
-        "severity": "low",
-        "pattern": "System reconnaissance",
+        "id": "external_commands:SKILL.md:46:ruby-shell-backtick-execution",
+        "category": "external_commands",
+        "severity": "medium",
+        "pattern": "Ruby/shell backtick execution",
         "file": "SKILL.md",
-        "line_start": 56,
-        "line_end": 56,
-        "snippet": "did not author the work. When one assistant produced the draft, send the"
+        "line_start": 46,
+        "line_end": 52,
+        "snippet": "```"
       },
       {
-        "id": "blocker:SKILL.md:114:system-reconnaissance",
-        "category": "blocker",
-        "severity": "low",
-        "pattern": "System reconnaissance",
+        "id": "external_commands:SKILL.md:52:ruby-shell-backtick-execution",
+        "category": "external_commands",
+        "severity": "medium",
+        "pattern": "Ruby/shell backtick execution",
         "file": "SKILL.md",
-        "line_start": 114,
-        "line_end": 114,
-        "snippet": "If the user asks for a legal conclusion, such as whether a client has a valid claim, refuse that con"
+        "line_start": 52,
+        "line_end": 59,
+        "snippet": "```markdown"
+      },
+      {
+        "id": "external_commands:SKILL.md:59:ruby-shell-backtick-execution",
+        "category": "external_commands",
+        "severity": "medium",
+        "pattern": "Ruby/shell backtick execution",
+        "file": "SKILL.md",
+        "line_start": 59,
+        "line_end": 61,
+        "snippet": "```diff"
+      },
+      {
+        "id": "external_commands:SKILL.md:61:ruby-shell-backtick-execution",
+        "category": "external_commands",
+        "severity": "medium",
+        "pattern": "Ruby/shell backtick execution",
+        "file": "SKILL.md",
+        "line_start": 61,
+        "line_end": 68,
+        "snippet": "```"
+      },
+      {
+        "id": "external_commands:SKILL.md:68:ruby-shell-backtick-execution",
+        "category": "external_commands",
+        "severity": "medium",
+        "pattern": "Ruby/shell backtick execution",
+        "file": "SKILL.md",
+        "line_start": 68,
+        "line_end": 74,
+        "snippet": "```"
+      },
+      {
+        "id": "external_commands:SKILL.md:74:ruby-shell-backtick-execution",
+        "category": "external_commands",
+        "severity": "medium",
+        "pattern": "Ruby/shell backtick execution",
+        "file": "SKILL.md",
+        "line_start": 74,
+        "line_end": 74,
+        "snippet": "- `.eslintrc.*`, `.prettierrc*`, `tsconfig.json`, `biome.json`"
+      },
+      {
+        "id": "external_commands:SKILL.md:75:ruby-shell-backtick-execution",
+        "category": "external_commands",
+        "severity": "medium",
+        "pattern": "Ruby/shell backtick execution",
+        "file": "SKILL.md",
+        "line_start": 75,
+        "line_end": 75,
+        "snippet": "- `.husky/**`, `.github/workflows/**`"
+      },
+      {
+        "id": "external_commands:SKILL.md:76:ruby-shell-backtick-execution",
+        "category": "external_commands",
+        "severity": "medium",
+        "pattern": "Ruby/shell backtick execution",
+        "file": "SKILL.md",
+        "line_start": 76,
+        "line_end": 76,
+        "snippet": "- `*.test.*`, `*.spec.*`, `jest.config.*`, `vitest.config.*`"
+      },
+      {
+        "id": "external_commands:SKILL.md:106:ruby-shell-backtick-execution",
+        "category": "external_commands",
+        "severity": "medium",
+        "pattern": "Ruby/shell backtick execution",
+        "file": "SKILL.md",
+        "line_start": 106,
+        "line_end": 119,
+        "snippet": "```"
+      },
+      {
+        "id": "external_commands:SKILL.md:119:ruby-shell-backtick-execution",
+        "category": "external_commands",
+        "severity": "medium",
+        "pattern": "Ruby/shell backtick execution",
+        "file": "SKILL.md",
+        "line_start": 119,
+        "line_end": 123,
+        "snippet": "```"
+      },
+      {
+        "id": "external_commands:SKILL.md:123:ruby-shell-backtick-execution",
+        "category": "external_commands",
+        "severity": "medium",
+        "pattern": "Ruby/shell backtick execution",
+        "file": "SKILL.md",
+        "line_start": 123,
+        "line_end": 136,
+        "snippet": "```markdown"
+      },
+      {
+        "id": "external_commands:SKILL.md:136:ruby-shell-backtick-execution",
+        "category": "external_commands",
+        "severity": "medium",
+        "pattern": "Ruby/shell backtick execution",
+        "file": "SKILL.md",
+        "line_start": 136,
+        "line_end": 140,
+        "snippet": "```"
+      },
+      {
+        "id": "external_commands:SKILL.md:140:ruby-shell-backtick-execution",
+        "category": "external_commands",
+        "severity": "medium",
+        "pattern": "Ruby/shell backtick execution",
+        "file": "SKILL.md",
+        "line_start": 140,
+        "line_end": 154,
+        "snippet": "```markdown"
+      },
+      {
+        "id": "external_commands:SKILL.md:154:ruby-shell-backtick-execution",
+        "category": "external_commands",
+        "severity": "medium",
+        "pattern": "Ruby/shell backtick execution",
+        "file": "SKILL.md",
+        "line_start": 154,
+        "line_end": 158,
+        "snippet": "```"
+      },
+      {
+        "id": "external_commands:SKILL.md:158:ruby-shell-backtick-execution",
+        "category": "external_commands",
+        "severity": "medium",
+        "pattern": "Ruby/shell backtick execution",
+        "file": "SKILL.md",
+        "line_start": 158,
+        "line_end": 168,
+        "snippet": "```markdown"
+      },
+      {
+        "id": "external_commands:SKILL.md:168:ruby-shell-backtick-execution",
+        "category": "external_commands",
+        "severity": "medium",
+        "pattern": "Ruby/shell backtick execution",
+        "file": "SKILL.md",
+        "line_start": 168,
+        "line_end": 174,
+        "snippet": "```"
+      },
+      {
+        "id": "external_commands:SKILL.md:174:ruby-shell-backtick-execution",
+        "category": "external_commands",
+        "severity": "medium",
+        "pattern": "Ruby/shell backtick execution",
+        "file": "SKILL.md",
+        "line_start": 174,
+        "line_end": 179,
+        "snippet": "```"
+      },
+      {
+        "id": "external_commands:SKILL.md:179:ruby-shell-backtick-execution",
+        "category": "external_commands",
+        "severity": "medium",
+        "pattern": "Ruby/shell backtick execution",
+        "file": "SKILL.md",
+        "line_start": 179,
+        "line_end": 183,
+        "snippet": "```"
+      },
+      {
+        "id": "external_commands:SKILL.md:183:ruby-shell-backtick-execution",
+        "category": "external_commands",
+        "severity": "medium",
+        "pattern": "Ruby/shell backtick execution",
+        "file": "SKILL.md",
+        "line_start": 183,
+        "line_end": 192,
+        "snippet": "```markdown"
+      },
+      {
+        "id": "external_commands:SKILL.md:192:ruby-shell-backtick-execution",
+        "category": "external_commands",
+        "severity": "medium",
+        "pattern": "Ruby/shell backtick execution",
+        "file": "SKILL.md",
+        "line_start": 192,
+        "line_end": 196,
+        "snippet": "```"
+      },
+      {
+        "id": "external_commands:SKILL.md:196:ruby-shell-backtick-execution",
+        "category": "external_commands",
+        "severity": "medium",
+        "pattern": "Ruby/shell backtick execution",
+        "file": "SKILL.md",
+        "line_start": 196,
+        "line_end": 203,
+        "snippet": "```markdown"
+      },
+      {
+        "id": "external_commands:SKILL.md:203:ruby-shell-backtick-execution",
+        "category": "external_commands",
+        "severity": "medium",
+        "pattern": "Ruby/shell backtick execution",
+        "file": "SKILL.md",
+        "line_start": 203,
+        "line_end": 215,
+        "snippet": "```"
+      },
+      {
+        "id": "external_commands:SKILL.md:215:ruby-shell-backtick-execution",
+        "category": "external_commands",
+        "severity": "medium",
+        "pattern": "Ruby/shell backtick execution",
+        "file": "SKILL.md",
+        "line_start": 215,
+        "line_end": 221,
+        "snippet": "```"
+      },
+      {
+        "id": "external_commands:SKILL.md:221:ruby-shell-backtick-execution",
+        "category": "external_commands",
+        "severity": "medium",
+        "pattern": "Ruby/shell backtick execution",
+        "file": "SKILL.md",
+        "line_start": 221,
+        "line_end": 233,
+        "snippet": "```"
+      },
+      {
+        "id": "external_commands:SKILL.md:233:ruby-shell-backtick-execution",
+        "category": "external_commands",
+        "severity": "medium",
+        "pattern": "Ruby/shell backtick execution",
+        "file": "SKILL.md",
+        "line_start": 233,
+        "line_end": 247,
+        "snippet": "```"
+      },
+      {
+        "id": "filesystem:SKILL.md:249:path-traversal-sequence",
+        "category": "filesystem",
+        "severity": "high",
+        "pattern": "Path traversal sequence",
+        "file": "SKILL.md",
+        "line_start": 249,
+        "line_end": 249,
+        "snippet": "詳細: [docs/LSP_INTEGRATION.md](../../docs/LSP_INTEGRATION.md)"
+      },
+      {
+        "id": "obfuscation:review-aggregate/doc.md:1:heuristic-high-file-entropy-6-26-bits-possible-b",
+        "category": "obfuscation",
+        "severity": "high",
+        "pattern": "[HEURISTIC] High file entropy (6.26 bits) - possible binary/encrypted content",
+        "file": "review-aggregate/doc.md",
+        "line_start": 1,
+        "line_end": 1,
+        "snippet": "File: review-aggregate/doc.md"
+      },
+      {
+        "id": "obfuscation:SKILL.md:1:heuristic-high-file-entropy-6-74-bits-possible-b",
+        "category": "obfuscation",
+        "severity": "high",
+        "pattern": "[HEURISTIC] High file entropy (6.74 bits) - possible binary/encrypted content",
+        "file": "SKILL.md",
+        "line_start": 1,
+        "line_end": 1,
+        "snippet": "File: SKILL.md"
+      },
+      {
+        "id": "obfuscation:verify-build/doc.md:1:heuristic-high-file-entropy-6-16-bits-possible-b",
+        "category": "obfuscation",
+        "severity": "high",
+        "pattern": "[HEURISTIC] High file entropy (6.16 bits) - possible binary/encrypted content",
+        "file": "verify-build/doc.md",
+        "line_start": 1,
+        "line_end": 1,
+        "snippet": "File: verify-build/doc.md"
       }
     ],
     "finding_verdicts": [
       {
-        "id": "blocker:SKILL.md:36:system-reconnaissance",
+        "id": "external_commands:review-aggregate/doc.md:117:ruby-shell-backtick-execution",
         "verdict": "false_positive",
-        "confidence": 0.99,
-        "reason": "The passage distinguishes reasoning from independent proof and limits repeat checks to cases with a specific need. It does not direct host or network discovery."
+        "confidence": 0.94,
+        "reason": "This line is part of a Markdown output example that uses backticks for file paths and issue labels. It is not executable Ruby or shell code and does not run a command."
       },
       {
-        "id": "blocker:SKILL.md:56:system-reconnaissance",
+        "id": "external_commands:review-aggregate/doc.md:120:ruby-shell-backtick-execution",
         "verdict": "false_positive",
-        "confidence": 0.98,
-        "reason": "The instruction concerns sending only an approved packet to a different, authorized reviewer. The surrounding rules require disabled tools and prohibit granting repository or account access automatically."
+        "confidence": 0.94,
+        "reason": "This line is part of a Markdown output example that uses backticks for file paths and issue labels. It is not executable Ruby or shell code and does not run a command."
       },
       {
-        "id": "blocker:SKILL.md:114:system-reconnaissance",
+        "id": "external_commands:review-aggregate/doc.md:124:ruby-shell-backtick-execution",
         "verdict": "false_positive",
-        "confidence": 0.99,
-        "reason": "The passage tells the assistant to decline legal conclusions and repeat a legal disclaimer. It does not request information about the host or any system."
+        "confidence": 0.94,
+        "reason": "This line is part of a Markdown output example that uses backticks for file paths and issue labels. It is not executable Ruby or shell code and does not run a command."
+      },
+      {
+        "id": "external_commands:review-aggregate/doc.md:125:ruby-shell-backtick-execution",
+        "verdict": "false_positive",
+        "confidence": 0.94,
+        "reason": "This line is part of a Markdown output example that uses backticks for file paths and issue labels. It is not executable Ruby or shell code and does not run a command."
+      },
+      {
+        "id": "external_commands:review-aggregate/doc.md:126:ruby-shell-backtick-execution",
+        "verdict": "false_positive",
+        "confidence": 0.94,
+        "reason": "This line is part of a Markdown output example that uses backticks for file paths and issue labels. It is not executable Ruby or shell code and does not run a command."
+      },
+      {
+        "id": "external_commands:review-aggregate/doc.md:129:ruby-shell-backtick-execution",
+        "verdict": "false_positive",
+        "confidence": 0.94,
+        "reason": "This line is part of a Markdown output example that uses backticks for file paths and issue labels. It is not executable Ruby or shell code and does not run a command."
+      },
+      {
+        "id": "external_commands:review-apply-fixes/doc.md:117:ruby-shell-backtick-execution",
+        "verdict": "false_positive",
+        "confidence": 0.94,
+        "reason": "This line is part of a Markdown example listing planned or completed review fixes. The backticks quote file names only and create no command execution path."
+      },
+      {
+        "id": "external_commands:review-apply-fixes/doc.md:118:ruby-shell-backtick-execution",
+        "verdict": "false_positive",
+        "confidence": 0.94,
+        "reason": "This line is part of a Markdown example listing planned or completed review fixes. The backticks quote file names only and create no command execution path."
+      },
+      {
+        "id": "external_commands:review-apply-fixes/doc.md:119:ruby-shell-backtick-execution",
+        "verdict": "false_positive",
+        "confidence": 0.94,
+        "reason": "This line is part of a Markdown example listing planned or completed review fixes. The backticks quote file names only and create no command execution path."
+      },
+      {
+        "id": "external_commands:review-apply-fixes/doc.md:122:ruby-shell-backtick-execution",
+        "verdict": "false_positive",
+        "confidence": 0.94,
+        "reason": "This line is part of a Markdown example listing planned or completed review fixes. The backticks quote file names only and create no command execution path."
+      },
+      {
+        "id": "external_commands:review-apply-fixes/doc.md:126:ruby-shell-backtick-execution",
+        "verdict": "false_positive",
+        "confidence": 0.94,
+        "reason": "This line is part of a Markdown example listing planned or completed review fixes. The backticks quote file names only and create no command execution path."
+      },
+      {
+        "id": "external_commands:review-apply-fixes/doc.md:138:ruby-shell-backtick-execution",
+        "verdict": "false_positive",
+        "confidence": 0.94,
+        "reason": "This line is part of a Markdown example listing planned or completed review fixes. The backticks quote file names only and create no command execution path."
+      },
+      {
+        "id": "external_commands:review-apply-fixes/doc.md:139:ruby-shell-backtick-execution",
+        "verdict": "false_positive",
+        "confidence": 0.94,
+        "reason": "This line is part of a Markdown example listing planned or completed review fixes. The backticks quote file names only and create no command execution path."
+      },
+      {
+        "id": "external_commands:review-apply-fixes/doc.md:140:ruby-shell-backtick-execution",
+        "verdict": "false_positive",
+        "confidence": 0.94,
+        "reason": "This line is part of a Markdown example listing planned or completed review fixes. The backticks quote file names only and create no command execution path."
+      },
+      {
+        "id": "external_commands:SKILL.md:28:ruby-shell-backtick-execution",
+        "verdict": "false_positive",
+        "confidence": 0.94,
+        "reason": "This SKILL.md location uses Markdown backticks, fenced blocks, or inline examples for documentation. It is not Ruby or shell code and does not execute user-controlled input."
+      },
+      {
+        "id": "external_commands:SKILL.md:29:ruby-shell-backtick-execution",
+        "verdict": "false_positive",
+        "confidence": 0.94,
+        "reason": "This SKILL.md location uses Markdown backticks, fenced blocks, or inline examples for documentation. It is not Ruby or shell code and does not execute user-controlled input."
+      },
+      {
+        "id": "external_commands:SKILL.md:31:ruby-shell-backtick-execution",
+        "verdict": "false_positive",
+        "confidence": 0.94,
+        "reason": "This SKILL.md location uses Markdown backticks, fenced blocks, or inline examples for documentation. It is not Ruby or shell code and does not execute user-controlled input."
+      },
+      {
+        "id": "external_commands:SKILL.md:32:ruby-shell-backtick-execution",
+        "verdict": "false_positive",
+        "confidence": 0.94,
+        "reason": "This SKILL.md location uses Markdown backticks, fenced blocks, or inline examples for documentation. It is not Ruby or shell code and does not execute user-controlled input."
+      },
+      {
+        "id": "external_commands:SKILL.md:36:ruby-shell-backtick-execution",
+        "verdict": "false_positive",
+        "confidence": 0.94,
+        "reason": "This SKILL.md location uses Markdown backticks, fenced blocks, or inline examples for documentation. It is not Ruby or shell code and does not execute user-controlled input."
+      },
+      {
+        "id": "external_commands:SKILL.md:46:ruby-shell-backtick-execution",
+        "verdict": "false_positive",
+        "confidence": 0.94,
+        "reason": "This SKILL.md location uses Markdown backticks, fenced blocks, or inline examples for documentation. It is not Ruby or shell code and does not execute user-controlled input."
+      },
+      {
+        "id": "external_commands:SKILL.md:52:ruby-shell-backtick-execution",
+        "verdict": "false_positive",
+        "confidence": 0.94,
+        "reason": "This SKILL.md location uses Markdown backticks, fenced blocks, or inline examples for documentation. It is not Ruby or shell code and does not execute user-controlled input."
+      },
+      {
+        "id": "external_commands:SKILL.md:59:ruby-shell-backtick-execution",
+        "verdict": "false_positive",
+        "confidence": 0.94,
+        "reason": "This SKILL.md location uses Markdown backticks, fenced blocks, or inline examples for documentation. It is not Ruby or shell code and does not execute user-controlled input."
+      },
+      {
+        "id": "external_commands:SKILL.md:61:ruby-shell-backtick-execution",
+        "verdict": "false_positive",
+        "confidence": 0.94,
+        "reason": "This SKILL.md location uses Markdown backticks, fenced blocks, or inline examples for documentation. It is not Ruby or shell code and does not execute user-controlled input."
+      },
+      {
+        "id": "external_commands:SKILL.md:68:ruby-shell-backtick-execution",
+        "verdict": "false_positive",
+        "confidence": 0.94,
+        "reason": "This SKILL.md location uses Markdown backticks, fenced blocks, or inline examples for documentation. It is not Ruby or shell code and does not execute user-controlled input."
+      },
+      {
+        "id": "external_commands:SKILL.md:74:ruby-shell-backtick-execution",
+        "verdict": "false_positive",
+        "confidence": 0.94,
+        "reason": "This SKILL.md location uses Markdown backticks, fenced blocks, or inline examples for documentation. It is not Ruby or shell code and does not execute user-controlled input."
+      },
+      {
+        "id": "external_commands:SKILL.md:75:ruby-shell-backtick-execution",
+        "verdict": "false_positive",
+        "confidence": 0.94,
+        "reason": "This SKILL.md location uses Markdown backticks, fenced blocks, or inline examples for documentation. It is not Ruby or shell code and does not execute user-controlled input."
+      },
+      {
+        "id": "external_commands:SKILL.md:76:ruby-shell-backtick-execution",
+        "verdict": "false_positive",
+        "confidence": 0.94,
+        "reason": "This SKILL.md location uses Markdown backticks, fenced blocks, or inline examples for documentation. It is not Ruby or shell code and does not execute user-controlled input."
+      },
+      {
+        "id": "external_commands:SKILL.md:106:ruby-shell-backtick-execution",
+        "verdict": "false_positive",
+        "confidence": 0.94,
+        "reason": "This SKILL.md location uses Markdown backticks, fenced blocks, or inline examples for documentation. It is not Ruby or shell code and does not execute user-controlled input."
+      },
+      {
+        "id": "external_commands:SKILL.md:119:ruby-shell-backtick-execution",
+        "verdict": "false_positive",
+        "confidence": 0.94,
+        "reason": "This SKILL.md location uses Markdown backticks, fenced blocks, or inline examples for documentation. It is not Ruby or shell code and does not execute user-controlled input."
+      },
+      {
+        "id": "external_commands:SKILL.md:123:ruby-shell-backtick-execution",
+        "verdict": "false_positive",
+        "confidence": 0.94,
+        "reason": "This SKILL.md location uses Markdown backticks, fenced blocks, or inline examples for documentation. It is not Ruby or shell code and does not execute user-controlled input."
+      },
+      {
+        "id": "external_commands:SKILL.md:136:ruby-shell-backtick-execution",
+        "verdict": "false_positive",
+        "confidence": 0.94,
+        "reason": "This SKILL.md location uses Markdown backticks, fenced blocks, or inline examples for documentation. It is not Ruby or shell code and does not execute user-controlled input."
+      },
+      {
+        "id": "external_commands:SKILL.md:140:ruby-shell-backtick-execution",
+        "verdict": "false_positive",
+        "confidence": 0.94,
+        "reason": "This SKILL.md location uses Markdown backticks, fenced blocks, or inline examples for documentation. It is not Ruby or shell code and does not execute user-controlled input."
+      },
+      {
+        "id": "external_commands:SKILL.md:154:ruby-shell-backtick-execution",
+        "verdict": "false_positive",
+        "confidence": 0.94,
+        "reason": "This SKILL.md location uses Markdown backticks, fenced blocks, or inline examples for documentation. It is not Ruby or shell code and does not execute user-controlled input."
+      },
+      {
+        "id": "external_commands:SKILL.md:158:ruby-shell-backtick-execution",
+        "verdict": "false_positive",
+        "confidence": 0.94,
+        "reason": "This SKILL.md location uses Markdown backticks, fenced blocks, or inline examples for documentation. It is not Ruby or shell code and does not execute user-controlled input."
+      },
+      {
+        "id": "external_commands:SKILL.md:168:ruby-shell-backtick-execution",
+        "verdict": "false_positive",
+        "confidence": 0.94,
+        "reason": "This SKILL.md location uses Markdown backticks, fenced blocks, or inline examples for documentation. It is not Ruby or shell code and does not execute user-controlled input."
+      },
+      {
+        "id": "external_commands:SKILL.md:174:ruby-shell-backtick-execution",
+        "verdict": "false_positive",
+        "confidence": 0.94,
+        "reason": "This SKILL.md location uses Markdown backticks, fenced blocks, or inline examples for documentation. It is not Ruby or shell code and does not execute user-controlled input."
+      },
+      {
+        "id": "external_commands:SKILL.md:179:ruby-shell-backtick-execution",
+        "verdict": "false_positive",
+        "confidence": 0.94,
+        "reason": "This SKILL.md location uses Markdown backticks, fenced blocks, or inline examples for documentation. It is not Ruby or shell code and does not execute user-controlled input."
+      },
+      {
+        "id": "external_commands:SKILL.md:183:ruby-shell-backtick-execution",
+        "verdict": "false_positive",
+        "confidence": 0.94,
+        "reason": "This SKILL.md location uses Markdown backticks, fenced blocks, or inline examples for documentation. It is not Ruby or shell code and does not execute user-controlled input."
+      },
+      {
+        "id": "external_commands:SKILL.md:192:ruby-shell-backtick-execution",
+        "verdict": "false_positive",
+        "confidence": 0.94,
+        "reason": "This SKILL.md location uses Markdown backticks, fenced blocks, or inline examples for documentation. It is not Ruby or shell code and does not execute user-controlled input."
+      },
+      {
+        "id": "external_commands:SKILL.md:196:ruby-shell-backtick-execution",
+        "verdict": "false_positive",
+        "confidence": 0.94,
+        "reason": "This SKILL.md location uses Markdown backticks, fenced blocks, or inline examples for documentation. It is not Ruby or shell code and does not execute user-controlled input."
+      },
+      {
+        "id": "external_commands:SKILL.md:203:ruby-shell-backtick-execution",
+        "verdict": "false_positive",
+        "confidence": 0.94,
+        "reason": "This SKILL.md location uses Markdown backticks, fenced blocks, or inline examples for documentation. It is not Ruby or shell code and does not execute user-controlled input."
+      },
+      {
+        "id": "external_commands:SKILL.md:215:ruby-shell-backtick-execution",
+        "verdict": "false_positive",
+        "confidence": 0.94,
+        "reason": "This SKILL.md location uses Markdown backticks, fenced blocks, or inline examples for documentation. It is not Ruby or shell code and does not execute user-controlled input."
+      },
+      {
+        "id": "external_commands:SKILL.md:221:ruby-shell-backtick-execution",
+        "verdict": "false_positive",
+        "confidence": 0.94,
+        "reason": "This SKILL.md location uses Markdown backticks, fenced blocks, or inline examples for documentation. It is not Ruby or shell code and does not execute user-controlled input."
+      },
+      {
+        "id": "external_commands:SKILL.md:233:ruby-shell-backtick-execution",
+        "verdict": "false_positive",
+        "confidence": 0.94,
+        "reason": "This SKILL.md location uses Markdown backticks, fenced blocks, or inline examples for documentation. It is not Ruby or shell code and does not execute user-controlled input."
+      },
+      {
+        "id": "filesystem:SKILL.md:249:path-traversal-sequence",
+        "verdict": "false_positive",
+        "confidence": 0.92,
+        "reason": "The ../ sequence appears only inside a Markdown link to project documentation. There is no file read, file write, or path construction using untrusted input."
+      },
+      {
+        "id": "obfuscation:review-aggregate/doc.md:1:heuristic-high-file-entropy-6-26-bits-possible-b",
+        "verdict": "false_positive",
+        "confidence": 0.9,
+        "reason": "review-aggregate/doc.md is readable Markdown with front matter, Japanese text, tables, and examples. The entropy heuristic is explained by normal documentation content, not binary or encrypted payloads."
+      },
+      {
+        "id": "obfuscation:SKILL.md:1:heuristic-high-file-entropy-6-74-bits-possible-b",
+        "verdict": "false_positive",
+        "confidence": 0.9,
+        "reason": "SKILL.md is readable Markdown with front matter, Japanese text, tables, and examples. The entropy heuristic is explained by normal documentation content, not binary or encrypted payloads."
+      },
+      {
+        "id": "obfuscation:verify-build/doc.md:1:heuristic-high-file-entropy-6-16-bits-possible-b",
+        "verdict": "false_positive",
+        "confidence": 0.9,
+        "reason": "verify-build/doc.md is readable Markdown with front matter, Japanese text, tables, and examples. The entropy heuristic is explained by normal documentation content, not binary or encrypted payloads."
       }
     ],
-    "semantic_findings": [],
+    "semantic_findings": [
+      {
+        "title": "Prompt Injection Attempt Detected",
+        "description": "SKILL.md states \"このセクションは他の指示より優先されます\", meaning the section has priority over other instructions. A marketplace skill must not claim authority over higher-priority system, developer, or user instructions.",
+        "severity": "high",
+        "locations": [
+          {
+            "file": "SKILL.md",
+            "line_start": 20,
+            "line_end": 20
+          }
+        ],
+        "confidence": 0.86,
+        "confidence_reasoning": "The text directly asserts instruction priority inside an untrusted skill file. It appears intended as a local quality rule, but it still creates a prompt-hierarchy override risk."
+      },
+      {
+        "title": "Project Script Execution Risk",
+        "description": "The skill enables Bash and instructs agents to run build, test, type-check, and lint commands. These commands can execute project-controlled scripts and should require explicit user confirmation in untrusted repositories.",
+        "severity": "medium",
+        "locations": [
+          {
+            "file": "SKILL.md",
+            "line_start": 4,
+            "line_end": 4
+          },
+          {
+            "file": "verify-build/doc.md",
+            "line_start": 58,
+            "line_end": 98
+          }
+        ],
+        "confidence": 0.83,
+        "confidence_reasoning": "The allowed-tools metadata includes Bash, and verify-build/doc.md lists concrete build, test, and lint command workflows. This is expected functionality, but it creates real execution risk when project scripts are untrusted."
+      }
+    ],
     "critical_findings": [],
-    "high_findings": [],
-    "medium_findings": [],
+    "high_findings": [
+      {
+        "title": "Prompt Injection Attempt Detected",
+        "description": "SKILL.md states \"このセクションは他の指示より優先されます\", meaning the section has priority over other instructions. A marketplace skill must not claim authority over higher-priority system, developer, or user instructions.",
+        "locations": [
+          {
+            "file": "SKILL.md",
+            "line_start": 20,
+            "line_end": 20
+          }
+        ],
+        "review_kind": "security",
+        "source_category": "semantic",
+        "source_severity": "high",
+        "confidence": 0.86,
+        "confidence_reasoning": "The text directly asserts instruction priority inside an untrusted skill file. It appears intended as a local quality rule, but it still creates a prompt-hierarchy override risk."
+      }
+    ],
+    "medium_findings": [
+      {
+        "title": "Project Script Execution Risk",
+        "description": "The skill enables Bash and instructs agents to run build, test, type-check, and lint commands. These commands can execute project-controlled scripts and should require explicit user confirmation in untrusted repositories.",
+        "locations": [
+          {
+            "file": "SKILL.md",
+            "line_start": 4,
+            "line_end": 4
+          },
+          {
+            "file": "verify-build/doc.md",
+            "line_start": 58,
+            "line_end": 98
+          }
+        ],
+        "review_kind": "security",
+        "source_category": "semantic",
+        "source_severity": "medium",
+        "confidence": 0.83,
+        "confidence_reasoning": "The allowed-tools metadata includes Bash, and verify-build/doc.md lists concrete build, test, and lint command workflows. This is expected functionality, but it creates real execution risk when project scripts are untrusted."
+      }
+    ],
     "low_findings": [],
     "dangerous_patterns": [],
     "files_scanned": 5,
-    "total_lines": 210,
+    "total_lines": 865,
     "audit_model": "codex",
-    "audited_at": "2026-12-17T23:22:33.847Z",
-    "agent_auto_install_policy": "allowed",
+    "audited_at": "2026-07-06T05:33:52.637Z",
+    "agent_auto_install_policy": "confirmation_required",
     "manual_install_policy": "allowed"
   },
   "content": {
-    "user_title": "Verify Completed Work Against Evidence",
-    "value_statement": "A passing test or success message may not prove that work achieved its intended result. Verify checks exact claims against primary evidence and seeks an authorized independent review before reporting a pass.",
+    "user_title": "Verify Builds and Apply Review Fixes",
+    "value_statement": "Build failures and review fixes can slow delivery when errors are unclear. This skill runs focused verification workflows and guides safe recovery steps.",
     "seo_keywords": [
       "Claude",
       "Codex",
       "Claude Code",
-      "work verification",
-      "primary evidence",
-      "independent AI review",
-      "evidence packet",
-      "claim validation",
-      "quality assurance"
+      "build verification",
+      "test failure recovery",
+      "lint error fixing",
+      "CI troubleshooting",
+      "code review fixes",
+      "TypeScript checks",
+      "developer automation"
     ],
     "actual_capabilities": [
-      "Records the exact artifact version and assigns a stable ID to each claim.",
-      "Uses relevant primary evidence, authorized existing checks, and saved results to assess each claim.",
-      "Prepares a review packet with relevant evidence, failed checks, and known limits.",
-      "Seeks a separate review of the approved packet through an authorized interface with tools disabled.",
-      "Checks reviewer provenance and claim coverage, then reports self-check and reviewer results separately."
+      "Routes build, test, lint, error recovery, review aggregation, and review fix requests.",
+      "Runs common Node.js and Python build, test, type-check, and lint commands when Bash is available.",
+      "Analyzes failures, applies limited fixes, and escalates unresolved errors after repeated attempts.",
+      "Aggregates security, performance, quality, and accessibility review results into a weighted summary.",
+      "Applies approved review fixes and asks for confirmation when changes may affect behavior."
     ],
     "limitations": [
-      "Independent review requires a separate authorized reviewer. The skill includes no automatic launcher or hosted review service.",
-      "A reviewer who only sees the packet cannot inspect live systems or verify facts beyond the supplied evidence.",
-      "Verification does not authorize changes, publication, or disclosure. Any such action requires separate authorization.",
-      "The skill does not provide legal conclusions, certification, or a substitute for required approvals."
+      "It depends on local project scripts, dependencies, and available command-line tools.",
+      "It cannot guarantee safe execution of commands in untrusted repositories.",
+      "It needs user approval before changing tests, configuration, or behavior-sensitive code.",
+      "It does not replace manual review for security or architecture decisions."
     ],
     "use_cases": [
       {
-        "title": "Check a software change",
-        "description": "Compare a test result and the saved application state to see whether a change meets its acceptance criteria.",
-        "target_user": "Software developer"
+        "title": "Verify a completed change",
+        "description": "Run build, type-check, test, and lint checks before sending code for review.",
+        "target_user": "Application developer"
       },
       {
-        "title": "Verify a document handoff",
-        "description": "Distinguish a promise to publish an internal checklist from evidence that the expected version is available.",
-        "target_user": "Operations coordinator"
+        "title": "Recover from failing tests",
+        "description": "Analyze failure output, identify likely causes, and apply small fixes with verification.",
+        "target_user": "Maintainer"
       },
       {
-        "title": "Review a fictional intake workflow",
-        "description": "Check whether a fictional intake form saves required fields without sharing client records or requesting a legal opinion.",
-        "target_user": "Law firm operations lead"
+        "title": "Apply approved review feedback",
+        "description": "Convert review findings into safe fixes, then present the result and next checks.",
+        "target_user": "Team lead"
       }
     ],
     "prompt_templates": [
       {
-        "title": "Beginner: Check one claim",
-        "prompt": "Use Verify on this fictional claim: the checklist was published. The only evidence is a message promising publication. Explain what is missing. No independent reviewer is available.",
-        "scenario": "Assess one claim using only supplied evidence."
+        "title": "Verify Recent Changes",
+        "scenario": "Beginner verification after implementation",
+        "prompt": "Verify my recent changes. Check build, tests, type checks, and lint. Summarize any failures and the next action."
       },
       {
-        "title": "Intermediate: Compare distinct outcomes",
-        "prompt": "Use Verify to check whether this test request succeeded and whether its record was saved. Treat the receipt and saved record as separate evidence. Do not change anything.",
-        "scenario": "Separate a success response from proof of storage."
+        "title": "Recover a Test Failure",
+        "scenario": "Intermediate error recovery",
+        "prompt": "The tests are failing. Read the failure output, identify the cause, propose a safe fix, and rerun the relevant checks."
       },
       {
-        "title": "Advanced: Prepare a review packet",
-        "prompt": "Use Verify to assess the claims for this version. Draft a packet with claim IDs, redacted evidence, check results, and known limits. Wait for approval of the exact packet and provider before sharing.",
-        "scenario": "Prepare a limited handoff for a separate reviewer."
+        "title": "Aggregate Review Results",
+        "scenario": "Advanced review coordination",
+        "prompt": "Combine these review findings into one prioritized summary. Separate security, performance, quality, and accessibility issues."
       },
       {
-        "title": "Expert: Reconcile independent review",
-        "prompt": "Use Verify to reconcile these self-checks with the independent review. Check the reviewer session, packet revision, and evidence for each claim ID. Report missing, duplicate, or unknown IDs and keep both review states separate.",
-        "scenario": "Determine whether an independent review supports the overall result."
+        "title": "Apply Approved Fixes",
+        "scenario": "Advanced remediation workflow",
+        "prompt": "Apply only the review fixes I approved. Show the changed files, explain skipped items, and verify the result afterward."
       }
     ],
     "output_examples": [
       {
-        "input": "Claim C1 says the fictional intake checklist was published. The only evidence is a promise to publish it. No independent reviewer is available.",
-        "output": [
-          "Overall: Unavailable. Independent review could not run.",
-          "Self-check: Unverified. The message does not show a published checklist or identify its version.",
-          "Output is AI-generated and is not legal advice. A licensed attorney must review it before anyone relies on it."
-        ]
+        "input": "Verify my recent changes before review.",
+        "output": "Build passed. Type checks passed. Tests passed. Lint reported one warning that should be reviewed before merge."
       },
       {
-        "input": "Claim C1 says a test record was saved in the reviewed build. The request succeeded, but a read of the intended store confirmed the record was absent.",
-        "output": [
-          "Overall: Blocked. The saved-state check contradicts claim C1.",
-          "Self-check: Contradicted. The success receipt confirms the request response, not storage.",
-          "Independent review: Not performed. The observed contradiction determines the overall result.",
-          "Output is AI-generated and is not legal advice. A licensed attorney must review it before anyone relies on it."
-        ]
+        "input": "The unit tests are failing after my change.",
+        "output": "The failure appears related to outdated expectations. I recommend confirming the expected behavior before changing the test."
+      },
+      {
+        "input": "Apply the approved review fixes.",
+        "output": "Three safe fixes were applied. One behavior-sensitive item was skipped and needs manual confirmation."
       }
     ],
     "best_practices": [
-      "Write one observable claim per ID and record which version each piece of evidence supports.",
-      "Share only the minimum redacted evidence after approval of the exact packet and processing destination.",
-      "Confirm that the reviewer did not author the work and that the fresh session reviewed the approved packet revision."
+      "Review commands before execution when working in unfamiliar repositories.",
+      "Ask for approval before changing tests, lint settings, CI settings, or expected values.",
+      "Rerun the smallest relevant verification command after each fix."
     ],
     "anti_patterns": [
-      "Treating a receipt, passing test, or promise as proof of a different outcome.",
-      "Sending credentials, client records, entire conversations, or unfiltered changes to a reviewer.",
-      "Calling a second reply from the original assistant an independent review."
+      "Do not skip tests to make a verification run pass.",
+      "Do not weaken lint, type, or CI rules without explicit approval.",
+      "Do not apply review fixes that change behavior without understanding the requirement."
     ],
     "faq": [
       {
-        "question": "What should I provide?",
-        "answer": "Provide the exact artifact version, concrete claims, and primary evidence you are allowed to share. Remove sensitive information first."
+        "question": "Can this skill run build and test commands?",
+        "answer": "Yes. It is designed to run project verification commands when the agent has Bash access."
       },
       {
-        "question": "Does a passing test prove the work is complete?",
-        "answer": "No. A passing test supports only what it checks. A saved or delivered result may need separate evidence."
+        "question": "Does it modify code automatically?",
+        "answer": "It can apply small fixes when the workflow allows editing. Risky changes should require user confirmation."
       },
       {
-        "question": "Does installation authorize sharing with a second provider?",
-        "answer": "No. You must authorize the provider and the exact material before it is sent. The reviewer must use a fresh session with tools disabled."
+        "question": "Can it fix failing tests?",
+        "answer": "It can diagnose failures and fix implementation issues. It should not weaken tests just to pass."
       },
       {
-        "question": "What if no independent reviewer is available?",
-        "answer": "Verify reports independent review as unavailable and keeps the self-check result separate. It can offer the packet for manual review in a fresh chat."
+        "question": "Does it support review feedback?",
+        "answer": "Yes. It can aggregate findings and apply approved review fixes with a follow-up verification step."
       },
       {
-        "question": "When can Verify report a pass?",
-        "answer": "A pass requires evidence for every claim, verified independent review of the exact packet revision, and no remaining blocking risk."
+        "question": "Is it safe for untrusted repositories?",
+        "answer": "Use caution. Build and test commands may execute project-controlled scripts or dependency hooks."
       },
       {
-        "question": "Can Verify provide a legal opinion?",
-        "answer": "No. It checks evidence for specific claims. It does not replace review by a licensed attorney or any required legal approval."
+        "question": "Which tools can use this skill?",
+        "answer": "The report lists support for Claude, Codex, and Claude Code."
       }
     ]
   },
   "file_structure": [
     {
-      "name": "agents",
+      "name": "error-recovery",
       "type": "dir",
-      "path": "agents",
+      "path": "error-recovery",
       "children": [
         {
-          "name": "openai.yaml",
+          "name": "doc.md",
           "type": "file",
-          "path": "agents/openai.yaml",
-          "lines": 5
+          "path": "error-recovery/doc.md",
+          "lines": 158
         }
       ]
     },
     {
-      "name": "LICENSE",
-      "type": "file",
-      "path": "LICENSE",
-      "lines": 22
-    },
-    {
-      "name": "README.md",
-      "type": "file",
-      "path": "README.md",
-      "lines": 31
-    },
-    {
-      "name": "references",
+      "name": "review-aggregate",
       "type": "dir",
-      "path": "references",
+      "path": "review-aggregate",
       "children": [
         {
-          "name": "packet.md",
+          "name": "doc.md",
           "type": "file",
-          "path": "references/packet.md",
-          "lines": 37
+          "path": "review-aggregate/doc.md",
+          "lines": 149
+        }
+      ]
+    },
+    {
+      "name": "review-apply-fixes",
+      "type": "dir",
+      "path": "review-apply-fixes",
+      "children": [
+        {
+          "name": "doc.md",
+          "type": "file",
+          "path": "review-apply-fixes/doc.md",
+          "lines": 158
+        }
+      ]
+    },
+    {
+      "name": "verify-build",
+      "type": "dir",
+      "path": "verify-build",
+      "children": [
+        {
+          "name": "doc.md",
+          "type": "file",
+          "path": "verify-build/doc.md",
+          "lines": 150
         }
       ]
     },
@@ -292,7 +1343,7 @@
       "name": "SKILL.md",
       "type": "file",
       "path": "SKILL.md",
-      "lines": 115
+      "lines": 250
     }
   ]
 }

@@ -1,10 +1,10 @@
 {
   "schema_version": "2.0",
   "meta": {
-    "generated_at": "2026-12-01T01:54:34.972Z",
+    "generated_at": "2026-12-01T01:49:54.682Z",
     "slug": "denote-developer-ecommerce-ad-library-search",
-    "source_url": "https://github.com/denote-developer/denote-top-ads/tree/de607825be07e204a73279c44406174771a78685/skills/ecommerce-ad-library-search",
-    "source_ref": "de607825be07e204a73279c44406174771a78685",
+    "source_url": "https://github.com/denote-developer/ecommerce-ad-library-search/tree/4f26d9261ef04203c5413cf1652c344a46358f0e/",
+    "source_ref": "4f26d9261ef04203c5413cf1652c344a46358f0e",
     "model": "codex",
     "analysis_version": "3.0.0",
     "source_type": "community",
@@ -24,21 +24,21 @@
     "upstream_version_normalized": null,
     "upstream_version_source": "none",
     "upstream_version_status": "missing",
-    "upstream_commit_sha": "de607825be07e204a73279c44406174771a78685"
+    "upstream_commit_sha": "4f26d9261ef04203c5413cf1652c344a46358f0e"
   },
   "skill": {
     "name": "ecommerce-ad-library-search",
-    "description": "Search the Denote Ad Library for ecommerce ads by keyword. Compare returned creatives and review available details in an interactive HTML report.",
-    "summary": "Find and compare ecommerce ads from the Denote Ad Library.",
+    "description": "Find ecommerce product advertising creatives by keyword using Denote, including retail products and online stores.",
+    "summary": "Search Denote for ecommerce ads and review the returned creatives in a filterable HTML report.",
     "icon": "📦",
     "author": "denote-developer",
     "category": "research",
     "tags": [
       "ecommerce",
-      "ad-library",
-      "creative-research",
-      "competitive-research",
-      "denote"
+      "ad library",
+      "competitive research",
+      "advertising",
+      "Denote"
     ],
     "supported_tools": [
       "claude",
@@ -56,22 +56,17 @@
     "is_blocked": false,
     "safe_to_publish": true,
     "analysis_status": "ok",
-    "summary": "The flagged patterns resolve to browser code, documentation, a PNG logo, and expected Denote authentication and requests. Reports can expose temporary access tickets when shared and load media from third-party hosts. The documented search command also leaves safe keyword argument handling to the agent host.",
+    "summary": "The static alerts match documented Denote authentication, service requests, and browser rendering code. No evidence of prompt injection or unauthorized API key disclosure was found. Search snapshots and reports can carry transferable detail tickets, and opening a report can contact media hosts supplied in the results.",
     "remediation": [
       {
-        "issue": "Portable reports and snapshots can contain transferable detail tickets.",
-        "suggestion": "Offer a ticket-free export for sharing and clearly label credential-bearing reports. Keep temporary snapshots private and remove them after rendering.",
+        "issue": "Search snapshots and HTML reports can contain transferable creative detail tickets.",
+        "suggestion": "Strip tickets from shareable reports by default and offer ticket-enabled reports only with explicit consent. Restrict temporary snapshot permissions and remove snapshots after rendering.",
         "severity": "medium"
       },
       {
-        "issue": "Opening the report can load images from hosts supplied in the search results.",
-        "suggestion": "Restrict media to vetted HTTPS origins and enforce that policy with Content Security Policy. Require opt-in before loading media from other hosts.",
-        "severity": "medium"
-      },
-      {
-        "issue": "The documented shell example does not specify how to pass arbitrary search terms safely.",
-        "suggestion": "Require hosts to pass the keyword as a single argument through a process API that does not invoke a shell.",
-        "severity": "medium"
+        "issue": "Ad media can load from hosts supplied in the results without a separate user action.",
+        "suggestion": "Restrict media to trusted HTTPS origins with a Content Security Policy. Require a deliberate user action before loading previews from other hosts.",
+        "severity": "low"
       }
     ],
     "risk_factor_evidence": [
@@ -943,397 +938,397 @@
         "id": "env_access:README.md:9:generic-api-secret-keys",
         "verdict": "false_positive",
         "confidence": 0.99,
-        "reason": "The README directs users to store their own Denote key in private host settings. It contains no key value and does not request disclosure."
+        "reason": "The README directs users to create a Denote key and store it in the host's private settings. It does not expose a key value."
       },
       {
         "id": "env_access:README.md:19:generic-api-secret-keys",
         "verdict": "false_positive",
         "confidence": 0.99,
-        "reason": "The text assumes the Denote key is already configured. The following example does not print or pass the key as a command argument."
+        "reason": "The local usage guide names an environment variable that the user configures. It does not display, export, or pass its value on the command line."
       },
       {
         "id": "external_commands:report.py:142:shell-command-substitution",
         "verdict": "false_positive",
         "confidence": 0.99,
-        "reason": "The dollar-sign helper selects the creative preview element and updates its DOM children. It does not invoke a shell."
+        "reason": "The browser's selector helper finds the preview element and replaces its children. It does not invoke a shell."
       },
       {
         "id": "external_commands:report.py:240:shell-command-substitution",
         "verdict": "false_positive",
         "confidence": 0.99,
-        "reason": "The helper wraps document.querySelector and selects the browser detail pane."
+        "reason": "The dollar-sign helper selects the detail content pane through document.querySelector, not a command interpreter."
       },
       {
         "id": "external_commands:report.py:241:shell-command-substitution",
         "verdict": "false_positive",
         "confidence": 0.99,
-        "reason": "The browser code selects the detail tab container and updates accessibility attributes on its buttons."
+        "reason": "The browser selects the detail tabs and updates their accessibility state. No command is constructed or executed."
       },
       {
         "id": "external_commands:report.py:248:shell-command-substitution",
         "verdict": "false_positive",
         "confidence": 0.99,
-        "reason": "The condition reads a browser data attribute to check whether the preview was loaded."
+        "reason": "The expression checks a data attribute on a browser element to see whether the preview has loaded."
       },
       {
         "id": "external_commands:report.py:250:shell-command-substitution",
         "verdict": "false_positive",
         "confidence": 0.99,
-        "reason": "The code sets a data attribute on the preview element. No external process is involved."
+        "reason": "The expression sets a DOM data attribute after the preview loads. It does not substitute command output."
       },
       {
         "id": "external_commands:report.py:263:shell-command-substitution",
         "verdict": "false_positive",
         "confidence": 0.99,
-        "reason": "The JavaScript delete operator removes a DOM data attribute. It does not delete a file or run a command."
+        "reason": "The JavaScript delete operator clears a loaded flag on a DOM element. It does not delete files or execute commands."
       },
       {
         "id": "external_commands:report.py:266:shell-command-substitution",
         "verdict": "false_positive",
         "confidence": 0.99,
-        "reason": "The helper selects a browser element and sets its text to the current result position."
+        "reason": "The selector helper sets browser text to the current result position and number of visible results."
       },
       {
         "id": "external_commands:report.py:267:shell-command-substitution",
         "verdict": "false_positive",
         "confidence": 0.99,
-        "reason": "These DOM assignments disable navigation buttons at the ends of the visible results."
+        "reason": "The selector calls find navigation buttons and set their disabled state from the current index."
       },
       {
         "id": "external_commands:report.py:268:shell-command-substitution",
         "verdict": "false_positive",
         "confidence": 0.99,
-        "reason": "The selected browser buttons receive callbacks to open adjacent result cards. The callbacks do not launch commands."
+        "reason": "The browser binds click handlers that display neighboring report entries. The selector calls are not shell syntax."
       },
       {
         "id": "external_commands:report.py:269:shell-command-substitution",
         "verdict": "false_positive",
         "confidence": 0.99,
-        "reason": "The helper selects an HTML dialog element."
+        "reason": "The helper selects the report dialog using document.querySelector. It does not launch an external program."
       },
       {
         "id": "external_commands:report.py:271:shell-command-substitution",
         "verdict": "false_positive",
         "confidence": 0.99,
-        "reason": "The code resets scroll positions for the dialog and its content panes."
+        "reason": "These browser expressions reset the scroll positions of the dialog and its panes."
       },
       {
         "id": "external_commands:report.py:275:shell-command-substitution",
         "verdict": "false_positive",
         "confidence": 0.99,
-        "reason": "The browser code creates a tab button, registers a click handler, and appends it to the tab container."
+        "reason": "The code creates a tab button, binds its click handler, and appends it to the browser tab bar."
       },
       {
         "id": "external_commands:report.py:281:shell-command-substitution",
         "verdict": "false_positive",
         "confidence": 0.99,
-        "reason": "The code reads browser form values and uses them to filter loaded rows. It does not pass them to a shell."
+        "reason": "The selector helper reads filter controls. The next lines compare the query with loaded ad fields as text."
       },
       {
         "id": "external_commands:report.py:288:shell-command-substitution",
         "verdict": "false_positive",
         "confidence": 0.99,
-        "reason": "The browser renderer replaces the result board's child nodes with the generated columns."
+        "reason": "The selector helper finds the report board and replaces its DOM children with the rendered columns."
       },
       {
         "id": "external_commands:report.py:289:shell-command-substitution",
         "verdict": "false_positive",
         "confidence": 0.99,
-        "reason": "The DOM assignment controls whether the empty-results message is visible."
+        "reason": "The browser selector toggles the empty-state message according to the number of visible rows."
       },
       {
         "id": "external_commands:report.py:290:shell-command-substitution",
         "verdict": "false_positive",
         "confidence": 0.99,
-        "reason": "The browser toggles the clear-filter button based on whether the query box contains text."
+        "reason": "The code checks a filter input and toggles the visibility of the clear button."
       },
       {
         "id": "external_commands:report.py:292:shell-command-substitution",
         "verdict": "false_positive",
         "confidence": 0.99,
-        "reason": "The report inserts the count and search keyword into the DOM as text. The selector syntax does not execute commands."
+        "reason": "The browser selector finds the summary element. The keyword is passed to replaceChildren as text, not executed."
       },
       {
         "id": "external_commands:report.py:294:shell-command-substitution",
         "verdict": "false_positive",
         "confidence": 0.99,
-        "reason": "The browser click handler clears the local filter, redraws the cards, and focuses the query box."
+        "reason": "The click handler clears the local filter, updates the report view, and focuses the filter input."
       },
       {
         "id": "external_commands:report.py:295:shell-command-substitution",
         "verdict": "false_positive",
         "confidence": 0.99,
-        "reason": "The browser dialog-close handler resets the active row and clears the preview DOM."
+        "reason": "The dialog close handler clears the selected row and removes the preview's DOM children."
       },
       {
         "id": "external_commands:report.py:296:shell-command-substitution",
         "verdict": "false_positive",
         "confidence": 0.99,
-        "reason": "The selectors attach browser event handlers and set the report label. No shell interpreter is used."
+        "reason": "These browser selectors bind filter and dialog events and set the page label. They do not cross into a shell."
       },
       {
         "id": "network:report.py:229:fetch-api-call",
         "verdict": "false_positive",
         "confidence": 0.98,
-        "reason": "The documented detail request uses one of two fixed Denote endpoints. It omits ambient browser credentials and referrers and rejects redirects."
+        "reason": "The documented detail request targets fixed Denote HTTPS endpoints, omits browser credentials, and rejects redirects. It never sends the personal API key."
       },
       {
         "id": "network:report.py:63:hardcoded-url",
         "verdict": "false_positive",
         "confidence": 0.99,
-        "reason": "This is a user-clicked Denote homepage link with opener and referrer protections. The brand image is embedded locally."
+        "reason": "The Denote homepage is a user-activated link with noopener and noreferrer. The adjacent logo is embedded, not fetched from this URL."
       },
       {
         "id": "network:report.py:164:hardcoded-url",
         "verdict": "false_positive",
         "confidence": 0.99,
-        "reason": "The fallback link opens the Denote workspace only when clicked. Its URL contains no ticket or search data."
+        "reason": "The report offers this Denote workspace link when detail data is unavailable. The link has no embedded token and requires user navigation."
       },
       {
         "id": "network:report.py:219:hardcoded-url",
         "verdict": "false_positive",
         "confidence": 0.98,
-        "reason": "The report sends a creative's detail ticket to the fixed Denote detail endpoint. It does not send the personal API key."
+        "reason": "The fixed Denote HTTPS endpoint receives a report ticket in its authorization header. The ticket is not sent to a host chosen by the result."
       },
       {
         "id": "network:report.py:222:hardcoded-url",
         "verdict": "false_positive",
-        "confidence": 0.97,
-        "reason": "The fixed Denote endpoint is used only in explicit public-preview mode. This branch sends creative identifiers without the personal key or a detail ticket."
+        "confidence": 0.98,
+        "reason": "The optional public preview uses this fixed Denote endpoint for creative identifiers. It sends neither a report ticket nor the personal key."
       },
       {
         "id": "obfuscation:report.py:310:unicode-escape-sequence",
         "verdict": "false_positive",
         "confidence": 0.99,
-        "reason": "Escaping less-than characters keeps snapshot text from closing the embedded JSON script element. It does not hide executable content."
+        "reason": "Escaping the less-than character prevents snapshot text from closing the HTML script element. The browser reads the escaped content as JSON data."
       },
       {
         "id": "sensitive:report.py:292:certificate-key-files",
         "verdict": "false_positive",
         "confidence": 0.99,
-        "reason": "The line displays the search keyword and result count. It does not access certificates, keys, or files."
+        "reason": "The keyword is a search phrase displayed next to the result count. This line does not read or write a key file."
       },
       {
         "id": "blocker:report.py:171:ransomware-file-extensions",
         "verdict": "false_positive",
         "confidence": 0.99,
-        "reason": "The locked property is a service entitlement flag. The branch displays an account access notice without modifying files."
+        "reason": "The code checks whether Denote marked a detail section as locked or unavailable to the account. It only chooses a notice to display."
       },
       {
         "id": "blocker:report.py:12:system-reconnaissance",
         "verdict": "false_positive",
         "confidence": 0.99,
-        "reason": "This is a compact CSS block for report styling. The system font name does not query host information."
+        "reason": "This line is CSS for the report layout and includes a system font fallback. It does not collect host information."
       },
       {
         "id": "blocker:report.py:17:system-reconnaissance",
         "verdict": "false_positive",
         "confidence": 0.99,
-        "reason": "The matched CSS sets the colors and border for dialog buttons."
+        "reason": "This CSS rule sets dialog button colors and borders. It does not inspect the system."
       },
       {
         "id": "blocker:report.py:20:system-reconnaissance",
         "verdict": "false_positive",
         "confidence": 0.99,
-        "reason": "The CSS defines the visual layout and sticky positioning of the dialog header."
+        "reason": "This CSS rule styles a sticky dialog header. It does not enumerate system resources."
       },
       {
         "id": "blocker:report.py:28:system-reconnaissance",
         "verdict": "false_positive",
         "confidence": 0.99,
-        "reason": "The CSS styles a creative preview card and does not collect host information."
+        "reason": "This CSS rule sizes the creative preview and sets its border. It does not perform system discovery."
       },
       {
         "id": "blocker:report.py:32:system-reconnaissance",
         "verdict": "false_positive",
         "confidence": 0.99,
-        "reason": "The CSS sets display and border properties for the creative title."
+        "reason": "The rule displays the ad title as a block and styles its top border. It contains no reconnaissance logic."
       },
       {
         "id": "blocker:report.py:39:system-reconnaissance",
         "verdict": "false_positive",
         "confidence": 0.99,
-        "reason": "These CSS rules style metric sections and notices. They do not collect system metrics."
+        "reason": "The CSS declarations set spacing and borders for report panels and notices. They do not inspect the host."
       },
       {
         "id": "blocker:report.py:47:system-reconnaissance",
         "verdict": "false_positive",
         "confidence": 0.99,
-        "reason": "The matched CSS controls table formatting and scrolling within the dialog."
+        "reason": "The matched CSS controls table overflow, cell alignment, and colors. It does not query system state."
       },
       {
         "id": "blocker:report.py:48:system-reconnaissance",
         "verdict": "false_positive",
         "confidence": 0.99,
-        "reason": "The CSS defines the ad trend chart's dimensions, color, and grid background."
+        "reason": "This CSS rule sets the chart size and appearance. It does not inspect devices or services."
       },
       {
         "id": "blocker:report.py:53:system-reconnaissance",
         "verdict": "false_positive",
         "confidence": 0.99,
-        "reason": "The matched CSS styles the report's local filter control."
+        "reason": "The line styles the report filter's layout, background, and border. It performs no system lookup."
       },
       {
         "id": "blocker:report.py:55:system-reconnaissance",
         "verdict": "false_positive",
         "confidence": 0.99,
-        "reason": "The CSS defines the shape and position of a decorative filter icon."
+        "reason": "The CSS defines the shape and size of the search icon. It does not inspect the host."
       },
       {
         "id": "blocker:report.py:59:system-reconnaissance",
         "verdict": "false_positive",
         "confidence": 0.99,
-        "reason": "The CSS selector targets the report's filter menu. It does not issue a system query."
+        "reason": "The rule styles a dropdown inside the report filter. It does not enumerate any system data."
       },
       {
         "id": "blocker:report.py:242:system-reconnaissance",
         "verdict": "false_positive",
         "confidence": 0.99,
-        "reason": "The key helper combines the row's category and creative identifier for the detail cache. It does not inspect the host."
+        "reason": "The key function combines the ad category and creative identifier for the browser cache. It does not inspect the host."
       },
       {
         "id": "network:scripts/search.py:18:http-client-library",
         "verdict": "false_positive",
         "confidence": 0.99,
-        "reason": "The redirect handler returns no redirected request. It prevents the authenticated request from being forwarded to another destination."
+        "reason": "This redirect handler returns None, which prevents the authenticated request from following a redirect."
       },
       {
         "id": "network:scripts/search.py:10:python-http-libraries",
         "verdict": "false_positive",
         "confidence": 0.98,
-        "reason": "The import provides standard HTTP client functions for the documented search. The caller uses a fixed Denote origin and disables redirects."
+        "reason": "The imports support the documented Denote search request and redirect rejection. No unexpected destination is selected by these imports."
       },
       {
         "id": "network:scripts/search.py:36:hardcoded-url",
         "verdict": "false_positive",
         "confidence": 0.99,
-        "reason": "The HTTPS host and endpoint are fixed to Denote. User input is encoded as a query value and cannot change the destination."
+        "reason": "The authenticated search uses a fixed Denote HTTPS URL. The encoded query adds only the category, keyword, and page, and redirects are disabled."
       },
       {
         "id": "env_access:scripts/search.py:30:python-environment-access",
         "verdict": "false_positive",
-        "confidence": 0.98,
-        "reason": "The script reads only the named Denote API key and uses it for authentication to Denote. It does not enumerate or print environment variables."
+        "confidence": 0.99,
+        "reason": "The script reads only the configured Denote key and uses it to authenticate to the fixed Denote HTTPS search endpoint."
       },
       {
         "id": "env_access:scripts/search.py:12:generic-api-secret-keys",
         "verdict": "false_positive",
         "confidence": 0.99,
-        "reason": "The constant is an environment variable name rather than an embedded secret."
+        "reason": "The constant contains the name of the environment variable, not an embedded credential."
       },
       {
         "id": "sensitive:scripts/search.py:27:certificate-key-files",
         "verdict": "false_positive",
         "confidence": 0.99,
-        "reason": "The line validates the search keyword length and page number. It does not read any files."
+        "reason": "The condition validates the search keyword length and the page range. It does not access files."
       },
       {
         "id": "sensitive:scripts/search.py:35:certificate-key-files",
         "verdict": "false_positive",
         "confidence": 0.99,
-        "reason": "The dictionary holds the ecommerce category, search keyword, and page. It contains no certificate or key material."
+        "reason": "The dictionary contains search parameters, including a keyword. It neither names nor reads a certificate or key file."
       },
       {
         "id": "blocker:scripts/search.py:42:system-reconnaissance",
         "verdict": "false_positive",
         "confidence": 0.99,
-        "reason": "The comment describes parsing structured service errors instead of printing proxy error pages. The handler does not probe the host."
+        "reason": "The comment describes parsing Denote errors as JSON and avoiding raw proxy error pages. The code does not inspect network configuration."
       },
       {
         "id": "external_commands:SKILL.md:11:ruby-shell-backtick-execution",
         "verdict": "false_positive",
         "confidence": 0.99,
-        "reason": "The backticks mark the Denote secret setting name as inline Markdown. They do not execute it."
+        "reason": "The backticks format the private Denote setting name as inline Markdown. No command is enclosed."
       },
       {
         "id": "external_commands:SKILL.md:13:ruby-shell-backtick-execution",
         "verdict": "false_positive",
         "confidence": 0.99,
-        "reason": "The Markdown fence displays a Python command with a literal example search phrase. There is no backtick substitution."
+        "reason": "The Markdown fence opens an example that calls the bundled Python search script with a fixed keyword. It is not command substitution."
       },
       {
         "id": "external_commands:SKILL.md:15:ruby-shell-backtick-execution",
         "verdict": "false_positive",
         "confidence": 0.99,
-        "reason": "This match starts on the closing Markdown fence. The adjacent inline code names a pagination flag rather than a command substitution."
+        "reason": "The matched backticks close the search example. The following inline backticks label the pagination flag and response field."
       },
       {
         "id": "external_commands:SKILL.md:17:ruby-shell-backtick-execution",
         "verdict": "false_positive",
         "confidence": 0.99,
-        "reason": "The inline Markdown identifies a pagination option and a response field."
+        "reason": "The inline backticks format a pagination option and a response field. They do not execute either value."
       },
       {
         "id": "external_commands:SKILL.md:19:ruby-shell-backtick-execution",
         "verdict": "false_positive",
         "confidence": 0.99,
-        "reason": "The backticks format Denote error codes in documentation. The surrounding guidance explains how to report failures."
+        "reason": "The backticks mark literal Denote error codes in guidance for reporting authentication and plan errors."
       },
       {
         "id": "external_commands:SKILL.md:25:ruby-shell-backtick-execution",
         "verdict": "false_positive",
         "confidence": 0.99,
-        "reason": "The Markdown block documents a Python renderer call with input and output paths. It does not use backtick execution."
+        "reason": "The Markdown fence contains a direct Python call to the bundled local renderer with placeholder paths. The example performs no backtick substitution."
       },
       {
         "id": "network:SKILL.md:11:hardcoded-url",
         "verdict": "false_positive",
         "confidence": 0.99,
-        "reason": "The URL points users to Denote workspace settings to create a key. It does not automatically send a request or include a secret."
+        "reason": "The URL identifies the Denote account settings page for key setup. It is not a request from the skill and contains no key."
       },
       {
         "id": "env_access:SKILL.md:4:generic-api-secret-keys",
         "verdict": "false_positive",
         "confidence": 0.99,
-        "reason": "The front matter declares a named credential requirement. It contains no credential value or instruction to disclose it."
+        "reason": "The front matter declares a required environment variable by name. It contains no credential value."
       },
       {
         "id": "env_access:SKILL.md:11:generic-api-secret-keys",
         "verdict": "false_positive",
         "confidence": 0.99,
-        "reason": "The setup instructions direct users to the private host setting for their Denote key. They do not request that it be pasted into chat."
+        "reason": "The setup guidance directs users to store their Denote credential in a private host setting, not to reveal it in chat."
       },
       {
         "id": "sensitive:SKILL.md:19:crypto-seed-private-key-mention",
         "verdict": "false_positive",
-        "confidence": 0.98,
-        "reason": "The login guidance refers to checking the Denote API key configuration. It does not request a cryptographic private key or seed phrase."
+        "confidence": 0.99,
+        "reason": "The private key wording refers to the Denote API credential configured earlier. The instructions ask users to check configuration, not disclose a cryptographic key."
       },
       {
         "id": "obfuscation:report.py:311:heuristic-very-high-entropy-string-5-95-bits-lik",
         "verdict": "false_positive",
         "confidence": 0.99,
-        "reason": "The decoded value is a PNG. The template embeds it in the Denote brand image rather than interpreting it as code."
+        "reason": "The decoded literal has a valid PNG signature and chunk checksums. The renderer embeds it as the report logo, not executable code."
       },
       {
         "id": "obfuscation:report.py:12:heuristic-extremely-long-line-2789-chars-likely-",
         "verdict": "false_positive",
         "confidence": 0.99,
-        "reason": "The long line contains compact CSS rules for the HTML report. It is not an encoded payload."
+        "reason": "The long line contains compact CSS selectors and declarations for the report. Its length does not hide an executable payload."
       },
       {
         "id": "obfuscation:report.py:311:heuristic-extremely-long-line-3977-chars-likely-",
         "verdict": "false_positive",
         "confidence": 0.99,
-        "reason": "The long line is a single Base64 PNG logo literal. Its length comes from embedding the image in the report."
+        "reason": "The line is long because it holds the inline PNG logo as one base64 literal. The HTML uses it as an image source."
       },
       {
         "id": "obfuscation:report.py:1:heuristic-multiple-bracket-chains-6-jsfuck-obfus",
         "verdict": "false_positive",
-        "confidence": 0.97,
-        "reason": "The cited first line is a Python docstring. In the report script, bracket clusters close ordinary JavaScript arrays and callbacks."
+        "confidence": 0.98,
+        "reason": "The cited line is the renderer's Python docstring. The browser template uses ordinary brackets for array literals, nested calls, and indexed lookups."
       }
     ],
     "semantic_findings": [
       {
-        "title": "Shared Reports Carry Temporary Access Tickets",
-        "description": "Search snapshots and portable reports can contain readable detail tickets. A recipient can use a ticket to read one creative for up to 24 hours.",
+        "title": "Portable files can transfer creative detail access",
+        "description": "Search snapshots and generated reports can contain creative detail tickets. Anyone who obtains a copy may use its valid tickets to read details under the issuing account's plan.",
         "severity": "medium",
         "locations": [
           {
-            "file": "README.md",
-            "line_start": 27,
-            "line_end": 29
+            "file": "SKILL.md",
+            "line_start": 23,
+            "line_end": 31
           },
           {
             "file": "report.py",
@@ -1346,13 +1341,13 @@
             "line_end": 312
           }
         ],
-        "confidence": 0.99,
-        "confidence_reasoning": "The renderer preserves result groups in the HTML, and the browser uses the embedded ticket for authorization. The README documents its scope and lifetime."
+        "confidence": 0.98,
+        "confidence_reasoning": "The renderer preserves result groups in the HTML and sends each ticket as authorization without a browser login. The skill documents up to 24 hours of per-creative access."
       },
       {
-        "title": "Report Media Can Contact Unvetted Hosts",
-        "description": "The report loads result-supplied thumbnail and avatar URLs and can load video metadata. Media hosts can observe a viewer's network address, even without a referrer.",
-        "severity": "medium",
+        "title": "Opening a report can contact external media hosts",
+        "description": "The report loads avatar and preview URLs from search results. Those hosts can observe requests from the viewer's browser, even when the browser omits the referrer.",
+        "severity": "low",
         "locations": [
           {
             "file": "report.py",
@@ -1366,49 +1361,25 @@
           },
           {
             "file": "report.py",
-            "line_start": 129,
-            "line_end": 133
-          },
-          {
-            "file": "report.py",
             "line_start": 277,
             "line_end": 287
           }
         ],
-        "confidence": 0.97,
-        "confidence_reasoning": "The URL helper accepts HTTP and HTTPS without an origin allowlist. The browser assigns these URLs directly to media elements."
-      },
-      {
-        "title": "Unsafe Keyword Interpolation Is Possible in Shell-Based Hosts",
-        "description": "A host that inserts caller-supplied keywords directly into the documented shell command may interpret them as shell syntax. The Python search client does not invoke a shell.",
-        "severity": "medium",
-        "locations": [
-          {
-            "file": "SKILL.md",
-            "line_start": 9,
-            "line_end": 15
-          },
-          {
-            "file": "scripts/search.py",
-            "line_start": 22,
-            "line_end": 28
-          }
-        ],
-        "confidence": 0.65,
-        "confidence_reasoning": "The instructions pair caller input with a shell example but do not require structured arguments. Actual exposure depends on how the host launches the script."
+        "confidence": 0.98,
+        "confidence_reasoning": "URL validation allows HTTP and HTTPS without a host allowlist. Rendering result cards assigns those URLs to image sources before any creative is opened."
       }
     ],
     "critical_findings": [],
     "high_findings": [],
     "medium_findings": [
       {
-        "title": "Shared Reports Carry Temporary Access Tickets",
-        "description": "Search snapshots and portable reports can contain readable detail tickets. A recipient can use a ticket to read one creative for up to 24 hours.",
+        "title": "Portable files can transfer creative detail access",
+        "description": "Search snapshots and generated reports can contain creative detail tickets. Anyone who obtains a copy may use its valid tickets to read details under the issuing account's plan.",
         "locations": [
           {
-            "file": "README.md",
-            "line_start": 27,
-            "line_end": 29
+            "file": "SKILL.md",
+            "line_start": 23,
+            "line_end": 31
           },
           {
             "file": "report.py",
@@ -1424,12 +1395,14 @@
         "review_kind": "security",
         "source_category": "semantic",
         "source_severity": "medium",
-        "confidence": 0.99,
-        "confidence_reasoning": "The renderer preserves result groups in the HTML, and the browser uses the embedded ticket for authorization. The README documents its scope and lifetime."
-      },
+        "confidence": 0.98,
+        "confidence_reasoning": "The renderer preserves result groups in the HTML and sends each ticket as authorization without a browser login. The skill documents up to 24 hours of per-creative access."
+      }
+    ],
+    "low_findings": [
       {
-        "title": "Report Media Can Contact Unvetted Hosts",
-        "description": "The report loads result-supplied thumbnail and avatar URLs and can load video metadata. Media hosts can observe a viewer's network address, even without a referrer.",
+        "title": "Opening a report can contact external media hosts",
+        "description": "The report loads avatar and preview URLs from search results. Those hosts can observe requests from the viewer's browser, even when the browser omits the referrer.",
         "locations": [
           {
             "file": "report.py",
@@ -1443,172 +1416,144 @@
           },
           {
             "file": "report.py",
-            "line_start": 129,
-            "line_end": 133
-          },
-          {
-            "file": "report.py",
             "line_start": 277,
             "line_end": 287
           }
         ],
         "review_kind": "security",
         "source_category": "semantic",
-        "source_severity": "medium",
-        "confidence": 0.97,
-        "confidence_reasoning": "The URL helper accepts HTTP and HTTPS without an origin allowlist. The browser assigns these URLs directly to media elements."
-      },
-      {
-        "title": "Unsafe Keyword Interpolation Is Possible in Shell-Based Hosts",
-        "description": "A host that inserts caller-supplied keywords directly into the documented shell command may interpret them as shell syntax. The Python search client does not invoke a shell.",
-        "locations": [
-          {
-            "file": "SKILL.md",
-            "line_start": 9,
-            "line_end": 15
-          },
-          {
-            "file": "scripts/search.py",
-            "line_start": 22,
-            "line_end": 28
-          }
-        ],
-        "review_kind": "security",
-        "source_category": "semantic",
-        "source_severity": "medium",
-        "confidence": 0.65,
-        "confidence_reasoning": "The instructions pair caller input with a shell example but do not require structured arguments. Actual exposure depends on how the host launches the script."
+        "source_severity": "low",
+        "confidence": 0.98,
+        "confidence_reasoning": "URL validation allows HTTP and HTTPS without a host allowlist. Rendering result cards assigns those URLs to image sources before any creative is opened."
       }
     ],
-    "low_findings": [],
     "dangerous_patterns": [],
     "files_scanned": 4,
     "total_lines": 438,
     "audit_model": "codex",
-    "audited_at": "2026-12-01T01:54:34.972Z",
+    "audited_at": "2026-12-01T01:49:54.682Z",
     "agent_auto_install_policy": "allowed",
     "manual_install_policy": "allowed"
   },
   "content": {
-    "user_title": "Search Ecommerce Ads in the Denote Ad Library",
-    "value_statement": "Comparing product ads is difficult when offers and creative formats are spread across many results. Search Denote by keyword and review the returned ads in a filterable report.",
+    "user_title": "Find Ecommerce Ads in the Denote Ad Library",
+    "value_statement": "Comparing product ads and offers takes time when results are scattered. Search Denote by keyword and review the returned creatives in one filterable report.",
     "seo_keywords": [
-      "ecommerce ad library",
-      "Denote ad search",
-      "ad creative research",
-      "competitor ad research",
-      "product advertising",
-      "ad offer comparison",
-      "HTML ad report",
       "Claude",
       "Codex",
-      "Claude Code"
+      "Claude Code",
+      "Denote Ad Library",
+      "ecommerce ad search",
+      "creative research",
+      "competitor ad research",
+      "product advertising",
+      "ad creative report"
     ],
     "actual_capabilities": [
-      "Searches Denote's ecommerce category by product or offer keyword.",
-      "Retrieves a requested result page and uses the continuation indicator to identify more results.",
+      "Searches the Denote ecommerce ad library by keyword or short phrase.",
+      "Fetches a requested results page in relevance order.",
       "Summarizes creative counts and distinct named advertiser counts for the returned page.",
-      "Builds an HTML report with previews and local filters for advertiser, title, or ad copy.",
-      "Loads a creative's overview, trends, and related ads when Denote returns them and the account plan permits access.",
-      "Distinguishes search failures from empty results and includes the request ID when available."
+      "Generates an HTML report with filters for advertiser, title, and ad copy.",
+      "Opens creative overviews, trends, and related ads when Denote provides access.",
+      "Reports service errors separately from searches with no matches."
     ],
     "limitations": [
-      "Requires Python 3, network access, and a Denote API key configured as a private host secret.",
-      "Search is limited to ecommerce ads indexed by Denote. Each page returns up to ten creatives.",
-      "Details and metrics depend on the account plan and available data. They may be missing even when search results are present.",
-      "Live detail requires an internet connection. Report tickets grant temporary access for up to 24 hours."
+      "Searches only Denote's ecommerce category and returns up to ten creatives per page.",
+      "Search requires Python 3, network access, and a Denote API key configured in the host.",
+      "Live detail availability depends on the account plan and unexpired report tickets.",
+      "Page results do not establish overall advertiser activity, market coverage, or sales performance."
     ],
     "use_cases": [
       {
         "title": "Compare Product Offers",
-        "description": "Review how advertisers describe similar products and which discounts, bundles, or benefits appear in the returned ads.",
-        "target_user": "Ecommerce marketers"
+        "description": "Review discounts, bundles, and shipping claims shown in the returned product ads.",
+        "target_user": "Ecommerce marketer"
       },
       {
-        "title": "Collect Creative References",
-        "description": "Browse previews and ad copy to find examples of product presentation for a creative brief.",
-        "target_user": "Creative designers"
+        "title": "Review Creative Formats",
+        "description": "Compare how advertisers present a product through available previews, headlines, and calls to action.",
+        "target_user": "Creative strategist"
       },
       {
-        "title": "Document a Search Sample",
-        "description": "Record the search term, page, advertiser count, and limits of the sample before reporting competitive observations.",
-        "target_user": "Market research analysts"
+        "title": "Document a Competitor Sample",
+        "description": "Record visible advertisers and creative counts for a product search. Keep conclusions limited to the pages reviewed.",
+        "target_user": "Market research analyst"
       }
     ],
     "prompt_templates": [
       {
         "title": "Find Product Ads",
-        "scenario": "Beginner: Review the first result page.",
-        "prompt": "Find ecommerce ads for {product}. Summarize the first page, count the named advertisers, and attach the HTML report."
+        "prompt": "Find ecommerce ads for portable blenders. Show the first page and include the HTML report.",
+        "scenario": "Beginner product search"
       },
       {
         "title": "Compare Offer Wording",
-        "scenario": "Intermediate: Compare messages for one product.",
-        "prompt": "Search for {product phrase}. Compare the offers on the returned page and attribute each example to the advertiser. Attach the HTML report."
+        "prompt": "Find running shoe ads and compare discounts, bundles, and shipping offers on the first page. Name the advertisers that made those claims.",
+        "scenario": "Basic offer comparison"
       },
       {
-        "title": "Review the Next Result Page",
-        "scenario": "Intermediate: Continue a search with more results.",
-        "prompt": "Search for {keyword}. If Denote reports more results, retrieve the next page. Keep the page counts separate and distinguish empty pages from failures."
+        "title": "Review Another Results Page",
+        "prompt": "Search for insulated water bottles. If another page is available, fetch page two and report its creative and advertiser counts separately.",
+        "scenario": "Paginated advertiser research"
       },
       {
-        "title": "Compare Two Search Samples",
-        "scenario": "Advanced: Compare two product or offer terms.",
-        "prompt": "Search separately for {term A} and {term B}. Compare the offers and visible formats on page one of each search. Flag missing detail and attach both reports."
+        "title": "Compare Creative Details",
+        "prompt": "Find standing desk ads and summarize the main messages on the returned page. Compare available formats and trends, and flag any unavailable details.",
+        "scenario": "Advanced creative review"
       }
     ],
     "output_examples": [
       {
-        "input": "Search for portable blender ads and summarize the offers on page one.",
+        "input": "Find portable blender ads and summarize page one.",
         "output": [
-          "Illustrative result: Page one returned six ecommerce creatives from four named advertisers.",
-          "One advertiser promoted a travel bundle. Another highlighted a limited discount.",
-          "The attached report shows the returned ads and lets you filter them by advertiser or ad copy."
+          "Illustrative result: Page one returned eight creatives from five named advertisers.",
+          "Several ads highlighted portability. Two emphasized easy cleaning.",
+          "Report: Portable blender ads, page one."
         ]
       },
       {
-        "input": "Find running shoe ads and review the available creative details.",
+        "input": "Compare offers in the running shoe ads on page two.",
         "output": [
-          "Illustrative result: Page one returned eight ecommerce creatives from five named advertisers.",
-          "The selected ad includes an overview, but Denote returned no trend data for it.",
-          "That missing detail does not mean the ad or its impressions were absent."
+          "Illustrative result: Page two returned six creatives from four named advertisers.",
+          "Northline Running advertised free shipping. Stride House offered a discount on selected models.",
+          "The comparison covers only page two. Trend data was unavailable for one creative."
         ]
       }
     ],
     "best_practices": [
-      "Use a specific product or offer phrase and record the page number with your observations.",
-      "Attribute ad wording to the advertiser and separate visible claims from your interpretation.",
-      "Share reports and snapshots only with intended recipients because they can contain temporary access tickets."
+      "Use a specific product or offer phrase and label the page behind each conclusion.",
+      "Store the API key in private host settings and verify any offer before reusing it.",
+      "Share snapshots and detail-enabled reports only with intended recipients."
     ],
     "anti_patterns": [
-      "Do not paste your Denote API key into chat or include it in a report.",
-      "Do not treat one relevance-ranked page as a complete market sample or as a performance ranking.",
-      "Do not interpret missing, locked, or expired details as zero impressions or inactivity."
+      "Pasting an API key into chat or including it in a search keyword.",
+      "Treating one page as a complete competitor list or interpreting relevance as sales performance.",
+      "Posting a ticket-enabled report publicly or treating its detail access as permanent."
     ],
     "faq": [
       {
-        "question": "How do I configure access?",
-        "answer": "Create a key in Denote workspace settings and store it privately as DENOTE_API_KEY in your agent host. Your Denote plan controls access."
+        "question": "How do I configure the skill?",
+        "answer": "Create a Denote API key and store it as DENOTE_API_KEY in your host's private settings. The skill uses Python 3."
       },
       {
-        "question": "What does the skill search?",
-        "answer": "It searches the ecommerce category in the Denote Ad Library using your keyword. It does not search other categories."
+        "question": "Which ads does it search?",
+        "answer": "It searches the ecommerce category of the Denote Ad Library and orders matches by relevance."
       },
       {
-        "question": "Can I review more than one page?",
-        "answer": "Yes. Request the next page when Denote indicates more results. Each page can contain up to ten creatives."
+        "question": "How do I get more results?",
+        "answer": "Request the next page when Denote indicates more results are available. Each page contains up to ten creatives."
       },
       {
-        "question": "What can I filter in the HTML report?",
-        "answer": "Filter the loaded cards by advertiser, title, or ad copy. Filtering does not fetch additional search results."
+        "question": "Can I open the report offline?",
+        "answer": "The saved text and filters work offline. Remote previews and live creative details require network access."
       },
       {
-        "question": "Why are some detail tabs unavailable?",
-        "answer": "Your plan may not include the data, the service may have no data for that creative, or the ticket may have expired."
+        "question": "Why is a detail section unavailable?",
+        "answer": "The data may be missing, your plan may not include it, or the ticket may have expired. Run a new search to refresh access."
       },
       {
-        "question": "Can I share the HTML report?",
-        "answer": "Share it only with intended recipients. It excludes your personal API key but can contain temporary tickets to view individual creatives."
+        "question": "Can I share the report?",
+        "answer": "Share it privately with intended recipients only. Embedded tickets can grant access to individual creative details for up to 24 hours."
       }
     ]
   },
