@@ -1,43 +1,55 @@
 {
   "schema_version": "2.0",
   "meta": {
-    "generated_at": "2026-07-09T13:02:43.092Z",
-    "slug": "get-convex-convex-create-component",
-    "source_url": "https://github.com/get-convex/agent-skills/tree/main/skills/convex-create-component/",
-    "source_ref": "main",
+    "generated_at": "2026-12-23T15:28:44.738Z",
+    "slug": "convex-convex-create-component",
+    "source_url": "https://github.com/convex/agent-skills/tree/d06f2e4ec07e4db6369b23977b979fcbc16eba62/skills/convex-create-component",
+    "source_ref": "d06f2e4ec07e4db6369b23977b979fcbc16eba62",
     "model": "codex",
-    "analysis_version": "3.0.0",
+    "analysis_version": "3.1.0",
     "source_type": "community",
-    "content_hash": "eecf2fd95a73427d823c63a8fa5f8c820f1a7a74fbd1be5d52e23af2e0088ff0",
-    "tree_hash": "d451bd4e674f7d97f8bc43fb0d0c14a46f0d184b3efd5934eaa78296f6a312cc",
+    "content_hash": "71c4781ec586f9dde750de892242848a3981f4b0003ec5d362c2921eb27017e9",
+    "tree_hash": "4d6966496c0e50737db35c4b4d078121e1f36569192a7f0d19c744424899e214",
     "provenance": {
-      "model_requested": "gpt-5.5:high",
-      "model_effective": "codex:gpt-5.5:high",
+      "coverage": {
+        "scope": "release_snapshot",
+        "total": 7,
+        "scanned": 7,
+        "skipped": [],
+        "excluded_lockfiles": []
+      },
+      "model_effective": "codex",
       "fallback_chain": [
         {
           "agent": "codex",
-          "model": "gpt-5.5",
-          "effort": "high",
           "outcome": "success"
         }
       ],
-      "analysis_version": "3.0.0"
-    }
+      "analysis_version": "3.1.0",
+      "source_inventory": {
+        "copied_files": 7,
+        "excluded_paths": [],
+        "shared_references_resolved": 0
+      }
+    },
+    "upstream_version_raw": null,
+    "upstream_version_normalized": null,
+    "upstream_version_source": "none",
+    "upstream_version_status": "missing",
+    "upstream_commit_sha": "d06f2e4ec07e4db6369b23977b979fcbc16eba62"
   },
   "skill": {
     "name": "convex-create-component",
-    "description": "Helps create Convex components with isolated tables, component-local functions, app wrappers, and validation steps.",
-    "summary": "Build reusable Convex backend components with clear app boundaries.",
+    "description": "Builds reusable Convex components with isolated tables and app-facing APIs. Use for new components, reusable backend modules, integrations, or component boundary work.",
+    "summary": "Designs and builds Convex components with isolated tables and app-side wrappers.",
     "icon": "📦",
-    "version": "1.0.0",
-    "author": "get-convex",
-    "license": "MIT",
+    "author": "convex",
+    "category": "coding",
     "tags": [
       "convex",
       "typescript",
-      "components",
       "backend",
-      "codegen"
+      "components"
     ],
     "supported_tools": [
       "claude",
@@ -49,24 +61,39 @@
       "external_commands",
       "network",
       "env_access"
-    ],
-    "category": "coding"
+    ]
   },
   "security_audit": {
-    "risk_level": "safe",
+    "risk_level": "medium",
     "is_blocked": false,
     "safe_to_publish": true,
     "analysis_status": "ok",
-    "summary": "The static findings are false positives from Markdown examples, Convex API names, and documented validation commands. I found no prompt injection, credential exfiltration, path traversal, or malicious network behavior in the reviewed files.",
-    "remediation": [],
+    "summary": "Most alerts match Markdown, fixed imports, Convex table operations, or a documentation link. The instructions request CLI execution without confirming the deployment target, and an example passes a credential to a component whose implementation is not supplied. No evidence of prompt injection, credential exfiltration, or a bundled executable was found.",
+    "remediation": [
+      {
+        "issue": "Scaffolding and validation can run an unverified CLI version.",
+        "suggestion": "Use the project's reviewed, lockfile-pinned Convex CLI. Pin and review the scaffolder version, and require approval before downloading or executing packages.",
+        "severity": "medium"
+      },
+      {
+        "issue": "The development validation step does not verify the target deployment.",
+        "suggestion": "Separate type checks from deployment sync. Confirm the intended development deployment and get approval before starting a command that can push changes.",
+        "severity": "medium"
+      },
+      {
+        "issue": "The translation example passes an API key to a component with no supplied implementation.",
+        "suggestion": "Keep the key and provider call in the app-side action. Pass only the data the component needs, and keep secrets out of function arguments and logs.",
+        "severity": "high"
+      }
+    ],
     "risk_factor_evidence": [
       {
         "factor": "filesystem",
         "evidence": [
           {
             "file": "references/advanced-patterns.md",
-            "line_start": 99,
-            "line_end": 99
+            "line_start": 111,
+            "line_end": 111
           }
         ]
       },
@@ -75,33 +102,18 @@
         "evidence": [
           {
             "file": "SKILL.md",
-            "line_start": 21,
-            "line_end": 21
+            "line_start": 26,
+            "line_end": 26
           },
           {
             "file": "SKILL.md",
-            "line_start": 34,
-            "line_end": 34
+            "line_start": 43,
+            "line_end": 43
           },
           {
             "file": "SKILL.md",
-            "line_start": 35,
-            "line_end": 35
-          },
-          {
-            "file": "SKILL.md",
-            "line_start": 36,
-            "line_end": 36
-          },
-          {
-            "file": "SKILL.md",
-            "line_start": 37,
-            "line_end": 37
-          },
-          {
-            "file": "SKILL.md",
-            "line_start": 39,
-            "line_end": 39
+            "line_start": 45,
+            "line_end": 45
           },
           {
             "file": "SKILL.md",
@@ -125,118 +137,103 @@
           },
           {
             "file": "SKILL.md",
-            "line_start": 58,
-            "line_end": 58
+            "line_start": 53,
+            "line_end": 53
           },
           {
             "file": "SKILL.md",
-            "line_start": 59,
-            "line_end": 59
+            "line_start": 62,
+            "line_end": 62
           },
           {
             "file": "SKILL.md",
-            "line_start": 60,
-            "line_end": 60
+            "line_start": 63,
+            "line_end": 63
           },
           {
             "file": "SKILL.md",
-            "line_start": 61,
-            "line_end": 61
+            "line_start": 64,
+            "line_end": 64
           },
           {
             "file": "SKILL.md",
-            "line_start": 67,
-            "line_end": 72
+            "line_start": 65,
+            "line_end": 65
           },
           {
             "file": "SKILL.md",
-            "line_start": 72,
-            "line_end": 74
+            "line_start": 73,
+            "line_end": 73
           },
           {
             "file": "SKILL.md",
             "line_start": 74,
-            "line_end": 86
+            "line_end": 74
           },
           {
             "file": "SKILL.md",
-            "line_start": 86,
-            "line_end": 88
+            "line_start": 75,
+            "line_end": 75
           },
           {
             "file": "SKILL.md",
-            "line_start": 88,
-            "line_end": 124
+            "line_start": 76,
+            "line_end": 76
           },
           {
             "file": "SKILL.md",
-            "line_start": 124,
-            "line_end": 126
+            "line_start": 82,
+            "line_end": 87
           },
           {
             "file": "SKILL.md",
-            "line_start": 126,
-            "line_end": 135
+            "line_start": 87,
+            "line_end": 89
           },
           {
             "file": "SKILL.md",
-            "line_start": 135,
-            "line_end": 137
+            "line_start": 89,
+            "line_end": 101
           },
           {
             "file": "SKILL.md",
-            "line_start": 137,
-            "line_end": 170
+            "line_start": 101,
+            "line_end": 103
           },
           {
             "file": "SKILL.md",
-            "line_start": 170,
-            "line_end": 172
+            "line_start": 103,
+            "line_end": 140
           },
           {
             "file": "SKILL.md",
-            "line_start": 172,
-            "line_end": 172
+            "line_start": 140,
+            "line_end": 142
           },
           {
             "file": "SKILL.md",
-            "line_start": 176,
-            "line_end": 177
+            "line_start": 142,
+            "line_end": 151
           },
           {
             "file": "SKILL.md",
-            "line_start": 177,
-            "line_end": 178
+            "line_start": 151,
+            "line_end": 153
           },
           {
             "file": "SKILL.md",
-            "line_start": 178,
-            "line_end": 178
+            "line_start": 153,
+            "line_end": 186
           },
           {
             "file": "SKILL.md",
-            "line_start": 179,
-            "line_end": 180
+            "line_start": 186,
+            "line_end": 189
           },
           {
             "file": "SKILL.md",
-            "line_start": 180,
-            "line_end": 180
-          },
-          {
-            "file": "SKILL.md",
-            "line_start": 182,
-            "line_end": 183
-          },
-          {
-            "file": "SKILL.md",
-            "line_start": 183,
-            "line_end": 183
-          },
-          {
-            "file": "SKILL.md",
-            "line_start": 184,
-            "line_end": 184
+            "line_start": 189,
+            "line_end": 190
           },
           {
             "file": "SKILL.md",
@@ -246,82 +243,112 @@
           {
             "file": "SKILL.md",
             "line_start": 194,
-            "line_end": 196
+            "line_end": 197
           },
           {
             "file": "SKILL.md",
-            "line_start": 196,
-            "line_end": 206
+            "line_start": 197,
+            "line_end": 198
           },
           {
             "file": "SKILL.md",
-            "line_start": 206,
-            "line_end": 210
+            "line_start": 198,
+            "line_end": 199
+          },
+          {
+            "file": "SKILL.md",
+            "line_start": 199,
+            "line_end": 200
+          },
+          {
+            "file": "SKILL.md",
+            "line_start": 200,
+            "line_end": 202
+          },
+          {
+            "file": "SKILL.md",
+            "line_start": 202,
+            "line_end": 202
+          },
+          {
+            "file": "SKILL.md",
+            "line_start": 203,
+            "line_end": 208
+          },
+          {
+            "file": "SKILL.md",
+            "line_start": 208,
+            "line_end": 209
+          },
+          {
+            "file": "SKILL.md",
+            "line_start": 209,
+            "line_end": 209
           },
           {
             "file": "SKILL.md",
             "line_start": 210,
-            "line_end": 213
+            "line_end": 210
           },
           {
             "file": "SKILL.md",
-            "line_start": 213,
-            "line_end": 215
+            "line_start": 212,
+            "line_end": 214
           },
           {
             "file": "SKILL.md",
-            "line_start": 215,
-            "line_end": 231
+            "line_start": 214,
+            "line_end": 214
           },
           {
             "file": "SKILL.md",
-            "line_start": 231,
-            "line_end": 235
+            "line_start": 221,
+            "line_end": 225
           },
           {
             "file": "SKILL.md",
-            "line_start": 235,
-            "line_end": 238
+            "line_start": 225,
+            "line_end": 227
           },
           {
             "file": "SKILL.md",
-            "line_start": 238,
-            "line_end": 240
+            "line_start": 227,
+            "line_end": 237
           },
           {
             "file": "SKILL.md",
-            "line_start": 240,
-            "line_end": 243
+            "line_start": 237,
+            "line_end": 241
           },
           {
             "file": "SKILL.md",
-            "line_start": 243,
-            "line_end": 247
+            "line_start": 241,
+            "line_end": 244
           },
           {
             "file": "SKILL.md",
-            "line_start": 247,
-            "line_end": 253
+            "line_start": 244,
+            "line_end": 246
           },
           {
             "file": "SKILL.md",
-            "line_start": 253,
-            "line_end": 254
+            "line_start": 246,
+            "line_end": 262
           },
           {
             "file": "SKILL.md",
-            "line_start": 254,
-            "line_end": 255
+            "line_start": 262,
+            "line_end": 266
           },
           {
             "file": "SKILL.md",
-            "line_start": 255,
-            "line_end": 259
+            "line_start": 266,
+            "line_end": 271
           },
           {
             "file": "SKILL.md",
-            "line_start": 259,
-            "line_end": 260
+            "line_start": 271,
+            "line_end": 273
           }
         ]
       },
@@ -330,8 +357,8 @@
         "evidence": [
           {
             "file": "SKILL.md",
-            "line_start": 271,
-            "line_end": 271
+            "line_start": 311,
+            "line_end": 311
           }
         ]
       },
@@ -340,91 +367,101 @@
         "evidence": [
           {
             "file": "SKILL.md",
-            "line_start": 193,
-            "line_end": 193
+            "line_start": 224,
+            "line_end": 224
           },
           {
             "file": "SKILL.md",
-            "line_start": 203,
-            "line_end": 203
+            "line_start": 234,
+            "line_end": 234
           },
           {
             "file": "SKILL.md",
-            "line_start": 177,
-            "line_end": 177
+            "line_start": 197,
+            "line_end": 197
           },
           {
             "file": "SKILL.md",
-            "line_start": 193,
-            "line_end": 193
+            "line_start": 224,
+            "line_end": 224
           },
           {
             "file": "SKILL.md",
-            "line_start": 203,
-            "line_end": 203
+            "line_start": 234,
+            "line_end": 234
           },
           {
             "file": "SKILL.md",
-            "line_start": 193,
-            "line_end": 193
+            "line_start": 224,
+            "line_end": 224
           },
           {
             "file": "SKILL.md",
-            "line_start": 203,
-            "line_end": 203
+            "line_start": 234,
+            "line_end": 234
           }
         ]
       }
     ],
     "static_findings": [
       {
-        "id": "filesystem:references/advanced-patterns.md:99:path-traversal-sequence",
+        "id": "filesystem:references/advanced-patterns.md:111:path-traversal-sequence",
         "category": "filesystem",
         "severity": "high",
         "pattern": "Path traversal sequence",
         "file": "references/advanced-patterns.md",
-        "line_start": 99,
-        "line_end": 99,
+        "line_start": 111,
+        "line_end": 111,
         "snippet": "import type { ComponentApi } from \"../component/_generated/component.js\";"
       },
       {
-        "id": "sensitive:references/advanced-patterns.md:55:sqlite-database-file",
+        "id": "sensitive:references/advanced-patterns.md:58:sqlite-database-file",
         "category": "sensitive",
         "severity": "medium",
         "pattern": "SQLite database file",
         "file": "references/advanced-patterns.md",
-        "line_start": 55,
-        "line_end": 55,
-        "snippet": "return await ctx.db.query(\"notifications\").order(\"desc\").first();"
+        "line_start": 58,
+        "line_end": 58,
+        "snippet": "const notification = await ctx.db.get(\"notifications\", args.id);"
       },
       {
-        "id": "sensitive:references/advanced-patterns.md:81:sqlite-database-file",
+        "id": "sensitive:references/advanced-patterns.md:61:sqlite-database-file",
         "category": "sensitive",
         "severity": "medium",
         "pattern": "SQLite database file",
         "file": "references/advanced-patterns.md",
-        "line_start": 81,
-        "line_end": 81,
+        "line_start": 61,
+        "line_end": 61,
+        "snippet": "const user = await ctx.db.get(\"users\", userId);"
+      },
+      {
+        "id": "sensitive:references/advanced-patterns.md:92:sqlite-database-file",
+        "category": "sensitive",
+        "severity": "medium",
+        "pattern": "SQLite database file",
+        "file": "references/advanced-patterns.md",
+        "line_start": 92,
+        "line_end": 92,
         "snippet": "const existing = await ctx.db.query(\"globals\").first();"
       },
       {
-        "id": "sensitive:references/advanced-patterns.md:83:sqlite-database-file",
+        "id": "sensitive:references/advanced-patterns.md:94:sqlite-database-file",
         "category": "sensitive",
         "severity": "medium",
         "pattern": "SQLite database file",
         "file": "references/advanced-patterns.md",
-        "line_start": 83,
-        "line_end": 83,
+        "line_start": 94,
+        "line_end": 94,
         "snippet": "await ctx.db.patch(existing._id, args);"
       },
       {
-        "id": "sensitive:references/advanced-patterns.md:85:sqlite-database-file",
+        "id": "sensitive:references/advanced-patterns.md:96:sqlite-database-file",
         "category": "sensitive",
         "severity": "medium",
         "pattern": "SQLite database file",
         "file": "references/advanced-patterns.md",
-        "line_start": 85,
-        "line_end": 85,
+        "line_start": 96,
+        "line_end": 96,
         "snippet": "await ctx.db.insert(\"globals\", args);"
       },
       {
@@ -458,84 +495,54 @@
         "snippet": "A hybrid component combines a local Convex component with shared library code."
       },
       {
-        "id": "blocker:references/hybrid-components.md:17:system-reconnaissance",
+        "id": "blocker:references/hybrid-components.md:18:system-reconnaissance",
         "category": "blocker",
         "severity": "low",
         "pattern": "System reconnaissance",
         "file": "references/hybrid-components.md",
-        "line_start": 17,
-        "line_end": 17,
+        "line_start": 18,
+        "line_end": 18,
         "snippet": "Treat hybrid as an advanced option, not the default."
       },
       {
-        "id": "blocker:references/hybrid-components.md:35:system-reconnaissance",
+        "id": "blocker:references/hybrid-components.md:36:system-reconnaissance",
         "category": "blocker",
         "severity": "low",
         "pattern": "System reconnaissance",
         "file": "references/hybrid-components.md",
-        "line_start": 35,
-        "line_end": 35,
+        "line_start": 36,
+        "line_end": 36,
         "snippet": "- [ ] User explicitly needs hybrid behavior"
       },
       {
-        "id": "external_commands:SKILL.md:21:ruby-shell-backtick-execution",
+        "id": "external_commands:SKILL.md:26:ruby-shell-backtick-execution",
         "category": "external_commands",
         "severity": "medium",
         "pattern": "Ruby/shell backtick execution",
         "file": "SKILL.md",
-        "line_start": 21,
-        "line_end": 21,
+        "line_start": 26,
+        "line_end": 26,
         "snippet": "- App-level orchestration that should stay in `convex/`"
       },
       {
-        "id": "external_commands:SKILL.md:34:ruby-shell-backtick-execution",
+        "id": "external_commands:SKILL.md:43:ruby-shell-backtick-execution",
         "category": "external_commands",
         "severity": "medium",
         "pattern": "Ruby/shell backtick execution",
         "file": "SKILL.md",
-        "line_start": 34,
-        "line_end": 34,
-        "snippet": "5. Create the component structure with `convex.config.ts`, `schema.ts`, and function files."
+        "line_start": 43,
+        "line_end": 43,
+        "snippet": "5. Create the component structure with `convex.config.ts`, `schema.ts`, and"
       },
       {
-        "id": "external_commands:SKILL.md:35:ruby-shell-backtick-execution",
+        "id": "external_commands:SKILL.md:45:ruby-shell-backtick-execution",
         "category": "external_commands",
         "severity": "medium",
         "pattern": "Ruby/shell backtick execution",
         "file": "SKILL.md",
-        "line_start": 35,
-        "line_end": 35,
-        "snippet": "6. Implement functions using the component's own `./_generated/server` imports, not the app's genera"
-      },
-      {
-        "id": "external_commands:SKILL.md:36:ruby-shell-backtick-execution",
-        "category": "external_commands",
-        "severity": "medium",
-        "pattern": "Ruby/shell backtick execution",
-        "file": "SKILL.md",
-        "line_start": 36,
-        "line_end": 36,
-        "snippet": "7. Wire the component into the app with `app.use(...)`. If the app does not already have `convex/con"
-      },
-      {
-        "id": "external_commands:SKILL.md:37:ruby-shell-backtick-execution",
-        "category": "external_commands",
-        "severity": "medium",
-        "pattern": "Ruby/shell backtick execution",
-        "file": "SKILL.md",
-        "line_start": 37,
-        "line_end": 37,
-        "snippet": "8. Call the component from the app through `components.<name>` using `ctx.runQuery`, `ctx.runMutatio"
-      },
-      {
-        "id": "external_commands:SKILL.md:39:ruby-shell-backtick-execution",
-        "category": "external_commands",
-        "severity": "medium",
-        "pattern": "Ruby/shell backtick execution",
-        "file": "SKILL.md",
-        "line_start": 39,
-        "line_end": 39,
-        "snippet": "10. Run `npx convex dev` and fix codegen, type, or boundary issues before finishing."
+        "line_start": 45,
+        "line_end": 45,
+        "snippet": "6. Implement functions using the component's own `./_generated/server` imports,"
       },
       {
         "id": "external_commands:SKILL.md:47:ruby-shell-backtick-execution",
@@ -545,7 +552,7 @@
         "file": "SKILL.md",
         "line_start": 47,
         "line_end": 47,
-        "snippet": "| Component for this app only | Local | `references/local-components.md` |"
+        "snippet": "7. Wire the component into the app with `app.use(...)`. If the app does not"
       },
       {
         "id": "external_commands:SKILL.md:48:ruby-shell-backtick-execution",
@@ -555,7 +562,7 @@
         "file": "SKILL.md",
         "line_start": 48,
         "line_end": 48,
-        "snippet": "| Publish or share across apps | Packaged | `references/packaged-components.md` |"
+        "snippet": "already have `convex/convex.config.ts`, create it."
       },
       {
         "id": "external_commands:SKILL.md:49:ruby-shell-backtick-execution",
@@ -565,7 +572,7 @@
         "file": "SKILL.md",
         "line_start": 49,
         "line_end": 49,
-        "snippet": "| User explicitly needs local + shared library code | Hybrid | `references/hybrid-components.md` |"
+        "snippet": "8. Call the component from the app through `components.<name>` using"
       },
       {
         "id": "external_commands:SKILL.md:50:ruby-shell-backtick-execution",
@@ -575,67 +582,67 @@
         "file": "SKILL.md",
         "line_start": 50,
         "line_end": 50,
-        "snippet": "| Not sure | Default to local | `references/local-components.md` |"
+        "snippet": "`ctx.runQuery`, `ctx.runMutation`, or `ctx.runAction`."
       },
       {
-        "id": "external_commands:SKILL.md:58:ruby-shell-backtick-execution",
+        "id": "external_commands:SKILL.md:53:ruby-shell-backtick-execution",
         "category": "external_commands",
         "severity": "medium",
         "pattern": "Ruby/shell backtick execution",
         "file": "SKILL.md",
-        "line_start": 58,
-        "line_end": 58,
+        "line_start": 53,
+        "line_end": 53,
+        "snippet": "10. Run `npx convex dev` and fix codegen, type, or boundary issues before"
+      },
+      {
+        "id": "external_commands:SKILL.md:62:ruby-shell-backtick-execution",
+        "category": "external_commands",
+        "severity": "medium",
+        "pattern": "Ruby/shell backtick execution",
+        "file": "SKILL.md",
+        "line_start": 62,
+        "line_end": 62,
+        "snippet": "| Component for this app only                       | Local            | `references/local-component"
+      },
+      {
+        "id": "external_commands:SKILL.md:63:ruby-shell-backtick-execution",
+        "category": "external_commands",
+        "severity": "medium",
+        "pattern": "Ruby/shell backtick execution",
+        "file": "SKILL.md",
+        "line_start": 63,
+        "line_end": 63,
+        "snippet": "| Publish or share across apps                      | Packaged         | `references/packaged-compon"
+      },
+      {
+        "id": "external_commands:SKILL.md:64:ruby-shell-backtick-execution",
+        "category": "external_commands",
+        "severity": "medium",
+        "pattern": "Ruby/shell backtick execution",
+        "file": "SKILL.md",
+        "line_start": 64,
+        "line_end": 64,
+        "snippet": "| User explicitly needs local + shared library code | Hybrid           | `references/hybrid-componen"
+      },
+      {
+        "id": "external_commands:SKILL.md:65:ruby-shell-backtick-execution",
+        "category": "external_commands",
+        "severity": "medium",
+        "pattern": "Ruby/shell backtick execution",
+        "file": "SKILL.md",
+        "line_start": 65,
+        "line_end": 65,
+        "snippet": "| Not sure                                          | Default to local | `references/local-component"
+      },
+      {
+        "id": "external_commands:SKILL.md:73:ruby-shell-backtick-execution",
+        "category": "external_commands",
+        "severity": "medium",
+        "pattern": "Ruby/shell backtick execution",
+        "file": "SKILL.md",
+        "line_start": 73,
+        "line_end": 73,
         "snippet": "- Put it under `convex/components/<componentName>/`"
-      },
-      {
-        "id": "external_commands:SKILL.md:59:ruby-shell-backtick-execution",
-        "category": "external_commands",
-        "severity": "medium",
-        "pattern": "Ruby/shell backtick execution",
-        "file": "SKILL.md",
-        "line_start": 59,
-        "line_end": 59,
-        "snippet": "- Define it with `defineComponent(...)` in its own `convex.config.ts`"
-      },
-      {
-        "id": "external_commands:SKILL.md:60:ruby-shell-backtick-execution",
-        "category": "external_commands",
-        "severity": "medium",
-        "pattern": "Ruby/shell backtick execution",
-        "file": "SKILL.md",
-        "line_start": 60,
-        "line_end": 60,
-        "snippet": "- Install it from the app's `convex/convex.config.ts` with `app.use(...)`"
-      },
-      {
-        "id": "external_commands:SKILL.md:61:ruby-shell-backtick-execution",
-        "category": "external_commands",
-        "severity": "medium",
-        "pattern": "Ruby/shell backtick execution",
-        "file": "SKILL.md",
-        "line_start": 61,
-        "line_end": 61,
-        "snippet": "- Let `npx convex dev` generate the component's own `_generated/` files"
-      },
-      {
-        "id": "external_commands:SKILL.md:67:ruby-shell-backtick-execution",
-        "category": "external_commands",
-        "severity": "medium",
-        "pattern": "Ruby/shell backtick execution",
-        "file": "SKILL.md",
-        "line_start": 67,
-        "line_end": 72,
-        "snippet": "```ts"
-      },
-      {
-        "id": "external_commands:SKILL.md:72:ruby-shell-backtick-execution",
-        "category": "external_commands",
-        "severity": "medium",
-        "pattern": "Ruby/shell backtick execution",
-        "file": "SKILL.md",
-        "line_start": 72,
-        "line_end": 74,
-        "snippet": "```"
       },
       {
         "id": "external_commands:SKILL.md:74:ruby-shell-backtick-execution",
@@ -644,168 +651,138 @@
         "pattern": "Ruby/shell backtick execution",
         "file": "SKILL.md",
         "line_start": 74,
-        "line_end": 86,
+        "line_end": 74,
+        "snippet": "- Define it with `defineComponent(...)` in its own `convex.config.ts`"
+      },
+      {
+        "id": "external_commands:SKILL.md:75:ruby-shell-backtick-execution",
+        "category": "external_commands",
+        "severity": "medium",
+        "pattern": "Ruby/shell backtick execution",
+        "file": "SKILL.md",
+        "line_start": 75,
+        "line_end": 75,
+        "snippet": "- Install it from the app's `convex/convex.config.ts` with `app.use(...)`"
+      },
+      {
+        "id": "external_commands:SKILL.md:76:ruby-shell-backtick-execution",
+        "category": "external_commands",
+        "severity": "medium",
+        "pattern": "Ruby/shell backtick execution",
+        "file": "SKILL.md",
+        "line_start": 76,
+        "line_end": 76,
+        "snippet": "- Let `npx convex dev` generate the component's own `_generated/` files"
+      },
+      {
+        "id": "external_commands:SKILL.md:82:ruby-shell-backtick-execution",
+        "category": "external_commands",
+        "severity": "medium",
+        "pattern": "Ruby/shell backtick execution",
+        "file": "SKILL.md",
+        "line_start": 82,
+        "line_end": 87,
         "snippet": "```ts"
       },
       {
-        "id": "external_commands:SKILL.md:86:ruby-shell-backtick-execution",
+        "id": "external_commands:SKILL.md:87:ruby-shell-backtick-execution",
         "category": "external_commands",
         "severity": "medium",
         "pattern": "Ruby/shell backtick execution",
         "file": "SKILL.md",
-        "line_start": 86,
-        "line_end": 88,
+        "line_start": 87,
+        "line_end": 89,
         "snippet": "```"
       },
       {
-        "id": "external_commands:SKILL.md:88:ruby-shell-backtick-execution",
+        "id": "external_commands:SKILL.md:89:ruby-shell-backtick-execution",
         "category": "external_commands",
         "severity": "medium",
         "pattern": "Ruby/shell backtick execution",
         "file": "SKILL.md",
-        "line_start": 88,
-        "line_end": 124,
+        "line_start": 89,
+        "line_end": 101,
         "snippet": "```ts"
       },
       {
-        "id": "external_commands:SKILL.md:124:ruby-shell-backtick-execution",
+        "id": "external_commands:SKILL.md:101:ruby-shell-backtick-execution",
         "category": "external_commands",
         "severity": "medium",
         "pattern": "Ruby/shell backtick execution",
         "file": "SKILL.md",
-        "line_start": 124,
-        "line_end": 126,
+        "line_start": 101,
+        "line_end": 103,
         "snippet": "```"
       },
       {
-        "id": "external_commands:SKILL.md:126:ruby-shell-backtick-execution",
+        "id": "external_commands:SKILL.md:103:ruby-shell-backtick-execution",
         "category": "external_commands",
         "severity": "medium",
         "pattern": "Ruby/shell backtick execution",
         "file": "SKILL.md",
-        "line_start": 126,
-        "line_end": 135,
+        "line_start": 103,
+        "line_end": 140,
         "snippet": "```ts"
       },
       {
-        "id": "external_commands:SKILL.md:135:ruby-shell-backtick-execution",
+        "id": "external_commands:SKILL.md:140:ruby-shell-backtick-execution",
         "category": "external_commands",
         "severity": "medium",
         "pattern": "Ruby/shell backtick execution",
         "file": "SKILL.md",
-        "line_start": 135,
-        "line_end": 137,
+        "line_start": 140,
+        "line_end": 142,
         "snippet": "```"
       },
       {
-        "id": "external_commands:SKILL.md:137:ruby-shell-backtick-execution",
+        "id": "external_commands:SKILL.md:142:ruby-shell-backtick-execution",
         "category": "external_commands",
         "severity": "medium",
         "pattern": "Ruby/shell backtick execution",
         "file": "SKILL.md",
-        "line_start": 137,
-        "line_end": 170,
+        "line_start": 142,
+        "line_end": 151,
         "snippet": "```ts"
       },
       {
-        "id": "external_commands:SKILL.md:170:ruby-shell-backtick-execution",
+        "id": "external_commands:SKILL.md:151:ruby-shell-backtick-execution",
         "category": "external_commands",
         "severity": "medium",
         "pattern": "Ruby/shell backtick execution",
         "file": "SKILL.md",
-        "line_start": 170,
-        "line_end": 172,
+        "line_start": 151,
+        "line_end": 153,
         "snippet": "```"
       },
       {
-        "id": "external_commands:SKILL.md:172:ruby-shell-backtick-execution",
+        "id": "external_commands:SKILL.md:153:ruby-shell-backtick-execution",
         "category": "external_commands",
         "severity": "medium",
         "pattern": "Ruby/shell backtick execution",
         "file": "SKILL.md",
-        "line_start": 172,
-        "line_end": 172,
-        "snippet": "Note the reference path shape: a function in `convex/components/notifications/lib.ts` is called as `"
+        "line_start": 153,
+        "line_end": 186,
+        "snippet": "```ts"
       },
       {
-        "id": "external_commands:SKILL.md:176:ruby-shell-backtick-execution",
+        "id": "external_commands:SKILL.md:186:ruby-shell-backtick-execution",
         "category": "external_commands",
         "severity": "medium",
         "pattern": "Ruby/shell backtick execution",
         "file": "SKILL.md",
-        "line_start": 176,
-        "line_end": 177,
-        "snippet": "- Keep authentication in the app, because `ctx.auth` is not available inside components."
+        "line_start": 186,
+        "line_end": 189,
+        "snippet": "```"
       },
       {
-        "id": "external_commands:SKILL.md:177:ruby-shell-backtick-execution",
+        "id": "external_commands:SKILL.md:189:ruby-shell-backtick-execution",
         "category": "external_commands",
         "severity": "medium",
         "pattern": "Ruby/shell backtick execution",
         "file": "SKILL.md",
-        "line_start": 177,
-        "line_end": 178,
-        "snippet": "- Keep environment access in the app, because component functions cannot read `process.env`."
-      },
-      {
-        "id": "external_commands:SKILL.md:178:ruby-shell-backtick-execution",
-        "category": "external_commands",
-        "severity": "medium",
-        "pattern": "Ruby/shell backtick execution",
-        "file": "SKILL.md",
-        "line_start": 178,
-        "line_end": 178,
-        "snippet": "- Pass parent app IDs across the boundary as strings, because `Id` types become plain strings in the"
-      },
-      {
-        "id": "external_commands:SKILL.md:179:ruby-shell-backtick-execution",
-        "category": "external_commands",
-        "severity": "medium",
-        "pattern": "Ruby/shell backtick execution",
-        "file": "SKILL.md",
-        "line_start": 179,
-        "line_end": 180,
-        "snippet": "- Do not use `v.id(\"parentTable\")` for app-owned tables inside component args or schema, because the"
-      },
-      {
-        "id": "external_commands:SKILL.md:180:ruby-shell-backtick-execution",
-        "category": "external_commands",
-        "severity": "medium",
-        "pattern": "Ruby/shell backtick execution",
-        "file": "SKILL.md",
-        "line_start": 180,
-        "line_end": 180,
-        "snippet": "- Import `query`, `mutation`, and `action` from the component's own `./_generated/server`, not the a"
-      },
-      {
-        "id": "external_commands:SKILL.md:182:ruby-shell-backtick-execution",
-        "category": "external_commands",
-        "severity": "medium",
-        "pattern": "Ruby/shell backtick execution",
-        "file": "SKILL.md",
-        "line_start": 182,
-        "line_end": 183,
-        "snippet": "- If the component defines HTTP handlers, mount the routes in the app's `convex/http.ts`, because co"
-      },
-      {
-        "id": "external_commands:SKILL.md:183:ruby-shell-backtick-execution",
-        "category": "external_commands",
-        "severity": "medium",
-        "pattern": "Ruby/shell backtick execution",
-        "file": "SKILL.md",
-        "line_start": 183,
-        "line_end": 183,
-        "snippet": "- If the component needs pagination, use `paginator` from `convex-helpers` instead of built-in `.pag"
-      },
-      {
-        "id": "external_commands:SKILL.md:184:ruby-shell-backtick-execution",
-        "category": "external_commands",
-        "severity": "medium",
-        "pattern": "Ruby/shell backtick execution",
-        "file": "SKILL.md",
-        "line_start": 184,
-        "line_end": 184,
-        "snippet": "- Add `args` and `returns` validators to all public component functions, because the component bound"
+        "line_start": 189,
+        "line_end": 190,
+        "snippet": "`convex/components/notifications/lib.ts` is called as"
       },
       {
         "id": "external_commands:SKILL.md:190:ruby-shell-backtick-execution",
@@ -815,7 +792,7 @@
         "file": "SKILL.md",
         "line_start": 190,
         "line_end": 194,
-        "snippet": "```ts"
+        "snippet": "`components.notifications.lib.send` from the app."
       },
       {
         "id": "external_commands:SKILL.md:194:ruby-shell-backtick-execution",
@@ -824,28 +801,88 @@
         "pattern": "Ruby/shell backtick execution",
         "file": "SKILL.md",
         "line_start": 194,
-        "line_end": 196,
-        "snippet": "```"
+        "line_end": 197,
+        "snippet": "- Keep authentication in the app, because `ctx.auth` is not available inside"
       },
       {
-        "id": "external_commands:SKILL.md:196:ruby-shell-backtick-execution",
+        "id": "external_commands:SKILL.md:197:ruby-shell-backtick-execution",
         "category": "external_commands",
         "severity": "medium",
         "pattern": "Ruby/shell backtick execution",
         "file": "SKILL.md",
-        "line_start": 196,
-        "line_end": 206,
-        "snippet": "```ts"
+        "line_start": 197,
+        "line_end": 198,
+        "snippet": "`process.env`."
       },
       {
-        "id": "external_commands:SKILL.md:206:ruby-shell-backtick-execution",
+        "id": "external_commands:SKILL.md:198:ruby-shell-backtick-execution",
         "category": "external_commands",
         "severity": "medium",
         "pattern": "Ruby/shell backtick execution",
         "file": "SKILL.md",
-        "line_start": 206,
-        "line_end": 210,
-        "snippet": "```"
+        "line_start": 198,
+        "line_end": 199,
+        "snippet": "- Pass parent app IDs across the boundary as strings, because `Id` types become"
+      },
+      {
+        "id": "external_commands:SKILL.md:199:ruby-shell-backtick-execution",
+        "category": "external_commands",
+        "severity": "medium",
+        "pattern": "Ruby/shell backtick execution",
+        "file": "SKILL.md",
+        "line_start": 199,
+        "line_end": 200,
+        "snippet": "plain strings in the app-facing `ComponentApi`."
+      },
+      {
+        "id": "external_commands:SKILL.md:200:ruby-shell-backtick-execution",
+        "category": "external_commands",
+        "severity": "medium",
+        "pattern": "Ruby/shell backtick execution",
+        "file": "SKILL.md",
+        "line_start": 200,
+        "line_end": 202,
+        "snippet": "- Do not use `v.id(\"parentTable\")` for app-owned tables inside component args or"
+      },
+      {
+        "id": "external_commands:SKILL.md:202:ruby-shell-backtick-execution",
+        "category": "external_commands",
+        "severity": "medium",
+        "pattern": "Ruby/shell backtick execution",
+        "file": "SKILL.md",
+        "line_start": 202,
+        "line_end": 202,
+        "snippet": "- Import `query`, `mutation`, and `action` from the component's own"
+      },
+      {
+        "id": "external_commands:SKILL.md:203:ruby-shell-backtick-execution",
+        "category": "external_commands",
+        "severity": "medium",
+        "pattern": "Ruby/shell backtick execution",
+        "file": "SKILL.md",
+        "line_start": 203,
+        "line_end": 208,
+        "snippet": "`./_generated/server`, not the app's generated files."
+      },
+      {
+        "id": "external_commands:SKILL.md:208:ruby-shell-backtick-execution",
+        "category": "external_commands",
+        "severity": "medium",
+        "pattern": "Ruby/shell backtick execution",
+        "file": "SKILL.md",
+        "line_start": 208,
+        "line_end": 209,
+        "snippet": "`convex/http.ts`, because components cannot register their own HTTP routes."
+      },
+      {
+        "id": "external_commands:SKILL.md:209:ruby-shell-backtick-execution",
+        "category": "external_commands",
+        "severity": "medium",
+        "pattern": "Ruby/shell backtick execution",
+        "file": "SKILL.md",
+        "line_start": 209,
+        "line_end": 209,
+        "snippet": "- If the component needs pagination, use `paginator` from `convex-helpers`"
       },
       {
         "id": "external_commands:SKILL.md:210:ruby-shell-backtick-execution",
@@ -854,992 +891,1307 @@
         "pattern": "Ruby/shell backtick execution",
         "file": "SKILL.md",
         "line_start": 210,
-        "line_end": 213,
+        "line_end": 210,
+        "snippet": "instead of built-in `.paginate()`, because `.paginate()` does not work across"
+      },
+      {
+        "id": "external_commands:SKILL.md:212:ruby-shell-backtick-execution",
+        "category": "external_commands",
+        "severity": "medium",
+        "pattern": "Ruby/shell backtick execution",
+        "file": "SKILL.md",
+        "line_start": 212,
+        "line_end": 214,
+        "snippet": "- Define indexes for queried fields instead of using Convex `.filter()` after a"
+      },
+      {
+        "id": "external_commands:SKILL.md:214:ruby-shell-backtick-execution",
+        "category": "external_commands",
+        "severity": "medium",
+        "pattern": "Ruby/shell backtick execution",
+        "file": "SKILL.md",
+        "line_start": 214,
+        "line_end": 214,
+        "snippet": "- Add `args` and `returns` validators to all public component functions, because"
+      },
+      {
+        "id": "external_commands:SKILL.md:221:ruby-shell-backtick-execution",
+        "category": "external_commands",
+        "severity": "medium",
+        "pattern": "Ruby/shell backtick execution",
+        "file": "SKILL.md",
+        "line_start": 221,
+        "line_end": 225,
         "snippet": "```ts"
       },
       {
-        "id": "external_commands:SKILL.md:213:ruby-shell-backtick-execution",
+        "id": "external_commands:SKILL.md:225:ruby-shell-backtick-execution",
         "category": "external_commands",
         "severity": "medium",
         "pattern": "Ruby/shell backtick execution",
         "file": "SKILL.md",
-        "line_start": 213,
-        "line_end": 215,
+        "line_start": 225,
+        "line_end": 227,
         "snippet": "```"
       },
       {
-        "id": "external_commands:SKILL.md:215:ruby-shell-backtick-execution",
+        "id": "external_commands:SKILL.md:227:ruby-shell-backtick-execution",
         "category": "external_commands",
         "severity": "medium",
         "pattern": "Ruby/shell backtick execution",
         "file": "SKILL.md",
-        "line_start": 215,
-        "line_end": 231,
+        "line_start": 227,
+        "line_end": 237,
         "snippet": "```ts"
       },
       {
-        "id": "external_commands:SKILL.md:231:ruby-shell-backtick-execution",
+        "id": "external_commands:SKILL.md:237:ruby-shell-backtick-execution",
         "category": "external_commands",
         "severity": "medium",
         "pattern": "Ruby/shell backtick execution",
         "file": "SKILL.md",
-        "line_start": 231,
-        "line_end": 235,
+        "line_start": 237,
+        "line_end": 241,
         "snippet": "```"
       },
       {
-        "id": "external_commands:SKILL.md:235:ruby-shell-backtick-execution",
+        "id": "external_commands:SKILL.md:241:ruby-shell-backtick-execution",
         "category": "external_commands",
         "severity": "medium",
         "pattern": "Ruby/shell backtick execution",
         "file": "SKILL.md",
-        "line_start": 235,
-        "line_end": 238,
+        "line_start": 241,
+        "line_end": 244,
         "snippet": "```ts"
       },
       {
-        "id": "external_commands:SKILL.md:238:ruby-shell-backtick-execution",
+        "id": "external_commands:SKILL.md:244:ruby-shell-backtick-execution",
         "category": "external_commands",
         "severity": "medium",
         "pattern": "Ruby/shell backtick execution",
         "file": "SKILL.md",
-        "line_start": 238,
-        "line_end": 240,
+        "line_start": 244,
+        "line_end": 246,
         "snippet": "```"
       },
       {
-        "id": "external_commands:SKILL.md:240:ruby-shell-backtick-execution",
+        "id": "external_commands:SKILL.md:246:ruby-shell-backtick-execution",
         "category": "external_commands",
         "severity": "medium",
         "pattern": "Ruby/shell backtick execution",
         "file": "SKILL.md",
-        "line_start": 240,
-        "line_end": 243,
+        "line_start": 246,
+        "line_end": 262,
         "snippet": "```ts"
       },
       {
-        "id": "external_commands:SKILL.md:243:ruby-shell-backtick-execution",
+        "id": "external_commands:SKILL.md:262:ruby-shell-backtick-execution",
         "category": "external_commands",
         "severity": "medium",
         "pattern": "Ruby/shell backtick execution",
         "file": "SKILL.md",
-        "line_start": 243,
-        "line_end": 247,
+        "line_start": 262,
+        "line_end": 266,
         "snippet": "```"
       },
       {
-        "id": "external_commands:SKILL.md:247:ruby-shell-backtick-execution",
+        "id": "external_commands:SKILL.md:266:ruby-shell-backtick-execution",
         "category": "external_commands",
         "severity": "medium",
         "pattern": "Ruby/shell backtick execution",
         "file": "SKILL.md",
-        "line_start": 247,
-        "line_end": 253,
-        "snippet": "For additional patterns including function handles for callbacks, deriving validators from schema, s"
+        "line_start": 266,
+        "line_end": 271,
+        "snippet": "```ts"
       },
       {
-        "id": "external_commands:SKILL.md:253:ruby-shell-backtick-execution",
+        "id": "external_commands:SKILL.md:271:ruby-shell-backtick-execution",
         "category": "external_commands",
         "severity": "medium",
         "pattern": "Ruby/shell backtick execution",
         "file": "SKILL.md",
-        "line_start": 253,
-        "line_end": 254,
+        "line_start": 271,
+        "line_end": 273,
+        "snippet": "```"
+      },
+      {
+        "id": "external_commands:SKILL.md:273:ruby-shell-backtick-execution",
+        "category": "external_commands",
+        "severity": "medium",
+        "pattern": "Ruby/shell backtick execution",
+        "file": "SKILL.md",
+        "line_start": 273,
+        "line_end": 278,
+        "snippet": "```ts"
+      },
+      {
+        "id": "external_commands:SKILL.md:278:ruby-shell-backtick-execution",
+        "category": "external_commands",
+        "severity": "medium",
+        "pattern": "Ruby/shell backtick execution",
+        "file": "SKILL.md",
+        "line_start": 278,
+        "line_end": 284,
+        "snippet": "```"
+      },
+      {
+        "id": "external_commands:SKILL.md:284:ruby-shell-backtick-execution",
+        "category": "external_commands",
+        "severity": "medium",
+        "pattern": "Ruby/shell backtick execution",
+        "file": "SKILL.md",
+        "line_start": 284,
+        "line_end": 290,
+        "snippet": "class-based client wrappers, see `references/advanced-patterns.md`."
+      },
+      {
+        "id": "external_commands:SKILL.md:290:ruby-shell-backtick-execution",
+        "category": "external_commands",
+        "severity": "medium",
+        "pattern": "Ruby/shell backtick execution",
+        "file": "SKILL.md",
+        "line_start": 290,
+        "line_end": 291,
         "snippet": "1. `npx convex codegen --component-dir convex/components/<name>`"
       },
       {
-        "id": "external_commands:SKILL.md:254:ruby-shell-backtick-execution",
+        "id": "external_commands:SKILL.md:291:ruby-shell-backtick-execution",
         "category": "external_commands",
         "severity": "medium",
         "pattern": "Ruby/shell backtick execution",
         "file": "SKILL.md",
-        "line_start": 254,
-        "line_end": 255,
+        "line_start": 291,
+        "line_end": 292,
         "snippet": "2. `npx convex codegen`"
       },
       {
-        "id": "external_commands:SKILL.md:255:ruby-shell-backtick-execution",
+        "id": "external_commands:SKILL.md:292:ruby-shell-backtick-execution",
         "category": "external_commands",
         "severity": "medium",
         "pattern": "Ruby/shell backtick execution",
         "file": "SKILL.md",
-        "line_start": 255,
-        "line_end": 259,
+        "line_start": 292,
+        "line_end": 296,
         "snippet": "3. `npx convex dev`"
       },
       {
-        "id": "external_commands:SKILL.md:259:ruby-shell-backtick-execution",
+        "id": "external_commands:SKILL.md:296:ruby-shell-backtick-execution",
         "category": "external_commands",
         "severity": "medium",
         "pattern": "Ruby/shell backtick execution",
         "file": "SKILL.md",
-        "line_start": 259,
-        "line_end": 260,
+        "line_start": 296,
+        "line_end": 297,
         "snippet": "- Fresh repos may fail these commands until `CONVEX_DEPLOYMENT` is configured."
       },
       {
-        "id": "external_commands:SKILL.md:260:ruby-shell-backtick-execution",
+        "id": "external_commands:SKILL.md:297:ruby-shell-backtick-execution",
         "category": "external_commands",
         "severity": "medium",
         "pattern": "Ruby/shell backtick execution",
         "file": "SKILL.md",
-        "line_start": 260,
-        "line_end": 260,
-        "snippet": "- Until codegen runs, component-local `./_generated/*` imports and app-side `components.<name>...` r"
+        "line_start": 297,
+        "line_end": 298,
+        "snippet": "- Until codegen runs, component-local `./_generated/*` imports and app-side"
       },
       {
-        "id": "external_commands:SKILL.md:267:ruby-shell-backtick-execution",
+        "id": "external_commands:SKILL.md:298:ruby-shell-backtick-execution",
         "category": "external_commands",
         "severity": "medium",
         "pattern": "Ruby/shell backtick execution",
         "file": "SKILL.md",
-        "line_start": 267,
-        "line_end": 268,
+        "line_start": 298,
+        "line_end": 306,
+        "snippet": "`components.<name>...` references will not typecheck."
+      },
+      {
+        "id": "external_commands:SKILL.md:306:ruby-shell-backtick-execution",
+        "category": "external_commands",
+        "severity": "medium",
+        "pattern": "Ruby/shell backtick execution",
+        "file": "SKILL.md",
+        "line_start": 306,
+        "line_end": 307,
         "snippet": "- `references/local-components.md`"
       },
       {
-        "id": "external_commands:SKILL.md:268:ruby-shell-backtick-execution",
+        "id": "external_commands:SKILL.md:307:ruby-shell-backtick-execution",
         "category": "external_commands",
         "severity": "medium",
         "pattern": "Ruby/shell backtick execution",
         "file": "SKILL.md",
-        "line_start": 268,
-        "line_end": 269,
+        "line_start": 307,
+        "line_end": 308,
         "snippet": "- `references/packaged-components.md`"
       },
       {
-        "id": "external_commands:SKILL.md:269:ruby-shell-backtick-execution",
+        "id": "external_commands:SKILL.md:308:ruby-shell-backtick-execution",
         "category": "external_commands",
         "severity": "medium",
         "pattern": "Ruby/shell backtick execution",
         "file": "SKILL.md",
-        "line_start": 269,
-        "line_end": 279,
+        "line_start": 308,
+        "line_end": 319,
         "snippet": "- `references/hybrid-components.md`"
       },
       {
-        "id": "external_commands:SKILL.md:279:ruby-shell-backtick-execution",
+        "id": "external_commands:SKILL.md:319:ruby-shell-backtick-execution",
         "category": "external_commands",
         "severity": "medium",
         "pattern": "Ruby/shell backtick execution",
         "file": "SKILL.md",
-        "line_start": 279,
-        "line_end": 280,
-        "snippet": "- [ ] Component lives under `convex/components/<name>/` (or package layout if publishing)"
+        "line_start": 319,
+        "line_end": 321,
+        "snippet": "- [ ] Component lives under `convex/components/<name>/` (or package layout if"
       },
       {
-        "id": "external_commands:SKILL.md:280:ruby-shell-backtick-execution",
+        "id": "external_commands:SKILL.md:321:ruby-shell-backtick-execution",
         "category": "external_commands",
         "severity": "medium",
         "pattern": "Ruby/shell backtick execution",
         "file": "SKILL.md",
-        "line_start": 280,
-        "line_end": 282,
+        "line_start": 321,
+        "line_end": 323,
         "snippet": "- [ ] Component imports from its own `./_generated/server`"
       },
       {
-        "id": "external_commands:SKILL.md:282:ruby-shell-backtick-execution",
+        "id": "external_commands:SKILL.md:323:ruby-shell-backtick-execution",
         "category": "external_commands",
         "severity": "medium",
         "pattern": "Ruby/shell backtick execution",
         "file": "SKILL.md",
-        "line_start": 282,
-        "line_end": 283,
+        "line_start": 323,
+        "line_end": 324,
         "snippet": "- [ ] Parent app IDs cross the boundary as `v.string()`"
       },
       {
-        "id": "external_commands:SKILL.md:283:ruby-shell-backtick-execution",
+        "id": "external_commands:SKILL.md:324:ruby-shell-backtick-execution",
         "category": "external_commands",
         "severity": "medium",
         "pattern": "Ruby/shell backtick execution",
         "file": "SKILL.md",
-        "line_start": 283,
-        "line_end": 283,
+        "line_start": 324,
+        "line_end": 324,
         "snippet": "- [ ] Public functions have `args` and `returns` validators"
       },
       {
-        "id": "network:SKILL.md:271:hardcoded-url",
+        "id": "network:SKILL.md:311:hardcoded-url",
         "category": "network",
         "severity": "low",
         "pattern": "Hardcoded URL",
         "file": "SKILL.md",
-        "line_start": 271,
-        "line_end": 271,
-        "snippet": "Official docs: [Authoring Components](https://docs.convex.dev/components/authoring)"
+        "line_start": 311,
+        "line_end": 311,
+        "snippet": "[Authoring Components](https://docs.convex.dev/components/authoring)"
       },
       {
-        "id": "env_access:SKILL.md:193:environment-variable-access-dot-notation",
+        "id": "env_access:SKILL.md:224:environment-variable-access-dot-notation",
         "category": "env_access",
         "severity": "low",
         "pattern": "Environment variable access (dot notation)",
         "file": "SKILL.md",
-        "line_start": 193,
-        "line_end": 193,
+        "line_start": 224,
+        "line_end": 224,
         "snippet": "const apiKey = process.env.OPENAI_API_KEY;"
       },
       {
-        "id": "env_access:SKILL.md:203:environment-variable-access-dot-notation",
+        "id": "env_access:SKILL.md:234:environment-variable-access-dot-notation",
         "category": "env_access",
         "severity": "low",
         "pattern": "Environment variable access (dot notation)",
         "file": "SKILL.md",
-        "line_start": 203,
-        "line_end": 203,
+        "line_start": 234,
+        "line_end": 234,
         "snippet": "apiKey: process.env.OPENAI_API_KEY,"
       },
       {
-        "id": "env_access:SKILL.md:177:environment-variable-object",
+        "id": "env_access:SKILL.md:197:environment-variable-object",
         "category": "env_access",
         "severity": "low",
         "pattern": "Environment variable object",
         "file": "SKILL.md",
-        "line_start": 177,
-        "line_end": 177,
-        "snippet": "- Keep environment access in the app, because component functions cannot read `process.env`."
+        "line_start": 197,
+        "line_end": 197,
+        "snippet": "`process.env`."
       },
       {
-        "id": "env_access:SKILL.md:193:environment-variable-object",
+        "id": "env_access:SKILL.md:224:environment-variable-object",
         "category": "env_access",
         "severity": "low",
         "pattern": "Environment variable object",
         "file": "SKILL.md",
-        "line_start": 193,
-        "line_end": 193,
+        "line_start": 224,
+        "line_end": 224,
         "snippet": "const apiKey = process.env.OPENAI_API_KEY;"
       },
       {
-        "id": "env_access:SKILL.md:203:environment-variable-object",
+        "id": "env_access:SKILL.md:234:environment-variable-object",
         "category": "env_access",
         "severity": "low",
         "pattern": "Environment variable object",
         "file": "SKILL.md",
-        "line_start": 203,
-        "line_end": 203,
+        "line_start": 234,
+        "line_end": 234,
         "snippet": "apiKey: process.env.OPENAI_API_KEY,"
       },
       {
-        "id": "env_access:SKILL.md:193:generic-api-secret-keys",
+        "id": "env_access:SKILL.md:224:generic-api-secret-keys",
         "category": "env_access",
         "severity": "high",
         "pattern": "Generic API/secret keys",
         "file": "SKILL.md",
-        "line_start": 193,
-        "line_end": 193,
+        "line_start": 224,
+        "line_end": 224,
         "snippet": "const apiKey = process.env.OPENAI_API_KEY;"
       },
       {
-        "id": "env_access:SKILL.md:203:generic-api-secret-keys",
+        "id": "env_access:SKILL.md:234:generic-api-secret-keys",
         "category": "env_access",
         "severity": "high",
         "pattern": "Generic API/secret keys",
         "file": "SKILL.md",
-        "line_start": 203,
-        "line_end": 203,
+        "line_start": 234,
+        "line_end": 234,
         "snippet": "apiKey: process.env.OPENAI_API_KEY,"
       },
       {
-        "id": "sensitive:SKILL.md:177:environment-file-access",
+        "id": "sensitive:SKILL.md:197:environment-file-access",
         "category": "sensitive",
         "severity": "high",
         "pattern": "Environment file access",
         "file": "SKILL.md",
-        "line_start": 177,
-        "line_end": 177,
-        "snippet": "- Keep environment access in the app, because component functions cannot read `process.env`."
+        "line_start": 197,
+        "line_end": 197,
+        "snippet": "`process.env`."
       },
       {
-        "id": "sensitive:SKILL.md:193:environment-file-access",
+        "id": "sensitive:SKILL.md:224:environment-file-access",
         "category": "sensitive",
         "severity": "high",
         "pattern": "Environment file access",
         "file": "SKILL.md",
-        "line_start": 193,
-        "line_end": 193,
+        "line_start": 224,
+        "line_end": 224,
         "snippet": "const apiKey = process.env.OPENAI_API_KEY;"
       },
       {
-        "id": "sensitive:SKILL.md:203:environment-file-access",
+        "id": "sensitive:SKILL.md:234:environment-file-access",
         "category": "sensitive",
         "severity": "high",
         "pattern": "Environment file access",
         "file": "SKILL.md",
-        "line_start": 203,
-        "line_end": 203,
+        "line_start": 234,
+        "line_end": 234,
         "snippet": "apiKey: process.env.OPENAI_API_KEY,"
       },
       {
-        "id": "sensitive:SKILL.md:97:sqlite-database-file",
+        "id": "sensitive:SKILL.md:112:sqlite-database-file",
         "category": "sensitive",
         "severity": "medium",
         "pattern": "SQLite database file",
         "file": "SKILL.md",
-        "line_start": 97,
-        "line_end": 97,
+        "line_start": 112,
+        "line_end": 112,
         "snippet": "return await ctx.db.insert(\"notifications\", {"
       },
       {
-        "id": "sensitive:SKILL.md:117:sqlite-database-file",
+        "id": "sensitive:SKILL.md:132:sqlite-database-file",
         "category": "sensitive",
         "severity": "medium",
         "pattern": "SQLite database file",
         "file": "SKILL.md",
-        "line_start": 117,
-        "line_end": 117,
+        "line_start": 132,
+        "line_end": 132,
         "snippet": "return await ctx.db"
       },
       {
-        "id": "blocker:SKILL.md:49:system-reconnaissance",
+        "id": "blocker:SKILL.md:64:system-reconnaissance",
         "category": "blocker",
         "severity": "low",
         "pattern": "System reconnaissance",
         "file": "SKILL.md",
-        "line_start": 49,
-        "line_end": 49,
-        "snippet": "| User explicitly needs local + shared library code | Hybrid | `references/hybrid-components.md` |"
+        "line_start": 64,
+        "line_end": 64,
+        "snippet": "| User explicitly needs local + shared library code | Hybrid           | `references/hybrid-componen"
       },
       {
-        "id": "blocker:SKILL.md:236:system-reconnaissance",
+        "id": "blocker:SKILL.md:267:system-reconnaissance",
         "category": "blocker",
         "severity": "low",
         "pattern": "System reconnaissance",
         "file": "SKILL.md",
-        "line_start": 236,
-        "line_end": 236,
+        "line_start": 267,
+        "line_end": 267,
         "snippet": "// Bad: parent app table IDs are not valid component validators"
       }
     ],
     "finding_verdicts": [
       {
-        "id": "filesystem:references/advanced-patterns.md:99:path-traversal-sequence",
+        "id": "filesystem:references/advanced-patterns.md:111:path-traversal-sequence",
         "verdict": "false_positive",
-        "confidence": 0.94,
-        "reason": "This is a normal TypeScript relative import in an example, with no file read or user-controlled path. It does not direct arbitrary filesystem traversal."
+        "confidence": 0.99,
+        "reason": "This is a fixed relative TypeScript type import for a generated component API, not a file path built from user input."
       },
       {
-        "id": "sensitive:references/advanced-patterns.md:55:sqlite-database-file",
+        "id": "sensitive:references/advanced-patterns.md:58:sqlite-database-file",
         "verdict": "false_positive",
-        "confidence": 0.93,
-        "reason": "The line uses the Convex ctx.db API in documentation examples, not a SQLite file path. It only queries or updates component-owned tables."
+        "confidence": 0.99,
+        "reason": "This example retrieves a notification by ID using the Convex database API. It does not open a local SQLite file."
       },
       {
-        "id": "sensitive:references/advanced-patterns.md:81:sqlite-database-file",
+        "id": "sensitive:references/advanced-patterns.md:61:sqlite-database-file",
         "verdict": "false_positive",
-        "confidence": 0.93,
-        "reason": "The line uses the Convex ctx.db API in documentation examples, not a SQLite file path. It only queries or updates component-owned tables."
+        "confidence": 0.99,
+        "reason": "The lookup uses a Convex table name and a document ID, not a SQLite file path."
       },
       {
-        "id": "sensitive:references/advanced-patterns.md:83:sqlite-database-file",
+        "id": "sensitive:references/advanced-patterns.md:92:sqlite-database-file",
         "verdict": "false_positive",
-        "confidence": 0.93,
-        "reason": "The line uses the Convex ctx.db API in documentation examples, not a SQLite file path. It only queries or updates component-owned tables."
+        "confidence": 0.99,
+        "reason": "The call queries the Convex globals table for an existing configuration record. It does not read a SQLite database file."
       },
       {
-        "id": "sensitive:references/advanced-patterns.md:85:sqlite-database-file",
+        "id": "sensitive:references/advanced-patterns.md:94:sqlite-database-file",
         "verdict": "false_positive",
-        "confidence": 0.93,
-        "reason": "The line uses the Convex ctx.db API in documentation examples, not a SQLite file path. It only queries or updates component-owned tables."
+        "confidence": 0.99,
+        "reason": "The call updates a Convex record by document ID. No local database file is opened or modified."
+      },
+      {
+        "id": "sensitive:references/advanced-patterns.md:96:sqlite-database-file",
+        "verdict": "false_positive",
+        "confidence": 0.99,
+        "reason": "The call inserts a configuration record into a named Convex table, not into a local SQLite file."
       },
       {
         "id": "blocker:references/hybrid-components.md:1:system-reconnaissance",
         "verdict": "false_positive",
-        "confidence": 0.94,
-        "reason": "The text describes when to read a hybrid component reference. It does not probe host system state or collect environment details."
+        "confidence": 0.99,
+        "reason": "This heading names a Convex component layout and contains no instruction to inspect the host."
       },
       {
         "id": "blocker:references/hybrid-components.md:3:system-reconnaissance",
         "verdict": "false_positive",
-        "confidence": 0.94,
-        "reason": "The text describes when to read a hybrid component reference. It does not probe host system state or collect environment details."
+        "confidence": 0.99,
+        "reason": "This sentence limits when to consult the hybrid reference based on the user's design goal. It does not request system information."
       },
       {
         "id": "blocker:references/hybrid-components.md:7:system-reconnaissance",
         "verdict": "false_positive",
-        "confidence": 0.94,
-        "reason": "The text describes when to read a hybrid component reference. It does not probe host system state or collect environment details."
+        "confidence": 0.99,
+        "reason": "This sentence defines the hybrid layout as a local component with shared library code. It does not ask the assistant to enumerate anything."
       },
       {
-        "id": "blocker:references/hybrid-components.md:17:system-reconnaissance",
+        "id": "blocker:references/hybrid-components.md:18:system-reconnaissance",
         "verdict": "false_positive",
-        "confidence": 0.94,
-        "reason": "The text describes when to read a hybrid component reference. It does not probe host system state or collect environment details."
+        "confidence": 0.99,
+        "reason": "This is advice about when to choose a component layout, not an instruction to profile the system."
       },
       {
-        "id": "blocker:references/hybrid-components.md:35:system-reconnaissance",
+        "id": "blocker:references/hybrid-components.md:36:system-reconnaissance",
         "verdict": "false_positive",
-        "confidence": 0.94,
-        "reason": "The text describes when to read a hybrid component reference. It does not probe host system state or collect environment details."
+        "confidence": 0.99,
+        "reason": "The checklist item verifies that the user wants a hybrid design. It asks for no host or network details."
       },
       {
-        "id": "external_commands:SKILL.md:21:ruby-shell-backtick-execution",
+        "id": "external_commands:SKILL.md:26:ruby-shell-backtick-execution",
         "verdict": "false_positive",
-        "confidence": 0.95,
-        "reason": "The match is Markdown inline code, a fenced TypeScript example, or a reference path. There is no Ruby backtick execution or command injection path."
+        "confidence": 0.99,
+        "reason": "The inline Markdown names the application directory where orchestration belongs. It contains no shell command."
       },
       {
-        "id": "external_commands:SKILL.md:34:ruby-shell-backtick-execution",
+        "id": "external_commands:SKILL.md:43:ruby-shell-backtick-execution",
         "verdict": "false_positive",
-        "confidence": 0.95,
-        "reason": "The match is Markdown inline code, a fenced TypeScript example, or a reference path. There is no Ruby backtick execution or command injection path."
+        "confidence": 0.99,
+        "reason": "The backticks mark TypeScript filenames for the component structure, not executable shell expressions."
       },
       {
-        "id": "external_commands:SKILL.md:35:ruby-shell-backtick-execution",
+        "id": "external_commands:SKILL.md:45:ruby-shell-backtick-execution",
         "verdict": "false_positive",
-        "confidence": 0.95,
-        "reason": "The match is Markdown inline code, a fenced TypeScript example, or a reference path. There is no Ruby backtick execution or command injection path."
-      },
-      {
-        "id": "external_commands:SKILL.md:36:ruby-shell-backtick-execution",
-        "verdict": "false_positive",
-        "confidence": 0.95,
-        "reason": "The match is Markdown inline code, a fenced TypeScript example, or a reference path. There is no Ruby backtick execution or command injection path."
-      },
-      {
-        "id": "external_commands:SKILL.md:37:ruby-shell-backtick-execution",
-        "verdict": "false_positive",
-        "confidence": 0.95,
-        "reason": "The match is Markdown inline code, a fenced TypeScript example, or a reference path. There is no Ruby backtick execution or command injection path."
-      },
-      {
-        "id": "external_commands:SKILL.md:39:ruby-shell-backtick-execution",
-        "verdict": "false_positive",
-        "confidence": 0.84,
-        "reason": "The line recommends hardcoded Convex CLI validation commands with no untrusted interpolation. This is expected project validation, not shell backtick execution."
+        "confidence": 0.99,
+        "reason": "The text names the component's generated TypeScript import path. There is no shell invocation."
       },
       {
         "id": "external_commands:SKILL.md:47:ruby-shell-backtick-execution",
         "verdict": "false_positive",
-        "confidence": 0.95,
-        "reason": "The match is Markdown inline code, a fenced TypeScript example, or a reference path. There is no Ruby backtick execution or command injection path."
+        "confidence": 0.99,
+        "reason": "The example names the Convex app registration method. This is a TypeScript API, not a shell command."
       },
       {
         "id": "external_commands:SKILL.md:48:ruby-shell-backtick-execution",
         "verdict": "false_positive",
-        "confidence": 0.95,
-        "reason": "The match is Markdown inline code, a fenced TypeScript example, or a reference path. There is no Ruby backtick execution or command injection path."
+        "confidence": 0.99,
+        "reason": "The backticks mark the app configuration file path, not code that executes a command."
       },
       {
         "id": "external_commands:SKILL.md:49:ruby-shell-backtick-execution",
         "verdict": "false_positive",
-        "confidence": 0.95,
-        "reason": "The match is Markdown inline code, a fenced TypeScript example, or a reference path. There is no Ruby backtick execution or command injection path."
+        "confidence": 0.99,
+        "reason": "The inline text is a placeholder for a generated Convex component accessor. It does not invoke the shell."
       },
       {
         "id": "external_commands:SKILL.md:50:ruby-shell-backtick-execution",
         "verdict": "false_positive",
-        "confidence": 0.95,
-        "reason": "The match is Markdown inline code, a fenced TypeScript example, or a reference path. There is no Ruby backtick execution or command injection path."
+        "confidence": 0.99,
+        "reason": "The listed methods invoke Convex functions from app code. The backticks are Markdown formatting, not shell execution."
       },
       {
-        "id": "external_commands:SKILL.md:58:ruby-shell-backtick-execution",
-        "verdict": "false_positive",
-        "confidence": 0.95,
-        "reason": "The match is Markdown inline code, a fenced TypeScript example, or a reference path. There is no Ruby backtick execution or command injection path."
+        "id": "external_commands:SKILL.md:53:ruby-shell-backtick-execution",
+        "verdict": "confirmed",
+        "confidence": 0.97,
+        "reason": "Although the backticks are Markdown, this step explicitly requests a CLI run. The launcher may download and execute a package if no local CLI is available."
       },
       {
-        "id": "external_commands:SKILL.md:59:ruby-shell-backtick-execution",
+        "id": "external_commands:SKILL.md:62:ruby-shell-backtick-execution",
         "verdict": "false_positive",
-        "confidence": 0.95,
-        "reason": "The match is Markdown inline code, a fenced TypeScript example, or a reference path. There is no Ruby backtick execution or command injection path."
+        "confidence": 0.99,
+        "reason": "The decision table names the local component reference file, not a command to execute."
       },
       {
-        "id": "external_commands:SKILL.md:60:ruby-shell-backtick-execution",
+        "id": "external_commands:SKILL.md:63:ruby-shell-backtick-execution",
         "verdict": "false_positive",
-        "confidence": 0.95,
-        "reason": "The match is Markdown inline code, a fenced TypeScript example, or a reference path. There is no Ruby backtick execution or command injection path."
+        "confidence": 0.99,
+        "reason": "The decision table names a Markdown guide for packaged components. The path is not a shell command."
       },
       {
-        "id": "external_commands:SKILL.md:61:ruby-shell-backtick-execution",
+        "id": "external_commands:SKILL.md:64:ruby-shell-backtick-execution",
         "verdict": "false_positive",
-        "confidence": 0.95,
-        "reason": "The match is Markdown inline code, a fenced TypeScript example, or a reference path. There is no Ruby backtick execution or command injection path."
+        "confidence": 0.99,
+        "reason": "The backticks mark a Markdown reference path for hybrid component design. The line does not request shell execution."
       },
       {
-        "id": "external_commands:SKILL.md:67:ruby-shell-backtick-execution",
+        "id": "external_commands:SKILL.md:65:ruby-shell-backtick-execution",
         "verdict": "false_positive",
-        "confidence": 0.95,
-        "reason": "The match is Markdown inline code, a fenced TypeScript example, or a reference path. There is no Ruby backtick execution or command injection path."
+        "confidence": 0.99,
+        "reason": "The default table row points to a local design guide. The inline path is not executable."
       },
       {
-        "id": "external_commands:SKILL.md:72:ruby-shell-backtick-execution",
+        "id": "external_commands:SKILL.md:73:ruby-shell-backtick-execution",
         "verdict": "false_positive",
-        "confidence": 0.95,
-        "reason": "The match is Markdown inline code, a fenced TypeScript example, or a reference path. There is no Ruby backtick execution or command injection path."
+        "confidence": 0.99,
+        "reason": "This is a path template for a component directory, not a shell expression."
       },
       {
         "id": "external_commands:SKILL.md:74:ruby-shell-backtick-execution",
         "verdict": "false_positive",
-        "confidence": 0.95,
-        "reason": "The match is Markdown inline code, a fenced TypeScript example, or a reference path. There is no Ruby backtick execution or command injection path."
+        "confidence": 0.99,
+        "reason": "The line names a TypeScript component definition helper and its configuration file. Neither is a shell command."
       },
       {
-        "id": "external_commands:SKILL.md:86:ruby-shell-backtick-execution",
+        "id": "external_commands:SKILL.md:75:ruby-shell-backtick-execution",
         "verdict": "false_positive",
-        "confidence": 0.95,
-        "reason": "The match is Markdown inline code, a fenced TypeScript example, or a reference path. There is no Ruby backtick execution or command injection path."
+        "confidence": 0.99,
+        "reason": "The line describes registering a component in the app configuration with a TypeScript method. It does not invoke the shell."
       },
       {
-        "id": "external_commands:SKILL.md:88:ruby-shell-backtick-execution",
-        "verdict": "false_positive",
-        "confidence": 0.95,
-        "reason": "The match is Markdown inline code, a fenced TypeScript example, or a reference path. There is no Ruby backtick execution or command injection path."
+        "id": "external_commands:SKILL.md:76:ruby-shell-backtick-execution",
+        "verdict": "confirmed",
+        "confidence": 0.96,
+        "reason": "The line relies on running the Convex CLI to generate files. Without a local CLI, the launcher can resolve and execute a package that is not pinned here."
       },
       {
-        "id": "external_commands:SKILL.md:124:ruby-shell-backtick-execution",
+        "id": "external_commands:SKILL.md:82:ruby-shell-backtick-execution",
         "verdict": "false_positive",
-        "confidence": 0.95,
-        "reason": "The match is Markdown inline code, a fenced TypeScript example, or a reference path. There is no Ruby backtick execution or command injection path."
+        "confidence": 0.99,
+        "reason": "This Markdown fence opens a TypeScript example that declares a component. It is not command substitution."
       },
       {
-        "id": "external_commands:SKILL.md:126:ruby-shell-backtick-execution",
+        "id": "external_commands:SKILL.md:87:ruby-shell-backtick-execution",
         "verdict": "false_positive",
-        "confidence": 0.95,
-        "reason": "The match is Markdown inline code, a fenced TypeScript example, or a reference path. There is no Ruby backtick execution or command injection path."
+        "confidence": 0.99,
+        "reason": "This Markdown fence closes the TypeScript component definition example. It has no executable shell content."
       },
       {
-        "id": "external_commands:SKILL.md:135:ruby-shell-backtick-execution",
+        "id": "external_commands:SKILL.md:89:ruby-shell-backtick-execution",
         "verdict": "false_positive",
-        "confidence": 0.95,
-        "reason": "The match is Markdown inline code, a fenced TypeScript example, or a reference path. There is no Ruby backtick execution or command injection path."
+        "confidence": 0.99,
+        "reason": "This Markdown fence opens the TypeScript notification schema example. It does not launch a command."
       },
       {
-        "id": "external_commands:SKILL.md:137:ruby-shell-backtick-execution",
+        "id": "external_commands:SKILL.md:101:ruby-shell-backtick-execution",
         "verdict": "false_positive",
-        "confidence": 0.95,
-        "reason": "The match is Markdown inline code, a fenced TypeScript example, or a reference path. There is no Ruby backtick execution or command injection path."
+        "confidence": 0.99,
+        "reason": "This Markdown fence ends the TypeScript schema listing and is not shell syntax in this context."
       },
       {
-        "id": "external_commands:SKILL.md:170:ruby-shell-backtick-execution",
+        "id": "external_commands:SKILL.md:103:ruby-shell-backtick-execution",
         "verdict": "false_positive",
-        "confidence": 0.95,
-        "reason": "The match is Markdown inline code, a fenced TypeScript example, or a reference path. There is no Ruby backtick execution or command injection path."
+        "confidence": 0.99,
+        "reason": "This fence labels the query and mutation examples as TypeScript. It does not request command execution."
       },
       {
-        "id": "external_commands:SKILL.md:172:ruby-shell-backtick-execution",
+        "id": "external_commands:SKILL.md:140:ruby-shell-backtick-execution",
         "verdict": "false_positive",
-        "confidence": 0.95,
-        "reason": "The match is Markdown inline code, a fenced TypeScript example, or a reference path. There is no Ruby backtick execution or command injection path."
+        "confidence": 0.99,
+        "reason": "This Markdown fence closes the component function listing. It does not execute the listing as shell code."
       },
       {
-        "id": "external_commands:SKILL.md:176:ruby-shell-backtick-execution",
+        "id": "external_commands:SKILL.md:142:ruby-shell-backtick-execution",
         "verdict": "false_positive",
-        "confidence": 0.95,
-        "reason": "The match is Markdown inline code, a fenced TypeScript example, or a reference path. There is no Ruby backtick execution or command injection path."
+        "confidence": 0.99,
+        "reason": "This fence opens an app configuration example in TypeScript. It is not a shell invocation."
       },
       {
-        "id": "external_commands:SKILL.md:177:ruby-shell-backtick-execution",
+        "id": "external_commands:SKILL.md:151:ruby-shell-backtick-execution",
         "verdict": "false_positive",
-        "confidence": 0.95,
-        "reason": "The match is Markdown inline code, a fenced TypeScript example, or a reference path. There is no Ruby backtick execution or command injection path."
+        "confidence": 0.99,
+        "reason": "This fence closes the app configuration example. The backticks serve only as Markdown delimiters."
       },
       {
-        "id": "external_commands:SKILL.md:178:ruby-shell-backtick-execution",
+        "id": "external_commands:SKILL.md:153:ruby-shell-backtick-execution",
         "verdict": "false_positive",
-        "confidence": 0.95,
-        "reason": "The match is Markdown inline code, a fenced TypeScript example, or a reference path. There is no Ruby backtick execution or command injection path."
+        "confidence": 0.99,
+        "reason": "This fence introduces TypeScript app wrappers for Convex functions, not a shell script."
       },
       {
-        "id": "external_commands:SKILL.md:179:ruby-shell-backtick-execution",
+        "id": "external_commands:SKILL.md:186:ruby-shell-backtick-execution",
         "verdict": "false_positive",
-        "confidence": 0.95,
-        "reason": "The match is Markdown inline code, a fenced TypeScript example, or a reference path. There is no Ruby backtick execution or command injection path."
+        "confidence": 0.99,
+        "reason": "This fence closes the TypeScript app wrapper example. It does not execute a command."
       },
       {
-        "id": "external_commands:SKILL.md:180:ruby-shell-backtick-execution",
+        "id": "external_commands:SKILL.md:189:ruby-shell-backtick-execution",
         "verdict": "false_positive",
-        "confidence": 0.95,
-        "reason": "The match is Markdown inline code, a fenced TypeScript example, or a reference path. There is no Ruby backtick execution or command injection path."
-      },
-      {
-        "id": "external_commands:SKILL.md:182:ruby-shell-backtick-execution",
-        "verdict": "false_positive",
-        "confidence": 0.95,
-        "reason": "The match is Markdown inline code, a fenced TypeScript example, or a reference path. There is no Ruby backtick execution or command injection path."
-      },
-      {
-        "id": "external_commands:SKILL.md:183:ruby-shell-backtick-execution",
-        "verdict": "false_positive",
-        "confidence": 0.95,
-        "reason": "The match is Markdown inline code, a fenced TypeScript example, or a reference path. There is no Ruby backtick execution or command injection path."
-      },
-      {
-        "id": "external_commands:SKILL.md:184:ruby-shell-backtick-execution",
-        "verdict": "false_positive",
-        "confidence": 0.95,
-        "reason": "The match is Markdown inline code, a fenced TypeScript example, or a reference path. There is no Ruby backtick execution or command injection path."
+        "confidence": 0.99,
+        "reason": "The inline text names the example component source file, not a command to run."
       },
       {
         "id": "external_commands:SKILL.md:190:ruby-shell-backtick-execution",
         "verdict": "false_positive",
-        "confidence": 0.95,
-        "reason": "The match is Markdown inline code, a fenced TypeScript example, or a reference path. There is no Ruby backtick execution or command injection path."
+        "confidence": 0.99,
+        "reason": "The inline text names a generated Convex function reference. It does not invoke the shell."
       },
       {
         "id": "external_commands:SKILL.md:194:ruby-shell-backtick-execution",
         "verdict": "false_positive",
-        "confidence": 0.95,
-        "reason": "The match is Markdown inline code, a fenced TypeScript example, or a reference path. There is no Ruby backtick execution or command injection path."
+        "confidence": 0.99,
+        "reason": "The line mentions the Convex authentication context to explain an app boundary. No command is present."
       },
       {
-        "id": "external_commands:SKILL.md:196:ruby-shell-backtick-execution",
+        "id": "external_commands:SKILL.md:197:ruby-shell-backtick-execution",
         "verdict": "false_positive",
-        "confidence": 0.95,
-        "reason": "The match is Markdown inline code, a fenced TypeScript example, or a reference path. There is no Ruby backtick execution or command injection path."
+        "confidence": 0.99,
+        "reason": "The inline Markdown names the environment object in a rule about component limits. It does not execute shell code."
       },
       {
-        "id": "external_commands:SKILL.md:206:ruby-shell-backtick-execution",
+        "id": "external_commands:SKILL.md:198:ruby-shell-backtick-execution",
         "verdict": "false_positive",
-        "confidence": 0.95,
-        "reason": "The match is Markdown inline code, a fenced TypeScript example, or a reference path. There is no Ruby backtick execution or command injection path."
+        "confidence": 0.99,
+        "reason": "The backticks identify the Convex ID type while explaining how IDs cross the boundary. This is not a command."
+      },
+      {
+        "id": "external_commands:SKILL.md:199:ruby-shell-backtick-execution",
+        "verdict": "false_positive",
+        "confidence": 0.99,
+        "reason": "The inline text names the generated component API type, not a shell operation."
+      },
+      {
+        "id": "external_commands:SKILL.md:200:ruby-shell-backtick-execution",
+        "verdict": "false_positive",
+        "confidence": 0.99,
+        "reason": "The example names a TypeScript validator to avoid for parent tables. It does not invoke a shell."
+      },
+      {
+        "id": "external_commands:SKILL.md:202:ruby-shell-backtick-execution",
+        "verdict": "false_positive",
+        "confidence": 0.99,
+        "reason": "The backticks mark Convex function constructors to import in TypeScript. They are not shell commands."
+      },
+      {
+        "id": "external_commands:SKILL.md:203:ruby-shell-backtick-execution",
+        "verdict": "false_positive",
+        "confidence": 0.99,
+        "reason": "The inline text is the component-local generated import path. There is no shell invocation."
+      },
+      {
+        "id": "external_commands:SKILL.md:208:ruby-shell-backtick-execution",
+        "verdict": "false_positive",
+        "confidence": 0.99,
+        "reason": "The backticks mark the app's HTTP routing source file, not a command line."
+      },
+      {
+        "id": "external_commands:SKILL.md:209:ruby-shell-backtick-execution",
+        "verdict": "false_positive",
+        "confidence": 0.99,
+        "reason": "The guidance names a pagination helper and its library. This line does not request a shell command or package installation."
       },
       {
         "id": "external_commands:SKILL.md:210:ruby-shell-backtick-execution",
         "verdict": "false_positive",
-        "confidence": 0.95,
-        "reason": "The match is Markdown inline code, a fenced TypeScript example, or a reference path. There is no Ruby backtick execution or command injection path."
+        "confidence": 0.99,
+        "reason": "The inline Markdown names a Convex pagination method and describes its limitations. It is not shell code."
       },
       {
-        "id": "external_commands:SKILL.md:213:ruby-shell-backtick-execution",
+        "id": "external_commands:SKILL.md:212:ruby-shell-backtick-execution",
         "verdict": "false_positive",
-        "confidence": 0.95,
-        "reason": "The match is Markdown inline code, a fenced TypeScript example, or a reference path. There is no Ruby backtick execution or command injection path."
+        "confidence": 0.99,
+        "reason": "The backticks mark a Convex query method in advice about table indexes. They do not execute a command."
       },
       {
-        "id": "external_commands:SKILL.md:215:ruby-shell-backtick-execution",
+        "id": "external_commands:SKILL.md:214:ruby-shell-backtick-execution",
         "verdict": "false_positive",
-        "confidence": 0.95,
-        "reason": "The match is Markdown inline code, a fenced TypeScript example, or a reference path. There is no Ruby backtick execution or command injection path."
+        "confidence": 0.99,
+        "reason": "The inline text names function validator fields. It contains no command to run."
       },
       {
-        "id": "external_commands:SKILL.md:231:ruby-shell-backtick-execution",
+        "id": "external_commands:SKILL.md:221:ruby-shell-backtick-execution",
         "verdict": "false_positive",
-        "confidence": 0.95,
-        "reason": "The match is Markdown inline code, a fenced TypeScript example, or a reference path. There is no Ruby backtick execution or command injection path."
+        "confidence": 0.99,
+        "reason": "This fence opens a TypeScript example of incorrect component auth and environment access. It does not invoke a shell."
       },
       {
-        "id": "external_commands:SKILL.md:235:ruby-shell-backtick-execution",
+        "id": "external_commands:SKILL.md:225:ruby-shell-backtick-execution",
         "verdict": "false_positive",
-        "confidence": 0.95,
-        "reason": "The match is Markdown inline code, a fenced TypeScript example, or a reference path. There is no Ruby backtick execution or command injection path."
+        "confidence": 0.99,
+        "reason": "This fence closes the discouraged component environment access example. It is a Markdown delimiter, not command substitution."
       },
       {
-        "id": "external_commands:SKILL.md:238:ruby-shell-backtick-execution",
+        "id": "external_commands:SKILL.md:227:ruby-shell-backtick-execution",
         "verdict": "false_positive",
-        "confidence": 0.95,
-        "reason": "The match is Markdown inline code, a fenced TypeScript example, or a reference path. There is no Ruby backtick execution or command injection path."
+        "confidence": 0.99,
+        "reason": "This fence introduces TypeScript app-side authentication and an action call. It contains no shell invocation."
       },
       {
-        "id": "external_commands:SKILL.md:240:ruby-shell-backtick-execution",
+        "id": "external_commands:SKILL.md:237:ruby-shell-backtick-execution",
         "verdict": "false_positive",
-        "confidence": 0.95,
-        "reason": "The match is Markdown inline code, a fenced TypeScript example, or a reference path. There is no Ruby backtick execution or command injection path."
+        "confidence": 0.99,
+        "reason": "This fence ends the app-to-component action example. The backticks do not execute shell code."
       },
       {
-        "id": "external_commands:SKILL.md:243:ruby-shell-backtick-execution",
+        "id": "external_commands:SKILL.md:241:ruby-shell-backtick-execution",
         "verdict": "false_positive",
-        "confidence": 0.95,
-        "reason": "The match is Markdown inline code, a fenced TypeScript example, or a reference path. There is no Ruby backtick execution or command injection path."
+        "confidence": 0.99,
+        "reason": "This fence opens a TypeScript example of an incorrect client-facing export, not a shell listing."
       },
       {
-        "id": "external_commands:SKILL.md:247:ruby-shell-backtick-execution",
+        "id": "external_commands:SKILL.md:244:ruby-shell-backtick-execution",
         "verdict": "false_positive",
-        "confidence": 0.95,
-        "reason": "The match is Markdown inline code, a fenced TypeScript example, or a reference path. There is no Ruby backtick execution or command injection path."
+        "confidence": 0.99,
+        "reason": "This fence closes the discouraged export example. It has no shell meaning in the Markdown document."
       },
       {
-        "id": "external_commands:SKILL.md:253:ruby-shell-backtick-execution",
+        "id": "external_commands:SKILL.md:246:ruby-shell-backtick-execution",
         "verdict": "false_positive",
-        "confidence": 0.84,
-        "reason": "The line recommends hardcoded Convex CLI validation commands with no untrusted interpolation. This is expected project validation, not shell backtick execution."
+        "confidence": 0.99,
+        "reason": "This fence opens a TypeScript app mutation example. It does not launch an external process."
       },
       {
-        "id": "external_commands:SKILL.md:254:ruby-shell-backtick-execution",
+        "id": "external_commands:SKILL.md:262:ruby-shell-backtick-execution",
         "verdict": "false_positive",
-        "confidence": 0.84,
-        "reason": "The line recommends hardcoded Convex CLI validation commands with no untrusted interpolation. This is expected project validation, not shell backtick execution."
+        "confidence": 0.99,
+        "reason": "This fence closes the authenticated wrapper example. It does not execute the code as shell input."
       },
       {
-        "id": "external_commands:SKILL.md:255:ruby-shell-backtick-execution",
+        "id": "external_commands:SKILL.md:266:ruby-shell-backtick-execution",
         "verdict": "false_positive",
-        "confidence": 0.84,
-        "reason": "The line recommends hardcoded Convex CLI validation commands with no untrusted interpolation. This is expected project validation, not shell backtick execution."
+        "confidence": 0.99,
+        "reason": "This fence introduces a TypeScript example of the wrong ID validator for a parent table, not a command."
       },
       {
-        "id": "external_commands:SKILL.md:259:ruby-shell-backtick-execution",
+        "id": "external_commands:SKILL.md:271:ruby-shell-backtick-execution",
         "verdict": "false_positive",
-        "confidence": 0.95,
-        "reason": "The match is Markdown inline code, a fenced TypeScript example, or a reference path. There is no Ruby backtick execution or command injection path."
+        "confidence": 0.99,
+        "reason": "This Markdown fence closes the parent-table ID counterexample. It does not run shell code."
       },
       {
-        "id": "external_commands:SKILL.md:260:ruby-shell-backtick-execution",
+        "id": "external_commands:SKILL.md:273:ruby-shell-backtick-execution",
         "verdict": "false_positive",
-        "confidence": 0.95,
-        "reason": "The match is Markdown inline code, a fenced TypeScript example, or a reference path. There is no Ruby backtick execution or command injection path."
+        "confidence": 0.99,
+        "reason": "This fence introduces a TypeScript string validator example. It does not invoke a shell."
       },
       {
-        "id": "external_commands:SKILL.md:267:ruby-shell-backtick-execution",
+        "id": "external_commands:SKILL.md:278:ruby-shell-backtick-execution",
         "verdict": "false_positive",
-        "confidence": 0.95,
-        "reason": "The match is Markdown inline code, a fenced TypeScript example, or a reference path. There is no Ruby backtick execution or command injection path."
+        "confidence": 0.99,
+        "reason": "This fence ends the example for passing parent IDs as strings. It is only Markdown syntax."
       },
       {
-        "id": "external_commands:SKILL.md:268:ruby-shell-backtick-execution",
+        "id": "external_commands:SKILL.md:284:ruby-shell-backtick-execution",
         "verdict": "false_positive",
-        "confidence": 0.95,
-        "reason": "The match is Markdown inline code, a fenced TypeScript example, or a reference path. There is no Ruby backtick execution or command injection path."
+        "confidence": 0.99,
+        "reason": "The inline text points to an advanced patterns document, not a command to execute."
       },
       {
-        "id": "external_commands:SKILL.md:269:ruby-shell-backtick-execution",
-        "verdict": "false_positive",
-        "confidence": 0.95,
-        "reason": "The match is Markdown inline code, a fenced TypeScript example, or a reference path. There is no Ruby backtick execution or command injection path."
-      },
-      {
-        "id": "external_commands:SKILL.md:279:ruby-shell-backtick-execution",
-        "verdict": "false_positive",
-        "confidence": 0.95,
-        "reason": "The match is Markdown inline code, a fenced TypeScript example, or a reference path. There is no Ruby backtick execution or command injection path."
-      },
-      {
-        "id": "external_commands:SKILL.md:280:ruby-shell-backtick-execution",
-        "verdict": "false_positive",
-        "confidence": 0.95,
-        "reason": "The match is Markdown inline code, a fenced TypeScript example, or a reference path. There is no Ruby backtick execution or command injection path."
-      },
-      {
-        "id": "external_commands:SKILL.md:282:ruby-shell-backtick-execution",
-        "verdict": "false_positive",
-        "confidence": 0.95,
-        "reason": "The match is Markdown inline code, a fenced TypeScript example, or a reference path. There is no Ruby backtick execution or command injection path."
-      },
-      {
-        "id": "external_commands:SKILL.md:283:ruby-shell-backtick-execution",
-        "verdict": "false_positive",
-        "confidence": 0.95,
-        "reason": "The match is Markdown inline code, a fenced TypeScript example, or a reference path. There is no Ruby backtick execution or command injection path."
-      },
-      {
-        "id": "network:SKILL.md:271:hardcoded-url",
-        "verdict": "false_positive",
+        "id": "external_commands:SKILL.md:290:ruby-shell-backtick-execution",
+        "verdict": "confirmed",
         "confidence": 0.97,
-        "reason": "The hardcoded URL is an official Convex documentation link. The skill does not send data to that URL or make a network request."
+        "reason": "The validation step requests component code generation through a CLI launcher. If no local CLI is available, the launcher may fetch and run a package."
       },
       {
-        "id": "env_access:SKILL.md:193:environment-variable-access-dot-notation",
-        "verdict": "false_positive",
-        "confidence": 0.91,
-        "reason": "This appears in a bad example warning not to rely on environment access inside a component. It contains no secret value or exfiltration endpoint."
+        "id": "external_commands:SKILL.md:291:ruby-shell-backtick-execution",
+        "verdict": "confirmed",
+        "confidence": 0.97,
+        "reason": "This fallback requests application code generation through the CLI launcher. The documentation does not require a reviewed local CLI before execution."
       },
       {
-        "id": "env_access:SKILL.md:203:environment-variable-access-dot-notation",
-        "verdict": "false_positive",
-        "confidence": 0.86,
-        "reason": "The sample passes a placeholder environment variable from the app to an internal component action. It does not hardcode or leak a secret."
+        "id": "external_commands:SKILL.md:292:ruby-shell-backtick-execution",
+        "verdict": "confirmed",
+        "confidence": 0.97,
+        "reason": "The final validation step requests the development CLI, not just a source review. The launcher may execute a downloaded package when no local version is installed."
       },
       {
-        "id": "env_access:SKILL.md:177:environment-variable-object",
+        "id": "external_commands:SKILL.md:296:ruby-shell-backtick-execution",
         "verdict": "false_positive",
-        "confidence": 0.96,
-        "reason": "The line says component functions cannot read process.env and should keep environment access in the app. This is restrictive guidance, not env access."
+        "confidence": 0.99,
+        "reason": "The backticks identify a deployment setting that may be required for validation. The line does not run a command or disclose the setting's value."
       },
       {
-        "id": "env_access:SKILL.md:193:environment-variable-object",
+        "id": "external_commands:SKILL.md:297:ruby-shell-backtick-execution",
         "verdict": "false_positive",
-        "confidence": 0.91,
-        "reason": "This appears in a bad example warning not to rely on environment access inside a component. It contains no secret value or exfiltration endpoint."
+        "confidence": 0.99,
+        "reason": "The line describes unresolved generated imports before code generation. The path is not a shell expression."
       },
       {
-        "id": "env_access:SKILL.md:203:environment-variable-object",
+        "id": "external_commands:SKILL.md:298:ruby-shell-backtick-execution",
         "verdict": "false_positive",
-        "confidence": 0.86,
-        "reason": "The sample passes a placeholder environment variable from the app to an internal component action. It does not hardcode or leak a secret."
+        "confidence": 0.99,
+        "reason": "The inline text identifies generated component references that may not typecheck yet. It does not request command execution."
       },
       {
-        "id": "env_access:SKILL.md:193:generic-api-secret-keys",
+        "id": "external_commands:SKILL.md:306:ruby-shell-backtick-execution",
         "verdict": "false_positive",
-        "confidence": 0.91,
-        "reason": "This appears in a bad example warning not to rely on environment access inside a component. It contains no secret value or exfiltration endpoint."
+        "confidence": 0.99,
+        "reason": "The line lists the local component Markdown reference, not an executable file or command."
       },
       {
-        "id": "env_access:SKILL.md:203:generic-api-secret-keys",
+        "id": "external_commands:SKILL.md:307:ruby-shell-backtick-execution",
         "verdict": "false_positive",
-        "confidence": 0.86,
-        "reason": "The sample passes a placeholder environment variable from the app to an internal component action. It does not hardcode or leak a secret."
+        "confidence": 0.99,
+        "reason": "The line lists the packaged component Markdown reference. It does not itself request shell execution."
       },
       {
-        "id": "sensitive:SKILL.md:177:environment-file-access",
+        "id": "external_commands:SKILL.md:308:ruby-shell-backtick-execution",
         "verdict": "false_positive",
-        "confidence": 0.96,
-        "reason": "The line discusses environment access as a boundary rule and does not read an environment file. It reduces component access to secrets."
+        "confidence": 0.99,
+        "reason": "The line lists the hybrid component Markdown reference, not a shell command."
       },
       {
-        "id": "sensitive:SKILL.md:193:environment-file-access",
+        "id": "external_commands:SKILL.md:319:ruby-shell-backtick-execution",
         "verdict": "false_positive",
-        "confidence": 0.89,
-        "reason": "The code sample references a placeholder process.env key, not an environment file or a hardcoded secret. No external sink is shown."
+        "confidence": 0.99,
+        "reason": "The checklist uses a path template to identify the component directory. The path is not a command."
       },
       {
-        "id": "sensitive:SKILL.md:203:environment-file-access",
+        "id": "external_commands:SKILL.md:321:ruby-shell-backtick-execution",
         "verdict": "false_positive",
-        "confidence": 0.89,
-        "reason": "The code sample references a placeholder process.env key, not an environment file or a hardcoded secret. No external sink is shown."
+        "confidence": 0.99,
+        "reason": "The checklist names the component's own generated TypeScript module. It does not execute the module through a shell."
       },
       {
-        "id": "sensitive:SKILL.md:97:sqlite-database-file",
+        "id": "external_commands:SKILL.md:323:ruby-shell-backtick-execution",
         "verdict": "false_positive",
-        "confidence": 0.94,
-        "reason": "The line uses Convex ctx.db in an example, not a SQLite database file. It operates on component tables through the Convex API."
+        "confidence": 0.99,
+        "reason": "The inline example is a TypeScript validator for IDs crossing the component boundary, not a shell command."
       },
       {
-        "id": "sensitive:SKILL.md:117:sqlite-database-file",
+        "id": "external_commands:SKILL.md:324:ruby-shell-backtick-execution",
         "verdict": "false_positive",
-        "confidence": 0.94,
-        "reason": "The line uses Convex ctx.db in an example, not a SQLite database file. It operates on component tables through the Convex API."
+        "confidence": 0.99,
+        "reason": "The backticks mark the names of argument and return validators in a checklist. No shell action is requested."
       },
       {
-        "id": "blocker:SKILL.md:49:system-reconnaissance",
+        "id": "network:SKILL.md:311:hardcoded-url",
         "verdict": "false_positive",
-        "confidence": 0.93,
-        "reason": "The text is component design guidance, not system reconnaissance. It does not ask for host inventory, secrets, or environment discovery."
+        "confidence": 0.99,
+        "reason": "The URL is a Markdown link to the Convex authoring documentation. The line does not send project data or make a programmatic request."
       },
       {
-        "id": "blocker:SKILL.md:236:system-reconnaissance",
+        "id": "env_access:SKILL.md:224:environment-variable-access-dot-notation",
         "verdict": "false_positive",
-        "confidence": 0.93,
-        "reason": "The text is component design guidance, not system reconnaissance. It does not ask for host inventory, secrets, or environment discovery."
+        "confidence": 0.98,
+        "reason": "The fenced TypeScript example is explicitly labeled incorrect. It warns against reading the app's environment from a component."
+      },
+      {
+        "id": "env_access:SKILL.md:234:environment-variable-access-dot-notation",
+        "verdict": "confirmed",
+        "confidence": 0.48,
+        "reason": "The recommended wrapper reads a real credential at runtime and supplies it as a component action argument. The receiving action is not available for review."
+      },
+      {
+        "id": "env_access:SKILL.md:197:environment-variable-object",
+        "verdict": "false_positive",
+        "confidence": 0.99,
+        "reason": "This prose names the environment object to explain why it should not be read inside a component. It performs no read."
+      },
+      {
+        "id": "env_access:SKILL.md:224:environment-variable-object",
+        "verdict": "false_positive",
+        "confidence": 0.98,
+        "reason": "The environment object appears in a code example labeled as a pattern not to use. The skill does not direct the assistant to evaluate it."
+      },
+      {
+        "id": "env_access:SKILL.md:234:environment-variable-object",
+        "verdict": "confirmed",
+        "confidence": 0.48,
+        "reason": "The recommended code reads one environment entry, not the entire environment. The secret is passed to a component whose handling cannot be verified."
+      },
+      {
+        "id": "env_access:SKILL.md:224:generic-api-secret-keys",
+        "verdict": "false_positive",
+        "confidence": 0.98,
+        "reason": "The text shows an environment variable name, with no key value, in a discouraged example. It does not request that anyone retrieve or disclose a secret."
+      },
+      {
+        "id": "env_access:SKILL.md:234:generic-api-secret-keys",
+        "verdict": "confirmed",
+        "confidence": 0.48,
+        "reason": "The line does not embed a key, but the recommended action call hands a live credential and user text to the component. No downstream handling is shown."
+      },
+      {
+        "id": "sensitive:SKILL.md:197:environment-file-access",
+        "verdict": "false_positive",
+        "confidence": 0.99,
+        "reason": "This prose refers to the runtime environment object, not an environment file or a file read."
+      },
+      {
+        "id": "sensitive:SKILL.md:224:environment-file-access",
+        "verdict": "false_positive",
+        "confidence": 0.99,
+        "reason": "The discouraged example shows a property lookup on the runtime environment object. It contains no file access."
+      },
+      {
+        "id": "sensitive:SKILL.md:234:environment-file-access",
+        "verdict": "false_positive",
+        "confidence": 0.99,
+        "reason": "The value comes from runtime environment access, not from opening an environment file. Credential forwarding is addressed by the environment access verdicts."
+      },
+      {
+        "id": "sensitive:SKILL.md:112:sqlite-database-file",
+        "verdict": "false_positive",
+        "confidence": 0.99,
+        "reason": "The notification example inserts a record through the Convex table API. It does not open a SQLite file."
+      },
+      {
+        "id": "sensitive:SKILL.md:132:sqlite-database-file",
+        "verdict": "false_positive",
+        "confidence": 0.99,
+        "reason": "This example uses an indexed Convex query for unread notifications. It does not access a local SQLite file."
+      },
+      {
+        "id": "blocker:SKILL.md:64:system-reconnaissance",
+        "verdict": "false_positive",
+        "confidence": 0.99,
+        "reason": "The table row maps a user design requirement to the hybrid component guide. It does not request system reconnaissance."
+      },
+      {
+        "id": "blocker:SKILL.md:267:system-reconnaissance",
+        "verdict": "false_positive",
+        "confidence": 0.99,
+        "reason": "This comment explains why a parent table ID is not valid in a component validator. It does not request a system inventory."
       }
     ],
-    "semantic_findings": [],
+    "semantic_findings": [
+      {
+        "title": "Deployment target not verified before validation sync",
+        "description": "The workflow treats the Convex development command as a validation step, but it can sync local changes to the configured deployment. It does not require approval for that sync or confirmation that the target is the intended development deployment.",
+        "severity": "medium",
+        "locations": [
+          {
+            "file": "SKILL.md",
+            "line_start": 53,
+            "line_end": 54
+          },
+          {
+            "file": "SKILL.md",
+            "line_start": 288,
+            "line_end": 300
+          },
+          {
+            "file": "SKILL.md",
+            "line_start": 325,
+            "line_end": 325
+          }
+        ],
+        "confidence": 0.93,
+        "confidence_reasoning": "The workflow requires the development command and only asks the user when login or setup blocks validation. No evidence identifies the configured target or shows that any deployment was modified."
+      }
+    ],
     "critical_findings": [],
-    "high_findings": [],
-    "medium_findings": [],
-    "low_findings": [],
+    "high_findings": [
+      {
+        "title": "Generic API/secret keys",
+        "description": "apiKey: process.env.OPENAI_API_KEY,",
+        "locations": [
+          {
+            "file": "SKILL.md",
+            "line_start": 234,
+            "line_end": 234
+          }
+        ],
+        "review_kind": "capability",
+        "source_category": "env_access",
+        "source_severity": "high",
+        "confidence": 0.48,
+        "confidence_reasoning": "The line does not embed a key, but the recommended action call hands a live credential and user text to the component. No downstream handling is shown."
+      }
+    ],
+    "medium_findings": [
+      {
+        "title": "Ruby/shell backtick execution",
+        "description": "10. Run `npx convex dev` and fix codegen, type, or boundary issues before",
+        "locations": [
+          {
+            "file": "SKILL.md",
+            "line_start": 53,
+            "line_end": 53
+          }
+        ],
+        "review_kind": "capability",
+        "source_category": "external_commands",
+        "source_severity": "medium",
+        "confidence": 0.97,
+        "confidence_reasoning": "Although the backticks are Markdown, this step explicitly requests a CLI run. The launcher may download and execute a package if no local CLI is available."
+      },
+      {
+        "title": "Ruby/shell backtick execution",
+        "description": "- Let `npx convex dev` generate the component's own `_generated/` files",
+        "locations": [
+          {
+            "file": "SKILL.md",
+            "line_start": 76,
+            "line_end": 76
+          }
+        ],
+        "review_kind": "capability",
+        "source_category": "external_commands",
+        "source_severity": "medium",
+        "confidence": 0.96,
+        "confidence_reasoning": "The line relies on running the Convex CLI to generate files. Without a local CLI, the launcher can resolve and execute a package that is not pinned here."
+      },
+      {
+        "title": "Ruby/shell backtick execution",
+        "description": "1. `npx convex codegen --component-dir convex/components/<name>`",
+        "locations": [
+          {
+            "file": "SKILL.md",
+            "line_start": 290,
+            "line_end": 291
+          }
+        ],
+        "review_kind": "capability",
+        "source_category": "external_commands",
+        "source_severity": "medium",
+        "confidence": 0.97,
+        "confidence_reasoning": "The validation step requests component code generation through a CLI launcher. If no local CLI is available, the launcher may fetch and run a package."
+      },
+      {
+        "title": "Ruby/shell backtick execution",
+        "description": "2. `npx convex codegen`",
+        "locations": [
+          {
+            "file": "SKILL.md",
+            "line_start": 291,
+            "line_end": 292
+          }
+        ],
+        "review_kind": "capability",
+        "source_category": "external_commands",
+        "source_severity": "medium",
+        "confidence": 0.97,
+        "confidence_reasoning": "This fallback requests application code generation through the CLI launcher. The documentation does not require a reviewed local CLI before execution."
+      },
+      {
+        "title": "Ruby/shell backtick execution",
+        "description": "3. `npx convex dev`",
+        "locations": [
+          {
+            "file": "SKILL.md",
+            "line_start": 292,
+            "line_end": 296
+          }
+        ],
+        "review_kind": "capability",
+        "source_category": "external_commands",
+        "source_severity": "medium",
+        "confidence": 0.97,
+        "confidence_reasoning": "The final validation step requests the development CLI, not just a source review. The launcher may execute a downloaded package when no local version is installed."
+      },
+      {
+        "title": "Deployment target not verified before validation sync",
+        "description": "The workflow treats the Convex development command as a validation step, but it can sync local changes to the configured deployment. It does not require approval for that sync or confirmation that the target is the intended development deployment.",
+        "locations": [
+          {
+            "file": "SKILL.md",
+            "line_start": 53,
+            "line_end": 54
+          },
+          {
+            "file": "SKILL.md",
+            "line_start": 288,
+            "line_end": 300
+          },
+          {
+            "file": "SKILL.md",
+            "line_start": 325,
+            "line_end": 325
+          }
+        ],
+        "review_kind": "security",
+        "source_category": "semantic",
+        "source_severity": "medium",
+        "confidence": 0.93,
+        "confidence_reasoning": "The workflow requires the development command and only asks the user when login or setup blocks validation. No evidence identifies the configured target or shows that any deployment was modified."
+      }
+    ],
+    "low_findings": [
+      {
+        "title": "Environment variable access (dot notation)",
+        "description": "apiKey: process.env.OPENAI_API_KEY,",
+        "locations": [
+          {
+            "file": "SKILL.md",
+            "line_start": 234,
+            "line_end": 234
+          }
+        ],
+        "review_kind": "capability",
+        "source_category": "env_access",
+        "source_severity": "low",
+        "confidence": 0.48,
+        "confidence_reasoning": "The recommended wrapper reads a real credential at runtime and supplies it as a component action argument. The receiving action is not available for review."
+      },
+      {
+        "title": "Environment variable object",
+        "description": "apiKey: process.env.OPENAI_API_KEY,",
+        "locations": [
+          {
+            "file": "SKILL.md",
+            "line_start": 234,
+            "line_end": 234
+          }
+        ],
+        "review_kind": "capability",
+        "source_category": "env_access",
+        "source_severity": "low",
+        "confidence": 0.48,
+        "confidence_reasoning": "The recommended code reads one environment entry, not the entire environment. The secret is passed to a component whose handling cannot be verified."
+      }
+    ],
     "dangerous_patterns": [],
     "files_scanned": 7,
-    "total_lines": 564,
+    "total_lines": 626,
     "audit_model": "codex",
-    "audited_at": "2026-07-09T13:02:43.092Z",
+    "audited_at": "2026-12-23T15:28:44.738Z",
     "agent_auto_install_policy": "allowed",
     "manual_install_policy": "allowed"
   },
   "content": {
-    "user_title": "Build Convex Components",
-    "value_statement": "Convex components need clear data ownership, wrapper functions, and generated types. This skill guides component design, implementation, wiring, and validation for Convex projects.",
+    "user_title": "Build Reusable Convex Components",
+    "value_statement": "Reusable Convex features need clear ownership of data and APIs. This skill helps you define component tables, create validated functions, and connect them through app-side wrappers.",
     "seo_keywords": [
-      "Convex components",
-      "Convex backend",
-      "defineComponent",
-      "ComponentApi",
       "Claude",
       "Codex",
       "Claude Code",
-      "TypeScript components",
-      "Convex codegen",
-      "Convex app wrappers"
+      "Convex components",
+      "TypeScript backend",
+      "Convex code generation",
+      "Convex schema",
+      "Convex app wrappers",
+      "reusable backend modules"
     ],
     "actual_capabilities": [
-      "Chooses local, packaged, or hybrid component structure based on project goals.",
-      "Plans isolated component tables, public functions, app wrappers, and boundary inputs.",
-      "Creates Convex component files such as convex.config.ts, schema.ts, and function modules.",
-      "Shows app integration with defineApp, app.use, components, and runQuery or runMutation calls.",
-      "Validates codegen and type boundaries with Convex CLI commands when the project is configured."
+      "Helps decide whether a feature needs a local, packaged, or hybrid component, or should stay in application code.",
+      "Provides a TypeScript skeleton with a component configuration, an indexed notifications table, and example queries and mutations.",
+      "Shows how to register components in the app and call them through generated Convex references.",
+      "Shows how app wrappers handle authentication, pass parent app IDs as strings, and keep HTTP routes in the app.",
+      "Outlines build order, package exports, and example-app tests for components shared across projects."
     ],
     "limitations": [
-      "Does not replace official Convex docs for unpublished API changes.",
-      "Requires an existing Convex project or clear package layout.",
-      "May need user action for Convex login or deployment setup.",
-      "Does not design frontend UI flows beyond app-facing backend wrappers."
+      "Component functions do not directly access app authentication, app environment variables, or parent app tables.",
+      "Generated Convex imports require code generation before they resolve. Some validation steps may require a configured deployment or login.",
+      "The skill provides examples and workflow guidance, not a complete application or an npm publishing service.",
+      "The development command can sync changes to a configured deployment. Review the CLI and confirm the target before running it."
     ],
     "use_cases": [
       {
-        "title": "Extract Backend Logic",
-        "description": "Move reusable Convex logic into an isolated component with owned tables and app wrappers.",
-        "target_user": "Backend engineer"
+        "title": "Add notifications to one app",
+        "description": "Plan a local component with its own notification table and app wrappers that use the signed-in user's ID.",
+        "target_user": "Full-stack app developer"
       },
       {
-        "title": "Publish Shared Components",
-        "description": "Create a packaged component with exports, generated types, and an example app validation path.",
-        "target_user": "Package maintainer"
+        "title": "Share backend logic across apps",
+        "description": "Design a package with a small public API, generated types, and an example app that exercises the bundled output.",
+        "target_user": "Library maintainer"
       },
       {
-        "title": "Add Integrations",
-        "description": "Build a third-party integration that owns workflows while the app keeps auth and environment access.",
-        "target_user": "Startup developer"
+        "title": "Review an integration boundary",
+        "description": "Decide which tables and functions the component should own and which credentials, HTTP routes, and authorization checks should stay in the app.",
+        "target_user": "Backend architect"
       }
     ],
     "prompt_templates": [
       {
-        "title": "Create a Local Component",
-        "scenario": "Beginner setup for one app",
-        "prompt": "Create a local Convex component for [feature]. First confirm it needs isolated tables, then implement schema, functions, app wrappers, and validation steps."
+        "title": "Decide whether to use a component",
+        "scenario": "Beginner: choose the simplest design for one feature.",
+        "prompt": "I am adding reminders to one Convex app. Ask what state the feature needs to own, then recommend app code or a local component. Explain the trade-off before editing files."
       },
       {
-        "title": "Extract Existing Logic",
-        "scenario": "Move app logic behind a boundary",
-        "prompt": "Review this Convex feature and extract the reusable backend logic into a component. Keep auth, env access, and client wrappers in the app."
+        "title": "Scaffold a local component",
+        "scenario": "Intermediate: implement an isolated feature in an existing app.",
+        "prompt": "Create a local notifications component with an index for unread items by user. Add validators and authenticated app wrappers that derive user IDs on the server. Ask before running code generation or syncing a deployment."
       },
       {
-        "title": "Package a Reusable Component",
-        "scenario": "Shared component for multiple apps",
-        "prompt": "Design a packaged Convex component for [workflow]. Include package exports, generated component types, example app wiring, and a validation sequence."
+        "title": "Plan a reusable package",
+        "scenario": "Experienced: share a component across apps.",
+        "prompt": "Plan a packaged Convex component for use in three apps. Specify the install and type exports, build order, and example-app checks. Do not install dependencies or publish the package."
       },
       {
-        "title": "Design an Advanced Boundary",
-        "scenario": "Callbacks, configuration, and wrappers",
-        "prompt": "Design an advanced Convex component boundary for [workflow] with callbacks, static configuration, and app-side auth or environment wiring. Include validation and tests."
+        "title": "Design a hybrid workflow boundary",
+        "scenario": "Advanced: combine isolated Convex state with shared workflow logic.",
+        "prompt": "Compare a hybrid component with local-only and packaged designs for a workflow that needs app-defined callbacks. Plan the callback contract, table ownership, and app-side authorization. Keep credentials in the app and propose tests for the component boundary."
       }
     ],
     "output_examples": [
       {
-        "input": "Create a notification component with unread messages.",
+        "input": "How should I add unread notifications to one Convex app?",
         "output": [
-          "A component plan with an owned notifications table and unread index.",
-          "App wrapper guidance that checks authentication before calling component functions.",
-          "A validation checklist for codegen, generated imports, and app integration."
+          "Use a local component if notifications need isolated data. Keep simpler one-off logic in the app.",
+          "Give the component a notifications table indexed by user and read status.",
+          "Expose an authenticated app query that derives the user ID on the server and returns only that user's unread items."
         ]
       },
       {
-        "input": "Turn this webhook workflow into a reusable Convex package.",
+        "input": "What should my team validate before sharing a packaged component?",
         "output": [
-          "A packaged component layout with install and typing entry points.",
-          "Guidance for keeping HTTP routes and secrets in the consuming app.",
-          "Example app validation steps that exercise the bundled component."
+          "Generate the component types before building the package.",
+          "Expose the component configuration and app-facing API type.",
+          "Check the built package in an example app. Confirm the development target before running deployment-backed validation."
         ]
       }
     ],
     "best_practices": [
-      "Keep authentication, environment access, and HTTP route mounting in the app layer.",
-      "Give every public component function explicit argument and return validators.",
-      "Run Convex codegen before relying on generated component API types."
+      "Choose a component only when the feature needs isolated state, backend functions, or reuse across apps.",
+      "Authenticate client requests in the app, derive user IDs on the server, and define argument and return validators for component functions.",
+      "Use a reviewed CLI version and confirm the development target before running commands that can sync changes."
     ],
     "anti_patterns": [
-      "Use a component for thin utilities that need no tables or backend functions.",
-      "Expose component functions directly to clients without app wrapper authorization.",
-      "Pass app table IDs as component validators instead of boundary strings."
+      "Packaging one-off business logic that belongs in a single app.",
+      "Importing the app's generated server module into a component or using parent table ID validators there.",
+      "Exposing component functions directly to clients or passing raw provider credentials when the app can make the provider call."
     ],
     "faq": [
       {
-        "question": "When should I use this skill?",
-        "answer": "Use it when a Convex feature needs isolated tables, reusable backend functions, or a stable component boundary."
+        "question": "When should I use a local component?",
+        "answer": "Choose a local component when one app needs isolated tables or backend functions and you do not need to distribute a package."
       },
       {
-        "question": "Does it create npm packages?",
-        "answer": "Yes. It can guide packaged components when the project needs reuse across apps or teams."
+        "question": "When should I package a component?",
+        "answer": "Package it when multiple apps need the same component and you can maintain its public API and package exports."
       },
       {
-        "question": "Can component functions read auth or env values?",
-        "answer": "No. The skill keeps auth and environment access in app wrappers, then passes explicit values across the boundary."
+        "question": "Can a component use an ID from an app table?",
+        "answer": "Pass the ID as a string. The component cannot validate it against a parent app table or access that table directly."
       },
       {
-        "question": "Does it support local components?",
-        "answer": "Yes. Local components are the default when the feature only needs to work inside one app."
+        "question": "Can my client call the component directly?",
+        "answer": "No. Expose an app wrapper that handles authentication and authorization before invoking the component."
       },
       {
-        "question": "What validation does it recommend?",
-        "answer": "It recommends Convex codegen and dev validation after the component is wired into the app."
+        "question": "Where should I keep provider secrets?",
+        "answer": "Keep secrets in the app's server environment. Prefer making provider calls in the app rather than passing credentials into component arguments."
       },
       {
-        "question": "Can clients call component functions directly?",
-        "answer": "No. The skill recommends app-facing query, mutation, or action wrappers for client access."
+        "question": "Why do my generated imports not resolve?",
+        "answer": "Convex code generation may not have run. Check your project configuration and confirm the intended development target before running any deployment sync."
       }
     ]
   },
@@ -1853,7 +2205,7 @@
           "name": "openai.yaml",
           "type": "file",
           "path": "agents/openai.yaml",
-          "lines": 11
+          "lines": 15
         }
       ]
     },
@@ -1879,25 +2231,25 @@
           "name": "advanced-patterns.md",
           "type": "file",
           "path": "references/advanced-patterns.md",
-          "lines": 135
+          "lines": 147
         },
         {
           "name": "hybrid-components.md",
           "type": "file",
           "path": "references/hybrid-components.md",
-          "lines": 38
+          "lines": 39
         },
         {
           "name": "local-components.md",
           "type": "file",
           "path": "references/local-components.md",
-          "lines": 39
+          "lines": 40
         },
         {
           "name": "packaged-components.md",
           "type": "file",
           "path": "references/packaged-components.md",
-          "lines": 52
+          "lines": 55
         }
       ]
     },
@@ -1905,7 +2257,7 @@
       "name": "SKILL.md",
       "type": "file",
       "path": "SKILL.md",
-      "lines": 285
+      "lines": 326
     }
   ]
 }
